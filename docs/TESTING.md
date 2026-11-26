@@ -98,7 +98,7 @@ While the app runs:
 
 The fake doesn't record the calls the app makes, on purpose: see "Asserting" below.
 
-Chats are private chats only, for now: no groups, channels, media or folders.
+Chats are private chats only, for now: no groups, channels or media.
 
 ## Driving the app: `boot()`
 
@@ -123,6 +123,7 @@ The handle it resolves to:
 | `await app.frame()`                     | The screen now, as text.                                                                                                                                                                                     |
 | `app.press(key, modifiers)`             | One key: a character (`'j'`), or a name from opentui's `KeyCodes` (`'RETURN'`, `'ESCAPE'`, `'TAB'`, `'ARROW_UP'`, …). `modifiers` is `{ ctrl, shift, meta }`.                                                |
 | `await app.type(text)`                  | Types `text`, one key at a time.                                                                                                                                                                             |
+| `await app.click(x, y)`                 | Clicks the terminal cell at column `x`, row `y` (both 0-based), as a mouse would.                                                                                                                            |
 | `app.spawned`                           | The programs the app started, as `{ cmd, args }`. None of them ran.                                                                                                                                          |
 | `app.fetched`                           | The URLs it requested. Every request failed, as with no network.                                                                                                                                             |
 | `app.logs`                              | What the app logged, wrote to stderr, or reported as a crash.                                                                                                                                                |

@@ -14,6 +14,8 @@
   `"de"`, `"es"`, `"pt"`, `"it"`, `"fr"`, `"tr"`, `"uz"`, `"kk"` or `"id"` in `config.json`.
 - Archived chats: the archive is its own folder after "All chats", and the chat search finds its
   chats.
+- The mouse: a click on a chat row opens it, a click on the folder name opens the folder list,
+  and a click on a row there picks it.
 
 ### Changed
 
