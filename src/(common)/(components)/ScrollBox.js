@@ -8,15 +8,30 @@
 const topOf = (component, child) => child.screenY - component.content.screenY;
 
 Object.assign(Component(tui.ScrollBoxRenderable), {
-  // Insert content ABOVE a ScrollBox's viewport without the view appearing to move. `scrollTop` is
-  // absolute from the TOP of the content, so growing the content above the viewport would shift
-  // the view; opentui's `anchor` holds `anchor` at its place on screen instead, and is released
-  // once the frame that lays out the change has run. The anchor must be a node `mutate` keeps and
-  // doesn't resize: a slot that loses a separator to the content above it would hold its own top
-  // still while what's inside it, and everything below, moves up by the separator's height.
+  // Whether any row of a child is in the viewport, as of the last layout.
   /**
    * @param {import('@opentui/core').ScrollBoxRenderable} component
-   * @param {import('@opentui/core').Renderable} anchor A descendant that `mutate` keeps, unresized.
+   * @param {import('@opentui/core').Renderable} child
+   */
+  isInView: (component, child) => {
+    const top = topOf(component, child);
+    return top < component.scrollTop + component.viewport.height && top + child.height > component.scrollTop;
+  },
+
+  // Whether the view sits at the very end of the content, as of the last layout. With
+  // `stickyScroll` that is the same as following it: a write to the end latches the view on, a
+  // write anywhere else latches it off, and while latched on every layout puts it back at the end.
+  /** @param {import('@opentui/core').ScrollBoxRenderable} component */
+  isAtBottom: (component) => component.scrollTop >= component.scrollHeight - component.viewport.height,
+
+  // Change the content without `anchor` appearing to move. `scrollTop` is absolute from the TOP of
+  // the content, so content growing or shrinking above the viewport would shift the view; opentui's
+  // `anchor` holds `anchor` at its place on screen instead, and is released once the frame that
+  // lays out the change has run. Only `anchor`'s top is held: whatever `mutate` does to its own
+  // height shows below it.
+  /**
+   * @param {import('@opentui/core').ScrollBoxRenderable} component
+   * @param {import('@opentui/core').Renderable} anchor A descendant that `mutate` keeps.
    * @param {() => void} mutate
    */
   preserveScroll: (component, anchor, mutate) => {

@@ -5,8 +5,6 @@
 // newest end and inserting each new bubble above the one after it lays everything out in place.
 // Only the outbox-unread run makes room for the bar, and it is always the chat's end: a bubble
 // resized there can't move a view scrolled up, and sticky scroll keeps a view at the bottom pinned.
-// Older history landing never changes the run, so inside `preserveScroll` the gutter writes are
-// no-ops; the divider it may move up is laid out in there too, and the anchor holds the view through it.
 // The divider and the day separators move between slots, so they go where they belong before the
 // bubbles gone are destroyed: one of their slots may still hold them, and they would go with it.
 /** @param {readonly ChatMessage[]} messages @param {ChatMarks} marks */
@@ -43,18 +41,34 @@ const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCou
   for (const view of previous) if (!self.views.has(view.message.id)) view.slot.destroyRecursively();
 };
 
+// Whatever a pass changes, what's being read stays where it is on screen: older history landing, a
+// message above it edited, reacted to or deleted, a day separator or the divider moving between
+// slots — each would otherwise shift the view by the rows that changed above it. The bubble held is
+// the cursor's, which `reveal` keeps on screen, or, when the view was scrolled off it, the first
+// one on screen; it must outlive the pass. A bubble, not its slot: the slot holds the separator and
+// the divider, which come and go, and a capped slot's bubble grows into the rows they give up.
+// Only the bubble's top is held, so its own change shows below it.
+/** @param {readonly ChatMessage[]} messages */
+const anchorFor = (messages) => {
+  const kept = new Set(messages.map(({ id }) => id));
+  const selected = self.selectedMessageId === null ? null : self.views.get(self.selectedMessageId);
+  const candidates = selected === null ? self.views : [selected, ...self.views];
+  for (const view of candidates) {
+    if (kept.has(view.message.id) && ScrollBox.isInView(self.scroll, view.slot)) return view;
+  }
+  return null;
+};
+
+// A view at the bottom holds nothing: sticky scroll holds the bottom itself there, and a message
+// arriving must push the rest up to come into view.
 /** @type {ChatSection['render']} */
 (messages, marks) => {
   const { selectedIndex } = self;
   self.outboxUnreadFrom = marks.outboxUnreadFrom;
   self.inboxUnreadFrom = marks.inboxUnreadFrom;
-  // Older history landed above what was on screen: keep the view where it was. The old head's
-  // bubble is held through it, and is the anchor rather than its slot: `redate` moves the day
-  // separator from that slot up to the new head, and the divider may move too.
-  const head = self.views.at(0) ?? null;
-  const prepended = head !== null && messages.findIndex(({ id }) => id === head.message.id) > 0;
-  if (prepended) ScrollBox.preserveScroll(self.scroll, head.box, () => reconcile(messages, marks));
-  else reconcile(messages, marks);
+  const anchor = ScrollBox.isAtBottom(self.scroll) ? null : anchorFor(messages);
+  if (anchor === null) reconcile(messages, marks);
+  else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(messages, marks));
 
   // The message under the cursor went away (a failed send dropped, or a pending one swapped for
   // the server's copy under a new id): the cursor stays at its place, on whatever now fills it.

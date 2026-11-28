@@ -159,6 +159,10 @@ declare global {
   const Text: ComponentFactory<_opentui.TextOptions, _opentui.TextRenderable>;
   const Textarea: ComponentFactory<_opentui.TextareaOptions, _opentui.TextareaRenderable>;
   const ScrollBox: ComponentFactory<_opentui.ScrollBoxOptions, _opentui.ScrollBoxRenderable> & {
+    /** Whether any row of `child` is in the viewport, as of the last layout. */
+    isInView(component: _opentui.ScrollBoxRenderable, child: _opentui.Renderable): boolean;
+    /** Whether the view sits at the end of the content, which is where sticky scroll follows it. */
+    isAtBottom(component: _opentui.ScrollBoxRenderable): boolean;
     preserveScroll(component: _opentui.ScrollBoxRenderable, anchor: _opentui.Renderable, mutate: () => void): void;
     scrollToBottom(component: _opentui.ScrollBoxRenderable): void;
     /** Scroll `child` fully into view, top-pinned when it is as tall as the viewport. */

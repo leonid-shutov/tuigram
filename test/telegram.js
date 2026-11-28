@@ -256,6 +256,15 @@ const createTelegram = async () => {
       const update = { _: 'updateNewMessage', message, pts: client.getNextPts(), ptsCount: 1 };
       client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [userId] }));
     },
+
+    // The message with this text is edited to `newText` elsewhere: its sender changed it on their device.
+    editRemotely: (userId, text, newText) => {
+      const edited = historyOf(userId).find((message) => message.message === text);
+      edited.message = newText;
+      edited.editDate = client.getNextDate();
+      const update = { _: 'updateEditMessage', message: edited, pts: client.getNextPts(), ptsCount: 1 };
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [userId] }));
+    },
   };
 };
 

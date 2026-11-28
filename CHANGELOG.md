@@ -17,6 +17,9 @@
 
 ### Fixed
 
+- Scrolled up in a chat, the message you're reading stays put when older messages finish loading
+  or a message above it is edited, gets a reaction or is deleted. In chats of messages taller than
+  the screen it used to slip two rows down on every page of older messages.
 - The unread divider (`── 3 new ──`) is translated; it stayed in English in Bahasa Melayu.
 - The coarse last-seen statuses (`last seen recently` and the like) follow a `language` change
   without a restart.

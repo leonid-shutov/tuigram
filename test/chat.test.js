@@ -85,6 +85,13 @@ describe('chat', () => {
       assert.strictEqual(current, 'message 1');
     });
 
+    // Its last line, in its bubble: the chat list's preview may show the same text.
+    it('brings a message arriving into view, all of it', async () => {
+      telegram.receive(ann, 'a longer one\nover\nfour\nlines');
+
+      await app.waitForFrame((frame) => frame.includes('│ │ lines '));
+    });
+
     it('jumps back to the newest message with G', async () => {
       app.press('k');
       app.press('k');
@@ -94,6 +101,62 @@ describe('chat', () => {
       app.press('G');
 
       assert.strictEqual(await app.focused(), 'message 100');
+    });
+  });
+
+  describe('with messages taller than the chat, longer than a page', () => {
+    const tall = (i) => [`post ${i}`, ...Array.from({ length: 40 }, (_, line) => `line ${line}`)].join('\n');
+
+    beforeEach(async () => {
+      telegram = await createTelegram();
+      ann = await telegram.user({ firstName: 'Ann' });
+      for (let i = 1; i <= 60; i++) telegram.message(ann, tall(i));
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: tall(60) });
+    });
+
+    // Each bubble is capped at the chat's height, and the oldest loaded one shares its cap with the
+    // day's separator. When the older page lands the separator moves up to it, that bubble grows
+    // by the rows it gave up, and nothing under it may move.
+    it('keeps the selected message at the top as an older page lands', async () => {
+      // Far enough up that the next page is fetched.
+      for (let presses = 0; presses < 15; presses++) app.press('k');
+      await app.waitForFocused(tall(45));
+      await app.waitFor(() => app.sandbox.store.chat.opened?.messages.length === 60);
+
+      const rows = (await app.frame()).split('\n');
+      assert.match(rows[1], /│ ╭─+╮/, rows.join('\n'));
+      assert.match(rows[2], /│ │ post 45 /, rows.join('\n'));
+    });
+  });
+
+  describe('scrolled up a long chat', () => {
+    const text = (i) => `message ${i}\nsecond line\nthird line`;
+    // The row the message starting with this line is drawn from, in a frame.
+    const rowOf = (frame, line) => frame.split('\n').findIndex((row) => row.includes(`│ ${line} `));
+
+    beforeEach(async () => {
+      telegram = await createTelegram();
+      ann = await telegram.user({ firstName: 'Ann' });
+      for (let i = 1; i <= 40; i++) telegram.message(ann, text(i));
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: text(40) });
+      for (let presses = 0; presses < 6; presses++) app.press('k');
+      await app.waitForFocused(text(34));
+    });
+
+    // Older history landing is not the only change above the view: an edit, or a reaction, which
+    // in a private chat arrives as an edit, makes a message there taller too.
+    it('keeps the selected message in place when one above it grows', async () => {
+      const before = rowOf(await app.frame(), 'message 34');
+
+      telegram.editRemotely(ann, text(33), `${text(33)}\nfourth line\nfifth line\nsixth line`);
+      const { chat } = app.sandbox.store;
+      await app.waitFor(() => chat.opened?.messages.some((message) => message.text.endsWith('sixth line')));
+
+      assert.strictEqual(rowOf(await app.frame(), 'message 34'), before);
     });
   });
 
