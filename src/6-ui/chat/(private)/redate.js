@@ -3,6 +3,14 @@
 // midnight all come out right. Labels are recomputed every pass, so "Today" corrects itself after
 // midnight on the next change; only a changed label is written, since `content =` schedules a
 // render.
+//
+// The oldest loaded message always gets a separator, though nothing says the day starts there: its
+// predecessor is not loaded. When the older page lands and that predecessor turns out to be from
+// the same day, the separator moves up to the new oldest message. With the cursor on the old one,
+// as after `gg` or the first `up` into a chat opened with 30 or more unread, the separator and its
+// gap vanish from above the cursor and the previous message's tail fills those rows. The cursor's
+// bubble itself holds still (see `render`). Fetching one extra message per page, kept out of view,
+// would let this pass know the day's real first message and never guess.
 /** @type {ChatSelf['redate']} */
 () => {
   const seen = new Set();
