@@ -61,7 +61,7 @@
   "devDependencies": {
     "@mtcute/test": "^0.32.8",
     "@mtcute/web": "^0.32.8",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "eslint": "^10.15.0",
     "eslint-config-metarhia": "^10.0.1",
     "prettier": "^3.10.1",
