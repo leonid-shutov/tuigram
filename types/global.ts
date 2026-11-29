@@ -217,7 +217,7 @@ declare global {
 
   namespace Dialog {
     function fromMessage(message: Message, unreadCount?: number): Dialog;
-    /** An unread count as shown in the dialogs list, capped at '999+'; null for none. */
+    /** An unread count as shown in the dialogs list, capped at '99+'; null for none. */
     function unreadBadge(count: number): string | null;
     /** The dialog's unread messages as a divider would mark them; null when it has none. */
     function inboxUnread(dialog: Dialog): InboxUnread | null;

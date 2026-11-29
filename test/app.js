@@ -140,7 +140,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
       app.press('RETURN');
       await app.waitForFocused(selected);
     },
-    // The selected chat's row in the chat list, its first line as shown: emoji, name, unread count.
+    // The selected chat's row in the chat list, its first line as shown: unread count, emoji, name.
     selectedChat: async () => {
       await terminal.setup.renderOnce();
       const list = terminal.setup.renderer.root.findDescendantById('dialogsList');

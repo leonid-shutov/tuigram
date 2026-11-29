@@ -82,6 +82,7 @@ should find on startup before calling `boot`:
 | `telegram.message(userId, text)`                | A message already in the chat with them, from them. No update is sent.                                      |
 | `telegram.message(userId, text, { out: true })` | The same, sent by the account.                                                                              |
 | `telegram.archive(userId)`                      | The chat is archived: out of "All chats", in the archive folder.                                            |
+| `telegram.mute(userId)`                         | The chat is muted, forever.                                                                                 |
 | `telegram.folder(title, userIds)`               | A folder the user made, taking in just those chats; after "All chats" and the archive, in the order made.   |
 | `telegram.read(userId)`                         | Marks the chat read up to its newest message, as if read on another device. Messages are unread until then. |
 
@@ -118,7 +119,7 @@ The handle it resolves to:
 | `await app.focused()`                   | The text in the focused element. In a chat, that's the selected message, as written (not as wrapped on screen).                                                                                              |
 | `await app.waitForFocused(text)`        | Waits until the focused element shows `text`: in a chat, until that message is the selected one.                                                                                                             |
 | `await app.openFirstChat({ selected })` | Opens the first chat in the chat list with Enter and waits until `selected` is the selected message: the chat's first unread message, or else its newest. The first chat is the one with the newest message. |
-| `await app.selectedChat()`              | The chat list's selected row, its first line as shown: emoji, name, unread count. Match the name with `/\bAnn\b/`.                                                                                           |
+| `await app.selectedChat()`              | The chat list's selected row, its first line as shown: unread count, emoji, name. Match the name with `/\bAnn\b/`.                                                                                           |
 | `await app.frame()`                     | The screen now, as text.                                                                                                                                                                                     |
 | `app.press(key, modifiers)`             | One key: a character (`'j'`), or a name from opentui's `KeyCodes` (`'RETURN'`, `'ESCAPE'`, `'TAB'`, `'ARROW_UP'`, …). `modifiers` is `{ ctrl, shift, meta }`.                                                |
 | `await app.type(text)`                  | Types `text`, one key at a time.                                                                                                                                                                             |

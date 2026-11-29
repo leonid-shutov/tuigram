@@ -145,8 +145,8 @@ declare global {
   const Input: ComponentFactory<_opentui.InputRenderableOptions, _opentui.InputRenderable>;
   const Select: ComponentFactory<_opentui.SelectRenderableOptions, _opentui.SelectRenderable> & {
     /**
-     * Repaint each visible row's trailing `marker` substring in its own colour, bypassing
-     * SelectRenderable's one-colour-per-row text draw. Reaches into undocumented opentui
+     * Repaint each visible row's `marker` — the start or end of its `name`, per `side` — in its
+     * own colour, bypassing SelectRenderable's one-colour-per-row text draw. Reaches into undocumented opentui
      * internals; throws immediately if the installed opentui no longer has what it needs,
      * rather than drawing silently wrong. Call once, right after creating the Select — it stays
      * live across every later `options` write and scroll.
@@ -154,6 +154,7 @@ declare global {
     paintMarker<TOption extends _opentui.SelectOption & { marker: string }>(
       component: _opentui.SelectRenderable,
       colorFor: (option: TOption) => _opentui.RGBA,
+      side: 'start' | 'end',
     ): void;
   };
   const Text: ComponentFactory<_opentui.TextOptions, _opentui.TextRenderable>;

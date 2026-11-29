@@ -13,13 +13,13 @@ const dialogsList = Select({
   showSelectionIndicator: false,
 });
 
-// The unread marker at the end of a row needs its own colour: `unread` for an unmuted chat's
-// count, or `muted` — same as the preview line below it — for a muted chat's dot, which needs no
-// colour of its own to read as "unread". See Select.paintMarker for why this isn't a plain prop.
+// The unread count in `unread`, or `muted` for a muted chat. See Select.paintMarker.
 const UNREAD_COLOR = tui.parseColor(config.theme.unread);
 const MUTED_UNREAD_COLOR = tui.parseColor(config.theme.muted);
-Select.paintMarker(dialogsList, (/** @type {DialogOption} */ option) =>
-  option.isMuted ? MUTED_UNREAD_COLOR : UNREAD_COLOR,
+Select.paintMarker(
+  dialogsList,
+  (/** @type {DialogOption} */ option) => (option.isMuted ? MUTED_UNREAD_COLOR : UNREAD_COLOR),
+  'start',
 );
 
 dialogsList;

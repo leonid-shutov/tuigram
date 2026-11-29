@@ -43,8 +43,19 @@ describe('chat list', () => {
   it('shows how many unread messages each chat has', async () => {
     const frame = await app.frame();
 
-    assert.match(frame, /Ann +2 /);
-    assert.match(frame, /Bob +1 /);
+    assert.match(frame, /│ 2 {3}\S+ Ann /);
+    assert.match(frame, /│ 1 {3}\S+ Bob /);
+  });
+
+  it('lines the names up whether a chat has unread messages or not', async () => {
+    const frame = await app.frame();
+    const column = (name) =>
+      frame
+        .split('\n')
+        .find((line) => line.includes(name))
+        .indexOf(name);
+
+    assert.strictEqual(column('Ann'), column('Cat'));
   });
 
   it('opens the first chat with Enter', async () => {
@@ -90,18 +101,20 @@ describe('chat list', () => {
   });
 });
 
-describe('chat list, with a symbol in a name', () => {
+describe('chat list, unread counts', () => {
   let telegram;
   let app;
 
   beforeEach(async () => {
     telegram = await createTelegram();
-    const mom = await telegram.user({ firstName: 'Mom ❤' });
-    telegram.message(mom, 'call me');
-    telegram.message(mom, 'when you can');
-    telegram.message(mom, 'love you');
+    const ann = await telegram.user({ firstName: 'Ann' });
+    const bob = await telegram.user({ firstName: 'Bob' });
+    telegram.message(bob, 'quiet in here');
+    telegram.message(bob, 'still quiet');
+    telegram.mute(bob);
+    for (let i = 0; i < 150; i += 1) telegram.message(ann, `message ${i}`);
     app = await boot({ telegram });
-    await app.waitForText('Mom');
+    await app.waitForText('Bob');
   });
 
   afterEach(async () => {
@@ -109,11 +122,38 @@ describe('chat list, with a symbol in a name', () => {
     assert.deepStrictEqual(telegram.unanswered, []);
   });
 
-  // The unread count is repainted in its own colour where the app works out it is, so a name the
-  // app measures wider or narrower than the terminal draws it shows the count twice.
-  it('shows the unread count once', async () => {
-    const row = (await app.frame()).split('\n').find((line) => line.includes('Mom ❤'));
+  it('caps a count at 99+', async () => {
+    assert.match(await app.frame(), /│ 99\+ \S+ Ann /);
+  });
 
-    assert.match(row, /Mom ❤ +3 │/);
+  it('shows a muted chat’s count too', async () => {
+    assert.match(await app.frame(), /│ 2 {3}\S+ Bob /);
+  });
+});
+
+describe('chat list, with wide characters in a name', () => {
+  let telegram;
+  let app;
+
+  beforeEach(async () => {
+    telegram = await createTelegram();
+    const office = await telegram.user({ firstName: '東京都千代田区丸の内一丁目' });
+    telegram.message(office, 'call me');
+    telegram.message(office, 'when you can');
+    telegram.message(office, 'thanks');
+    app = await boot({ telegram });
+    await app.waitForText('東京');
+  });
+
+  afterEach(async () => {
+    await app?.stop();
+    assert.deepStrictEqual(telegram.unanswered, []);
+  });
+
+  // A wide character that would straddle the edge is left out whole.
+  it('cuts a long name short of the border', async () => {
+    const row = (await app.frame()).split('\n').find((line) => line.includes('東京'));
+
+    assert.match(row, /^│ 3 {3}\S+ 東京\S* +││/);
   });
 });

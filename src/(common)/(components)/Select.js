@@ -1,7 +1,7 @@
 // SelectRenderable draws a whole row's name in one colour — nothing in its public API colours
 // part of a row differently, not even per-row, let alone per-character. `paintMarker` works
 // around that with a `renderAfter` hook: Select draws normally, then the hook repaints each
-// visible row's trailing `marker` substring over the top in whatever colour `colorFor` picks.
+// visible row's `marker` — the start or end of its name, per `side` — in the colour `colorFor` picks.
 //
 // The hook reads three private fields (`scrollOffset`, `maxVisibleItems`, `linesPerItem`) to know
 // which rows are on screen — checked against opentui 0.9.2. This is the one spot to check if a
@@ -13,8 +13,9 @@ Object.assign(Component(tui.SelectRenderable), {
   /**
    * @param {import('@opentui/core').SelectRenderable} component
    * @param {(option: MarkerOption) => import('@opentui/core').RGBA} colorFor
+   * @param {'start' | 'end'} side
    */
-  paintMarker: (component, colorFor) => {
+  paintMarker: (component, colorFor, side) => {
     const REQUIRED = ['scrollOffset', 'maxVisibleItems', 'linesPerItem'];
     /** @type {any} */
     const select = component;
@@ -34,11 +35,10 @@ Object.assign(Component(tui.SelectRenderable), {
       for (const [index, option] of visible.entries()) {
         const y = index * linesPerItem;
         if (option.marker === '' || y + linesPerItem - 1 >= component.height) continue;
-        // Select starts text at x = 1, after the two-cell `▶ ` when it draws one; the name is padded
-        // out to end one cell short of the right edge. The marker is always the trailing part of
-        // `name`, so its column falls out of the two widths.
+        // Select starts text at x = 1, after the two-cell `▶ ` when it draws one.
         const indicator = component.showSelectionIndicator ? 2 : 0;
-        const x = 1 + indicator + Cells.width(option.name) - Cells.width(option.marker);
+        const offset = side === 'start' ? 0 : Cells.width(option.name) - Cells.width(option.marker);
+        const x = 1 + indicator + offset;
         buffer.drawText(option.marker, component.screenX + x, component.screenY + y, colorFor(option));
       }
     };

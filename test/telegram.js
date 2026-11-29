@@ -39,6 +39,8 @@ const createTelegram = async () => {
   const chats = new Map();
   // The chats the account archived: Telegram lists them in folder 1, out of the main list.
   const archived = new Set();
+  // Muted forever: Telegram's "forever" is a date in 2038.
+  const muted = new Set();
   // The account's own folders, as Telegram's `dialogFilter`s, in the user's order.
   const folders = [];
   // Each chat's read position: the id of the newest message the account has read in it.
@@ -94,7 +96,9 @@ const createTelegram = async () => {
     unreadCount: unreadIn(userId),
     unreadMentionsCount: 0,
     unreadReactionsCount: 0,
-    notifySettings: { _: 'peerNotifySettings' },
+    notifySettings: muted.has(userId)
+      ? { _: 'peerNotifySettings', muteUntil: 2 ** 31 - 1 }
+      : { _: 'peerNotifySettings' },
     folderId: archived.has(userId) ? 1 : 0,
   });
 
@@ -216,6 +220,9 @@ const createTelegram = async () => {
 
     // The chat is archived on Telegram: out of the main list, in folder 1, as the apps' archive is.
     archive: (userId) => void archived.add(userId),
+
+    // The chat is muted forever.
+    mute: (userId) => void muted.add(userId),
 
     // A folder the user made that takes in just these chats. Its ids start at 2, as on Telegram.
     folder: (title, userIds) =>

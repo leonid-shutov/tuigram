@@ -15,6 +15,6 @@ const choiceList = Select({
 
 // An option's keys sit at the end of its row, dimmed, so the row still reads by its name first.
 const KEYS_COLOR = tui.parseColor(config.theme.muted);
-Select.paintMarker(choiceList, () => KEYS_COLOR);
+Select.paintMarker(choiceList, () => KEYS_COLOR, 'end');
 
 choiceList;

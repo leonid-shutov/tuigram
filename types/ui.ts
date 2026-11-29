@@ -53,8 +53,8 @@ declare global {
   };
 
   namespace Option {
-    /** A dialog as one row of the dialogs list, padded to the panel width, behind `glyph` unless
-     * it is null. */
+    /** A dialog as one row of the dialogs list, clipped to the panel width: its unread column, then
+     * `glyph` unless it is null, then the name. */
     function from(dialog: Dialog, glyph: string | null): _DialogOption;
     /** Everything `from` reads but the chat id, joined: an unchanged key means an unchanged row. */
     function key(dialog: Dialog, glyph: string | null): string;

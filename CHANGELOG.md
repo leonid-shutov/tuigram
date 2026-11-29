@@ -15,6 +15,12 @@
 - Archived chats: the archive is its own folder after "All chats", and the chat search finds its
   chats.
 
+### Changed
+
+- The chat list shows unread counts in a column of their own at the start of each row, before
+  the chat's emoji, so names and counts line up down the list. Muted chats show their count too,
+  dimmed, instead of a dot. Counts above 99 read `99+`.
+
 ### Fixed
 
 - Scrolled up in a chat, the message you're reading stays put when older messages finish loading
@@ -26,6 +32,7 @@
 - A chat picked from the chat search is highlighted in the chat list: when the folder on screen
   leaves it out, the list switches to "All chats", or to the archive for an archived chat.
 - "All chats" is translated; it stayed in English in every language.
+- A multi-line last message in the chat list no longer runs its lines together.
 
 ## [1.7.0] - 2026-11-20
 
