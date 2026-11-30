@@ -54,7 +54,6 @@ type _ComposedEdge = {
 type _PanelOptions = _opentui.BoxOptions & {
   /** The parts each edge's title is built from: a group per side, in drawing order. */
   titleParts?: { top?: _PanelEdge; bottom?: _PanelEdge };
-  /** Called when a drawn title part is clicked, with the part's name. */
   onTitlePartClick?: (name: string) => void;
 };
 
@@ -160,6 +159,11 @@ declare global {
       colorFor: (option: TOption) => _opentui.RGBA,
       side: 'start' | 'end',
     ): void;
+    /**
+     * Reaches into the same internals as `paintMarker`, and throws on setup if they are gone.
+     * Takes the Select's `onMouseDown`, which holds one handler.
+     */
+    onRowClick(component: _opentui.SelectRenderable, handler: () => void): void;
   };
   const Text: ComponentFactory<_opentui.TextOptions, _opentui.TextRenderable>;
   const Textarea: ComponentFactory<_opentui.TextareaOptions, _opentui.TextareaRenderable>;
@@ -176,8 +180,6 @@ declare global {
   const QRCode: ComponentFactory<QRCodeOptions, QRCodeRenderable>;
   const SearchList: ComponentFactory<_SearchListOptions, _SearchListRenderable>;
   const Panel: ComponentFactory<_PanelOptions, _PanelRenderable>;
-  /** The option under terminal row `y` in an opentui Select, or -1; opentui has no click handling. */
-  const SelectRow: (select: _opentui.SelectRenderable, y: number) => number;
   const FilePicker: ComponentFactory<_FilePickerOptions, _FilePickerRenderable> & {
     Events: {
       /** A file was chosen. Payload: its absolute path. The renderable does not hide itself. */
