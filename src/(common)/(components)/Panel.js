@@ -30,8 +30,8 @@ Component(
       this.titleParts = titleParts;
       /** @type {((name: string) => void) | undefined} */
       this.onTitlePartClick = onTitlePartClick;
-      // Parts of the edge titles as last drawn, in panel coordinates: a click on one reaches the
-      // handler below by walking these, since opentui's hit test only knows the panel as a whole.
+      // The title parts as last drawn, in screen coordinates: opentui's hit test only knows the
+      // panel as a whole.
       /** @type {{ name: string, x: number, y: number, width: number }[]} */
       this.hitRegions = [];
       this.onMouseDown = this.clickTitlePart;
@@ -50,12 +50,11 @@ Component(
     /** @param {import('@opentui/core').MouseEvent} event */
     clickTitlePart(event) {
       const click = this.onTitlePartClick;
-      if (click === undefined || event.button !== 0) return;
-      const x = event.x - this.screenX;
-      const y = event.y - this.screenY;
+      if (click === undefined || event.button !== tui.MouseButton.LEFT) return;
+      const { x, y } = event;
       const hit = this.hitRegions.find((part) => part.y === y && x >= part.x && x < part.x + part.width);
       if (hit === undefined) return;
-      // Keep opentui from focusing the panel on the way out: the click is the action.
+      // Or opentui focuses the panel after the click, taking focus from wherever `click` moved it.
       event.preventDefault();
       event.stopPropagation();
       click(hit.name);
@@ -148,32 +147,22 @@ Component(
      * @returns {{ text: string, parts: { name: string, x: number, width: number }[] } | null}
      */
     composeTitle(names, room = this.width - INSET * 2 - PADDING, whole = false) {
-      /** @type {string[]} */
-      const shown = [];
-      /** @type {{ name: string, text: string }[]} */
-      const kept = [];
+      /** @type {{ name: string, text: string, x: number, width: number }[]} */
+      const parts = [];
+      let x = 1; // After the space the title opens with.
       for (const name of names) {
         const text = this.partText(name);
         if (text === '') continue;
-        const gap = shown.length === 0 ? 0 : SEPARATOR.length;
+        const gap = parts.length === 0 ? 0 : SEPARATOR.length;
         const clipped = Cells.clip(text, room - gap).trimEnd();
         if (clipped === '' || (whole && clipped !== text)) break;
-        shown.push(clipped);
-        kept.push({ name, text: clipped });
-        room -= gap + Cells.width(clipped);
+        const width = Cells.width(clipped);
+        parts.push({ name, text: clipped, x: x + gap, width });
+        x += gap + width;
+        room -= gap + width;
       }
-      if (shown.length === 0) return null;
-
-      /** @type {{ name: string, x: number, width: number }[]} */
-      const parts = [];
-      let x = 1; // The leading space the title opens with.
-      for (const [index, part] of kept.entries()) {
-        if (index > 0) x += SEPARATOR.length;
-        const width = Cells.width(part.text);
-        parts.push({ name: part.name, x, width });
-        x += width;
-      }
-      return { text: ` ${shown.join(SEPARATOR)} `, parts };
+      if (parts.length === 0) return null;
+      return { text: ` ${parts.map((part) => part.text).join(SEPARATOR)} `, parts };
     }
 
     // Composed against the width of this very frame, and drawn over the border opentui paints.
@@ -196,10 +185,9 @@ Component(
       if (edge.title !== undefined) {
         const x = edge.alignment === 'left' ? INSET : this.width - INSET - Cells.width(edge.title);
         for (const part of edge.parts) {
-          this.hitRegions.push({ name: part.name, x: x + part.x, y: y - this.screenY, width: part.width });
+          this.hitRegions.push({ name: part.name, x: this.screenX + x + part.x, y, width: part.width });
         }
-        if (edge.alignment === 'left') this.drawTitle(buffer, edge.title, INSET, y);
-        else this.drawRight(buffer, edge.title, y);
+        this.drawTitle(buffer, edge.title, x, y);
       }
       if (edge.right) this.drawRight(buffer, edge.right, y);
       this.drawCenter(buffer, edge, y);
