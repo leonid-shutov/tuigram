@@ -8,7 +8,7 @@ with Vim-flavored navigation.
 
 ## Install
 
-The quickest way, on Linux or macOS:
+**Linux / macOS**, the quickest way:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.sh | bash
@@ -18,7 +18,7 @@ It needs nothing preinstalled: it brings its own Node.js into `~/.local/lib/tuig
 `tuigram` in `~/.local/bin`. Open a new terminal afterwards. `tuigram upgrade` updates it;
 `rm -rf ~/.local/lib/tuigram ~/.local/bin/tuigram` removes it.
 
-On Windows, in PowerShell:
+**Windows**, in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.ps1 | iex
@@ -32,27 +32,27 @@ this removes it, keeping your sign-in and settings:
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.ps1))) -Uninstall
 ```
 
-or with Homebrew:
+**Homebrew**:
 
 ```sh
 brew install leonid-shutov/tap/tuigram
 ```
 
-or if you already use mise, which installs Node.js 26 alongside it:
+**mise**, if you already use it, which installs Node.js 26 alongside it:
 
 ```sh
 mise use -g node@26 npm:tuigram
 ```
 
 <!-- AUR package pending: registration on aur.archlinux.org is temporarily closed.
-or on Arch, from the [AUR](https://aur.archlinux.org/packages/tuigram):
+**Arch**, from the [AUR](https://aur.archlinux.org/packages/tuigram):
 
 ```sh
 yay -S tuigram
 ```
 -->
 
-or from npm, which needs a Node.js 26.4 or newer of your own:
+**npm**, which needs a Node.js 26.4 or newer of your own:
 
 ```sh
 npm install -g tuigram
