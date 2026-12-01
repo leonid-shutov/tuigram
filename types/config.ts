@@ -97,6 +97,8 @@ export type Source = {
   imageProtocol?: ImageProtocol;
   /** The key hint bar along the bottom edge. Defaults to true; set to false to reclaim the row. */
   hints?: boolean;
+  /** Clicks and the wheel in tuigram. Defaults to true; false leaves the mouse to the terminal. */
+  mouse?: boolean;
   /** Defaults to 'monkey'. */
   receipt?: Receipt;
   /** Interface language. Defaults to 'en'; see `Language`. */
@@ -121,6 +123,7 @@ export type ConfigSchema = {
   theme: ConfigSchemaField<string>;
   dialogEmoji: ConfigSchemaField<boolean>;
   hints: ConfigSchemaField<boolean>;
+  mouse: ConfigSchemaField<boolean>;
   imageProtocol: ConfigSchemaField<ImageProtocol>;
   receipt: ConfigSchemaField<Receipt>;
   language: ConfigSchemaField<Language>;

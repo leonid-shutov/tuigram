@@ -15,6 +15,11 @@
     hotReload: true,
     validate: (value) => typeof value === 'boolean',
   },
+  mouse: {
+    default: true,
+    hotReload: true,
+    validate: (value) => typeof value === 'boolean',
+  },
   imageProtocol: {
     default: 'auto',
     hotReload: true,

@@ -69,8 +69,6 @@ Object.assign(Component(tui.SelectRenderable), {
       if (row >= maxVisibleItems) return;
       const index = scrollOffset + row;
       if (index >= component.options.length) return;
-      // Or opentui focuses the list after the click, taking focus from wherever `handler` moved it.
-      event.preventDefault();
       component.setSelectedIndex(index);
       handler();
     };

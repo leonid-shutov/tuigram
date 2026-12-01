@@ -33,5 +33,7 @@ async () => {
   actions.repaintChatTitle();
   actions.repaintHints();
   await screen.renderer.resume();
+  // Only now: the setter throws while suspended, and `resume` puts back the state from before.
+  screen.renderer.useMouse = config.mouse;
   if (!ran.ok) ui.errors.report(Locale.t('Could not open the editor.'), ran.error);
 };

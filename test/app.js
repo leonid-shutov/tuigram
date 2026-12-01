@@ -98,6 +98,19 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     }
   };
 
+  // The cell `text` starts at, or null unless it is in `frame` exactly once. A frame line holds a
+  // wide character once, so its column is the width of what comes before it, not its index.
+  const only = (frame, text) => {
+    const cells = frame.split('\n').flatMap((line, y) => {
+      const found = [];
+      for (let index = line.indexOf(text); index !== -1; index = line.indexOf(text, index + 1)) {
+        found.push({ x: context.Cells.width(line.slice(0, index)), y });
+      }
+      return found;
+    });
+    return cells.length === 1 ? cells[0] : null;
+  };
+
   const app = {
     telegram,
     spawned,
@@ -150,7 +163,18 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
 
     press: (key, modifiers) => terminal.setup.mockInput.pressKey(key, modifiers),
     type: (text) => terminal.setup.mockInput.typeText(text),
-    click: (x, y) => terminal.setup.mockMouse.click(x, y),
+    click: async (text) => {
+      let cell = null;
+      await until(
+        (current) => {
+          cell = only(current, text);
+          return cell !== null;
+        },
+        `frame never showed ${JSON.stringify(text)} exactly once`,
+      );
+      await terminal.setup.mockMouse.click(cell.x, cell.y);
+    },
+    clickAt: (x, y) => terminal.setup.mockMouse.click(x, y),
 
     stop: async () => {
       context.Crash.exit(null, 0);

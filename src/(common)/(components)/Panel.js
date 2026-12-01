@@ -54,9 +54,6 @@ Component(
       const { x, y } = event;
       const hit = this.hitRegions.find((part) => part.y === y && x >= part.x && x < part.x + part.width);
       if (hit === undefined) return;
-      // Or opentui focuses the panel after the click, taking focus from wherever `click` moved it.
-      event.preventDefault();
-      event.stopPropagation();
       click(hit.name);
     }
 

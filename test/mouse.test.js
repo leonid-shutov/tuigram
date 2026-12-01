@@ -14,7 +14,7 @@ describe('mouse', () => {
     assert.deepStrictEqual(telegram.unanswered, []);
   });
 
-  const bootWithChats = async () => {
+  const bootWithChats = async (config) => {
     telegram = await createTelegram();
     const ann = await telegram.user({ firstName: 'Ann' });
     const bob = await telegram.user({ firstName: 'Bob' });
@@ -23,7 +23,7 @@ describe('mouse', () => {
     telegram.message(bob, 'lunch tomorrow?');
     telegram.message(ann, 'hey!');
     telegram.message(ann, 'see you at 5');
-    app = await boot({ telegram });
+    app = await boot({ telegram, config });
     await app.waitForText('lunch tomorrow?');
   };
 
@@ -39,12 +39,28 @@ describe('mouse', () => {
   it('opens the chat whose row is clicked', async () => {
     await bootWithChats();
 
-    const lines = (await app.frame()).split('\n');
-    const row = lines.findIndex((line) => line.includes('Bob'));
-    assert.ok(row > 0, 'Bob is not in the chat list');
-    await app.click(lines[row].indexOf('Bob'), row);
+    await app.click('Bob');
 
     await app.waitForFocused('lunch tomorrow?');
+  });
+
+  it('leaves the keys with the chat when the message box is clicked', async () => {
+    await bootWithChats();
+    await app.openFirstChat({ selected: 'hey!' });
+
+    await app.click('Type a message...');
+    app.press('j');
+
+    await app.waitForFocused('see you at 5');
+  });
+
+  it('does nothing on a click with "mouse": false', async () => {
+    await bootWithChats({ mouse: false });
+
+    await app.click('Bob');
+
+    assert.match(await app.selectedChat(), /\bAnn\b/);
+    assert.ok((await app.frame()).includes('No chat open'));
   });
 
   // Each chat takes two rows, and the list has 21: the last one is left blank, with more chats
@@ -61,7 +77,7 @@ describe('mouse', () => {
     const lines = (await app.frame()).split('\n');
     const bottom = lines.findIndex((line) => line.startsWith('╰'));
     assert.match(lines[bottom - 1], /^│ +│/, 'the row above the list border is not blank');
-    await app.click(5, bottom - 1);
+    await app.clickAt(5, bottom - 1);
 
     assert.match(await app.selectedChat(), /User15/);
     assert.ok((await app.frame()).includes('No chat open'));
@@ -70,10 +86,7 @@ describe('mouse', () => {
   it('opens the folder picker when the folder name is clicked', async () => {
     await bootWithFolder();
 
-    const first = (await app.frame()).split('\n')[0];
-    const column = first.indexOf('All chats');
-    assert.ok(column > 0, first);
-    await app.click(column, 0);
+    await app.click('All chats');
 
     await app.waitForText('Search folders…');
   });
@@ -82,12 +95,8 @@ describe('mouse', () => {
     await bootWithFolder();
 
     app.press('f');
-    const frame = await app.waitForText('Search folders…');
-    const lines = frame.split('\n');
-    const query = lines.findIndex((line) => line.includes('Search folders…'));
-    const row = lines.findIndex((line, index) => index > query && line.includes('Friends'));
-    assert.ok(row > query, 'the folder is not in the picker');
-    await app.click(lines[row].indexOf('Friends'), row);
+    await app.waitForText('Search folders…');
+    await app.click('Friends');
 
     const after = await app.waitForFrame((current) => !current.includes('Search folders…'));
     assert.match(after.split('\n')[0], /Friends/);

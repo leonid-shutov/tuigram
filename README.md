@@ -169,6 +169,7 @@ Optional, and read from `$XDG_CONFIG_HOME/tuigram/config.json`:
   "imageProtocol": "auto",
   "dialogEmoji": true,
   "hints": true,
+  "mouse": true,
   "receipt": "tick",
   "language": "en",
   "proxy": "socks5://user:pass@host:port",
@@ -182,6 +183,7 @@ Optional, and read from `$XDG_CONFIG_HOME/tuigram/config.json`:
 | `imageProtocol` | `auto`      | `auto`, `kitty`, `sixel`, `blocks`, `off`                                                                                                                                                      |
 | `dialogEmoji`   | `true`      | `true`, `false` — turn off on fonts with no emoji coverage                                                                                                                                     |
 | `hints`         | `true`      | `true`, `false` — set to false to hide the key hint bar and reclaim its row                                                                                                                    |
+| `mouse`         | `true`      | `true`, `false` — set to false to leave the mouse to the terminal, for its own text selection without holding shift                                                                            |
 | `receipt`       | `tick`      | `tick`, `monkey` — what heads the bar beside your messages the other side hasn't seen; `tick` is a plain ✓, `monkey` a 🙈                                                                      |
 | `language`      | `en`        | `en`, `ms`, `ru`, `uk`, `be`, `pl`, `cs`, `de`, `es`, `pt`, `it`, `fr`, `tr`, `uz`, `kk`, `id` — the interface language                                                                        |
 | `proxy`         | _(none)_    | a proxy URL — `socks5://`, `socks4://`, `http://`/`https://`, or a `t.me/proxy?...` MTProxy link; connects directly if unset                                                                   |

@@ -86,6 +86,8 @@ declare global {
     imageProtocol: ImageProtocol;
     /** Whether the key hint bar occupies the bottom row. */
     hints: boolean;
+    /** Whether tuigram takes the mouse; applied to the renderer by openConfig after a reload. */
+    mouse: boolean;
     receipt: Receipt;
     /** Interface language; see `Language`. */
     language: Language;

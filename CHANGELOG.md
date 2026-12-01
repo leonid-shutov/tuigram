@@ -15,7 +15,8 @@
 - Archived chats: the archive is its own folder after "All chats", and the chat search finds its
   chats.
 - The mouse: a click on a chat row opens it, a click on the folder name opens the folder list,
-  and a click on a row there picks it. Thanks to @jotenakis2.
+  and a click on a row there picks it. Thanks to @jotenakis2. `"mouse": false` in `config.json`
+  leaves the mouse to the terminal, for its own text selection without holding shift.
 
 ### Changed
 
@@ -25,6 +26,8 @@
 
 ### Fixed
 
+- A click no longer sends the keys somewhere the screen doesn't show as selected: clicking the
+  message box while reading a chat used to type the next key there.
 - Scrolled up in a chat, the message you're reading stays put when older messages finish loading
   or a message above it is edited, gets a reaction or is deleted. In chats of messages taller than
   the screen it used to slip two rows down on every page of older messages.
