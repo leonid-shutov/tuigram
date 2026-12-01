@@ -44,11 +44,44 @@ describe('mouse', () => {
     await app.waitForFocused('lunch tomorrow?');
   });
 
-  it('leaves the keys with the chat when the message box is clicked', async () => {
+  it('moves the keys to the message box when it is clicked', async () => {
     await bootWithChats();
     await app.openFirstChat({ selected: 'hey!' });
 
     await app.click('Type a message...');
+    await app.type('on my way');
+
+    await app.waitForFocused('on my way');
+  });
+
+  it('moves the keys to the chat list when its empty space is clicked', async () => {
+    await bootWithChats();
+    await app.openFirstChat({ selected: 'hey!' });
+
+    await app.clickAt(2, 20);
+    app.press('j');
+
+    await app.waitFor(async () => /\bBob\b/.test(await app.selectedChat()));
+  });
+
+  it('moves the keys to the chat list when the number on its border is clicked', async () => {
+    await bootWithChats();
+    await app.openFirstChat({ selected: 'hey!' });
+
+    const top = (await app.frame()).split('\n')[0];
+    await app.clickAt(top.indexOf(' 1 ') + 1, 0);
+    app.press('j');
+
+    await app.waitFor(async () => /\bBob\b/.test(await app.selectedChat()));
+  });
+
+  it('moves the keys to the chat when a message in it is clicked', async () => {
+    await bootWithChats();
+    await app.openFirstChat({ selected: 'hey!' });
+    app.press('TAB', { shift: true });
+    await app.waitForText('L/H Resize');
+
+    await app.click('hey!');
     app.press('j');
 
     await app.waitForFocused('see you at 5');

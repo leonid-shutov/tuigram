@@ -12,6 +12,8 @@ declare global {
     cycle: SectionName[];
     cycleSection(step: 1 | -1): void;
     select(section: SectionName): void;
+    /** Select the section whose element holds `renderable`, if any does. */
+    selectContaining(renderable: import('@opentui/core').Renderable | null): void;
     back(): void;
   };
 

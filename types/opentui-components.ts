@@ -54,7 +54,8 @@ type _ComposedEdge = {
 type _PanelOptions = _opentui.BoxOptions & {
   /** The parts each edge's title is built from: a group per side, in drawing order. */
   titleParts?: { top?: _PanelEdge; bottom?: _PanelEdge };
-  onTitlePartClick?: (name: string) => void;
+  /** What a click on a title part does, by part name. Such a click doesn't focus the panel. */
+  titleClicks?: Record<string, () => void>;
 };
 
 /** A box whose edge titles are built from named parts. */
@@ -161,7 +162,8 @@ declare global {
     ): void;
     /**
      * Reaches into the same internals as `paintMarker`, and throws on setup if they are gone.
-     * Takes the Select's `onMouseDown`, which holds one handler.
+     * Takes the Select's `onMouseDown`, which holds one handler. The click doesn't focus the
+     * section: `handler` decides where focus goes.
      */
     onRowClick(component: _opentui.SelectRenderable, handler: () => void): void;
   };

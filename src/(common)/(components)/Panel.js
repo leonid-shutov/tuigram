@@ -25,13 +25,12 @@ Component(
      * @param {import('@opentui/core').RenderContext} ctx
      * @param {PanelOptions} options
      */
-    constructor(ctx, { titleParts = {}, onTitlePartClick, ...options }) {
+    constructor(ctx, { titleParts = {}, titleClicks = {}, ...options }) {
       super(ctx, options);
       this.titleParts = titleParts;
-      /** @type {((name: string) => void) | undefined} */
-      this.onTitlePartClick = onTitlePartClick;
-      // The title parts as last drawn, in screen coordinates: opentui's hit test only knows the
-      // panel as a whole.
+      this.titleClicks = titleClicks;
+      // The clickable title parts as last drawn, in screen coordinates: opentui's hit test only
+      // knows the panel as a whole.
       /** @type {{ name: string, x: number, y: number, width: number }[]} */
       this.hitRegions = [];
       this.onMouseDown = this.clickTitlePart;
@@ -49,12 +48,12 @@ Component(
 
     /** @param {import('@opentui/core').MouseEvent} event */
     clickTitlePart(event) {
-      const click = this.onTitlePartClick;
-      if (click === undefined || event.button !== tui.MouseButton.LEFT) return;
+      if (event.button !== tui.MouseButton.LEFT) return;
       const { x, y } = event;
       const hit = this.hitRegions.find((part) => part.y === y && x >= part.x && x < part.x + part.width);
       if (hit === undefined) return;
-      click(hit.name);
+      event.preventDefault();
+      this.titleClicks[hit.name]();
     }
 
     /**
@@ -182,6 +181,7 @@ Component(
       if (edge.title !== undefined) {
         const x = edge.alignment === 'left' ? INSET : this.width - INSET - Cells.width(edge.title);
         for (const part of edge.parts) {
+          if (!(part.name in this.titleClicks)) continue;
           this.hitRegions.push({ name: part.name, x: this.screenX + x + part.x, y, width: part.width });
         }
         this.drawTitle(buffer, edge.title, x, y);

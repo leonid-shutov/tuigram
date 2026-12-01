@@ -69,6 +69,7 @@ Object.assign(Component(tui.SelectRenderable), {
       if (row >= maxVisibleItems) return;
       const index = scrollOffset + row;
       if (index >= component.options.length) return;
+      event.preventDefault();
       component.setSelectedIndex(index);
       handler();
     };
