@@ -85,6 +85,8 @@ const MAX_WIDTH = 100;
   /** @type {BubbleView} */
   const view = { slot, box, reply, counter, picture, label, text, reactions, message, mediumIndex: 0 };
   box.renderAfter = (buffer) => Bubble.drawScrollbar(view, buffer);
+  // The wheel scrolls the text through `chat.scrollDown`, the selected message's only.
+  Mouse.ignoreWheel(text);
   Bubble.paint(view);
   return view;
 };

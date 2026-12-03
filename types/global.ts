@@ -455,6 +455,10 @@ declare global {
     const decodeFragments: (fragments: unknown) => string;
   }
 
+  namespace Mouse {
+    const ignoreWheel: (renderable: _opentui.Renderable) => void;
+  }
+
   /** Text measured in terminal cells rather than UTF-16 units: CJK and most emoji take two. */
   namespace Cells {
     const width: (text: string) => number;
@@ -644,7 +648,9 @@ declare global {
     /** Folds the named partner into this command's hint, e.g. `j/k Move`. Set on the leading command
      * only; the partner keeps its own hint for when this one has no active binding. */
     pair?: { with: string; hint: Locale.TextLabel };
-    run(): void;
+    /** `false` rejects the command, as if it weren't there: a key goes on to other bindings, and
+     * the wheel to the section's next command (10-subscriptions/mouse.js). */
+    run(): void | boolean | Promise<void>;
   };
 
   /** `essential` is what a first-time user could not guess; `obvious` is what anybody would. */

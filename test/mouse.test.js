@@ -2,6 +2,7 @@
 
 const assert = require('node:assert');
 const { describe, it, afterEach } = require('node:test');
+const { setTimeout: sleep } = require('node:timers/promises');
 const { createTelegram } = require('./telegram.js');
 const { boot } = require('./app.js');
 
@@ -133,5 +134,128 @@ describe('mouse', () => {
 
     const after = await app.waitForFrame((current) => !current.includes('Search folders…'));
     assert.match(after.split('\n')[0], /Friends/);
+  });
+  describe('wheel', () => {
+    it('is bound with no keymap warnings', async () => {
+      await bootWithChats();
+
+      assert.deepStrictEqual(
+        app.logs.filter((line) => line.startsWith('keymap warning')),
+        [],
+      );
+    });
+
+    it('moves the chat list cursor', async () => {
+      await bootWithChats();
+
+      await app.scroll('Ann', 'down');
+
+      await app.waitFor(async () => /\bBob\b/.test(await app.selectedChat()));
+    });
+
+    it('moves the chat list cursor while the keys stay in the chat', async () => {
+      await bootWithChats();
+      await app.openFirstChat({ selected: 'hey!' });
+
+      await app.scroll('Bob', 'down');
+
+      await app.waitFor(async () => /\bBob\b/.test(await app.selectedChat()));
+      assert.strictEqual(await app.focused(), 'hey!');
+    });
+
+    it('moves the selected message', async () => {
+      await bootWithChats();
+      await app.openFirstChat({ selected: 'hey!' });
+
+      await app.scroll('hey!', 'down');
+
+      await app.waitForFocused('see you at 5');
+    });
+
+    it('leaves the view where it is while the cursor stays in it', async () => {
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      for (let i = 1; i <= 20; i++) telegram.message(ann, `message ${i}`);
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: 'message 20' });
+      const before = await app.frame();
+
+      await app.scroll('│ message 20 │', 'up');
+
+      await app.waitForFocused('message 19');
+      assert.strictEqual(await app.frame(), before);
+    });
+
+    it('moves the cursor in the chat search, for Enter to open', async () => {
+      await bootWithChats();
+      app.press('/');
+
+      await app.scroll('Search chats…', 'down');
+      app.press('RETURN');
+
+      await app.waitForFocused('lunch tomorrow?');
+    });
+
+    it('moves the cursor in a menu, for Enter to pick', async () => {
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      telegram.message(ann, 'hey!');
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: 'hey!' });
+      app.press('d');
+
+      await app.scroll('Delete for me and Ann', 'down');
+      app.press('RETURN');
+
+      await app.waitFor(() => telegram.deleted(ann).length > 0);
+      assert.deepStrictEqual(telegram.deleted(ann), [{ text: 'hey!', forEveryone: false }]);
+    });
+
+    // The first page holds the newest 30, so message 50 is on the next.
+    it('loads older messages going up past the oldest loaded one', async () => {
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      for (let i = 1; i <= 100; i++) telegram.message(ann, `message ${i}`);
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: 'message 100' });
+
+      let current = null;
+      for (let steps = 0; steps < 200 && current !== 'message 50'; steps++) {
+        await app.scrollAt(40, 10, 'up');
+        current = await app.focused();
+        await sleep(10);
+      }
+
+      assert.strictEqual(current, 'message 50');
+    });
+
+    it('reads through a message taller than the chat before moving on', async () => {
+      const tall = ['post', ...Array.from({ length: 40 }, (_, line) => `line ${line}`)].join('\n');
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      telegram.message(ann, tall);
+      telegram.message(ann, 'after');
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: 'after' });
+      await app.scrollAt(32, 10, 'up');
+      await app.waitForFocused(tall);
+
+      await app.scrollAt(32, 10, 'down');
+
+      assert.strictEqual(await app.focused(), tall);
+      await app.waitForFrame((frame) => !frame.includes('│ post '));
+      let current = tall;
+      let steps = 1;
+      for (; steps < 60 && current !== 'after'; steps++) {
+        await app.scrollAt(32, 10, 'down');
+        current = await app.focused();
+      }
+      assert.strictEqual(current, 'after');
+      assert.ok(steps > 20, `moved on after ${steps} steps, before the end of the message`);
+    });
   });
 });

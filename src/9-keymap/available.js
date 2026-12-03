@@ -8,6 +8,9 @@ const GROUPS = {
   filePicker: ['filePicker'],
 };
 
+/** @param {import('@opentui/keymap').KeySequencePart} part */
+const isWheel = ({ tokenName }) => tokenName === 'wheelup' || tokenName === 'wheeldown';
+
 /** @type {KeymapModule['available']} */
 (section) => {
   /** @type {(keyof KeymapModule['commands'])[]} */
@@ -26,7 +29,8 @@ const GROUPS = {
   /** @type {AvailableCommand[]} */
   const available = [];
   for (const [name, command] of entries) {
-    const bindings = byCommand.get(name) ?? [];
+    // The wheel isn't a key anyone types: it stays off the bar and out of the help.
+    const bindings = (byCommand.get(name) ?? []).filter(({ sequence }) => !sequence.some(isWheel));
     if (bindings.length > 0) available.push({ name, command, bindings: [...bindings] });
   }
   return available;

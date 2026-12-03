@@ -46,6 +46,7 @@ module.exports = [
         Base64: true,
         Link: true,
         Cells: true,
+        Mouse: true,
         Version: true,
         Fetch: true,
         Engines: true,

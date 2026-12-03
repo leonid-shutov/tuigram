@@ -111,6 +111,18 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     return cells.length === 1 ? cells[0] : null;
   };
 
+  const cellOf = async (text) => {
+    let cell = null;
+    await until(
+      (current) => {
+        cell = only(current, text);
+        return cell !== null;
+      },
+      `frame never showed ${JSON.stringify(text)} exactly once`,
+    );
+    return cell;
+  };
+
   const app = {
     telegram,
     spawned,
@@ -164,17 +176,15 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     press: (key, modifiers) => terminal.setup.mockInput.pressKey(key, modifiers),
     type: (text) => terminal.setup.mockInput.typeText(text),
     click: async (text) => {
-      let cell = null;
-      await until(
-        (current) => {
-          cell = only(current, text);
-          return cell !== null;
-        },
-        `frame never showed ${JSON.stringify(text)} exactly once`,
-      );
-      await terminal.setup.mockMouse.click(cell.x, cell.y);
+      const { x, y } = await cellOf(text);
+      await terminal.setup.mockMouse.click(x, y);
     },
     clickAt: (x, y) => terminal.setup.mockMouse.click(x, y),
+    scroll: async (text, direction) => {
+      const { x, y } = await cellOf(text);
+      await terminal.setup.mockMouse.scroll(x, y, direction);
+    },
+    scrollAt: (x, y, direction) => terminal.setup.mockMouse.scroll(x, y, direction),
 
     stop: async () => {
       context.Crash.exit(null, 0);

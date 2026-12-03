@@ -30,8 +30,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
   }),
 
   dialogs: group({
-    'dialogs.down': ['j', 'down'],
-    'dialogs.up': ['k', 'up'],
+    'dialogs.down': ['j', 'down', '<wheeldown>'],
+    'dialogs.up': ['k', 'up', '<wheelup>'],
     'dialogs.first': 'gg',
     'dialogs.last': 'shift+g',
     'dialogs.open': 'return',
@@ -52,16 +52,18 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'folders.pick': 'f',
   }),
 
+  // The wheel scrolls a long message's text before it moves on: its first binding wins, and the
+  // scroll rejects once the text is at that end.
   chat: group({
-    'chat.down': ['j', 'down'],
-    'chat.up': ['k', 'up'],
+    'chat.scrollDown': ['shift+j', 'shift+down', '<wheeldown>'],
+    'chat.scrollUp': ['shift+k', 'shift+up', '<wheelup>'],
+    'chat.down': ['j', 'down', '<wheeldown>'],
+    'chat.up': ['k', 'up', '<wheelup>'],
     'chat.first': 'gg',
     'chat.last': 'shift+g',
     'chat.albumNext': ['l', 'right'],
     'chat.albumPrevious': ['h', 'left'],
     'chat.actions': 'space',
-    'chat.scrollDown': ['shift+j', 'shift+down'],
-    'chat.scrollUp': ['shift+k', 'shift+up'],
   }),
 
   message: group({
@@ -83,8 +85,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
   // Typing goes to the query, so moving takes the arrows or a ctrl chord: fzf's and Telescope's
   // ctrl+j/k and ctrl+n/p. Most terminals send ctrl+j as a bare linefeed, which `return` is not.
   picker: group({
-    'picker.down': ['down', 'ctrl+n', 'ctrl+j', 'linefeed'],
-    'picker.up': ['up', 'ctrl+p', 'ctrl+k'],
+    'picker.down': ['down', 'ctrl+n', 'ctrl+j', 'linefeed', '<wheeldown>'],
+    'picker.up': ['up', 'ctrl+p', 'ctrl+k', '<wheelup>'],
     'picker.pageDown': 'pagedown',
     'picker.pageUp': 'pageup',
     'picker.first': 'ctrl+home',
@@ -95,8 +97,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
 
   // Nothing is typed here, so vim's j/k work.
   choice: group({
-    'choice.down': ['j', 'down', 'ctrl+n'],
-    'choice.up': ['k', 'up', 'ctrl+p'],
+    'choice.down': ['j', 'down', 'ctrl+n', '<wheeldown>'],
+    'choice.up': ['k', 'up', 'ctrl+p', '<wheelup>'],
     'choice.pick': ['return', 'linefeed'],
     'choice.close': 'escape',
   }),
@@ -105,8 +107,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
   // below deliberately claims almost nothing, so every printable key falls through to the
   // renderable and lands in the filter.
   filePickerBrowse: group({
-    'filePicker.down': ['j', 'down'],
-    'filePicker.up': ['k', 'up'],
+    'filePicker.down': ['j', 'down', '<wheeldown>'],
+    'filePicker.up': ['k', 'up', '<wheelup>'],
     'filePicker.first': 'gg',
     'filePicker.last': 'shift+g',
     'filePicker.open': ['return', 'l', 'right'],
@@ -116,8 +118,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
   }),
 
   filePickerFilter: group({
-    'filePicker.down': 'down',
-    'filePicker.up': 'up',
+    'filePicker.down': ['down', '<wheeldown>'],
+    'filePicker.up': ['up', '<wheelup>'],
     'filePicker.acceptFilter': 'return',
     'filePicker.backspace': 'backspace',
     'filePicker.cancel': 'escape',

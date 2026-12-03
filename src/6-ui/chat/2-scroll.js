@@ -1,4 +1,4 @@
-ScrollBox({
+const scroll = ScrollBox({
   flexGrow: 1,
   scrollY: true,
   scrollX: false,
@@ -24,3 +24,9 @@ ScrollBox({
   // horizontal one either.
   verticalScrollbarOptions: { visible: false },
 });
+
+// The wheel moves the cursor (10-subscriptions/mouse.js), never the view on its own, which would
+// drop the sticky bottom and leave the cursor behind.
+Mouse.ignoreWheel(scroll);
+
+scroll;

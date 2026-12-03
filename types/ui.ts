@@ -196,8 +196,9 @@ declare global {
     /** Move the cursor, in messages. */
     down(count?: number): void;
     up(count?: number): void;
-    /** Scroll the selected message's text inside its bubble, in lines. No-op when the bubble fits. */
-    scrollMessage(lines: number): void;
+    /** Scroll the selected message's text inside its bubble, in lines. Whether it moved: not when the
+     * bubble fits, or the text is already at that end. */
+    scrollMessage(lines: number): boolean;
     /** The oldest message loaded so far, which also asks for more history. */
     first(): void;
     /** Start over on another chat: drop the last chat's bubbles, forget the cursor and clear the

@@ -149,7 +149,7 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
 - Rich previews for ~18 media types, in the chat list and in the message pane
 - Fuzzy chat search, forgiving of a wrong keyboard layout
 - Mouse: a click on a pane moves the keys there, a chat opens when its row is clicked, the folder
-  name picks a folder, and a picker row is taken
+  name picks a folder, and a picker row is taken; the wheel moves through lists and messages
 - Telegram chat folders
 - Sending text and files; replying to, forwarding, copying, editing and deleting messages
 - Desktop notifications; muted chats stay quiet

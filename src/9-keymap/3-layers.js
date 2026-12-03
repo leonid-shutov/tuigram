@@ -5,7 +5,9 @@ const named = (group) =>
   Object.entries(group).map(([name, command]) => ({
     ...command,
     name,
-    run: () => void command.run(),
+    // Only `false` gets through, to reject the command. A promise is dropped, so an async throw
+    // stays an unhandled rejection and crashes loudly.
+    run: () => (command.run() === false ? false : undefined),
   }));
 
 void keymap.engine.registerLayer({ commands: named(commands.app), bindings: bindings.global });
