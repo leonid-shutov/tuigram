@@ -64,6 +64,38 @@ describe('mouse', () => {
     await app.waitForFocused('on my way');
   });
 
+  it('types where the message box is clicked, from another pane', async () => {
+    telegram = await createTelegram();
+    const ann = await telegram.user({ firstName: 'Ann' });
+    telegram.message(ann, 'hey!');
+    telegram.read(ann);
+    app = await boot({ telegram });
+    await app.openFirstChat({ selected: 'hey!' });
+    app.press('3');
+    await app.type('see you world');
+    app.press('ESCAPE');
+    await app.waitForFocused('hey!');
+
+    await app.click('world');
+    await app.type('at 5 ');
+    app.press('RETURN');
+
+    await app.waitFor(() => telegram.history(ann).at(-1)?.text === 'see you at 5 world');
+  });
+
+  it('types where the search query is clicked', async () => {
+    await bootWithChats();
+    app.press('/');
+    await app.type('Bb');
+    const lines = (await app.waitForFrame((frame) => frame.includes('Bb'))).split('\n');
+    const y = lines.findIndex((line) => line.includes('Bb'));
+
+    await app.clickAt(lines[y].indexOf('Bb') + 1, y);
+    await app.type('o');
+
+    await app.waitForFocused('Bob');
+  });
+
   it('moves the keys to the chat list when its empty space is clicked', async () => {
     await bootWithChats();
     await app.openFirstChat({ selected: 'hey!' });
