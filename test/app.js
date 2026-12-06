@@ -209,4 +209,14 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
   return app;
 };
 
-module.exports = { boot };
+// Programs that read their command line as code. Text from a message must reach them through the
+// environment, never as part of their arguments.
+const SHELLS = new Set(['cmd', 'powershell']);
+
+/** Everything a spawned program was handed: its arguments, then what was added to its environment. */
+const handed = ({ args, env = {} }) => [...args, ...Object.values(env)];
+
+/** The part of a spawn a shell would run as code: a shell's arguments, nothing for any other program. */
+const shellCode = ({ cmd, args }) => (SHELLS.has(cmd) ? args.join(' ') : '');
+
+module.exports = { boot, handed, shellCode };

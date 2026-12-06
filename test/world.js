@@ -51,9 +51,13 @@ const createTestWorld = async ({ telegram, width, height }) => {
         }
       },
     },
-    spawn: (cmd, args) => {
+    spawn: (cmd, args, options) => {
       // Copied out of the sandbox's realm (docs/TESTING.md, Gotchas).
-      spawned.push({ cmd, args: [...args] });
+      const record = { cmd, args: [...args] };
+      // Only what the app added to the environment, not the whole of it.
+      const added = Object.entries(options?.env ?? {}).filter(([name, value]) => process.env[name] !== value);
+      if (added.length > 0) record.env = Object.fromEntries(added);
+      spawned.push(record);
       return finishedChild();
     },
     https: {

@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { createTelegram } = require('./telegram.js');
-const { boot } = require('./app.js');
+const { boot, handed, shellCode } = require('./app.js');
 
 const NOTIFIER = { darwin: 'osascript', win32: 'powershell' }[process.platform] ?? 'notify-send';
 
@@ -189,8 +189,16 @@ describe('chat', () => {
         app.spawned.map(({ cmd }) => cmd),
         [NOTIFIER],
       );
-      const args = app.spawned[0].args.join(' ');
-      assert.ok(args.includes('Bob') && args.includes('still on?'), args);
+      const handedOver = handed(app.spawned[0]).join(' ');
+      assert.ok(handedOver.includes('Bob') && handedOver.includes('still on?'), handedOver);
+    });
+
+    it('notifies about a message with shell syntax in it, without running any of it', async () => {
+      telegram.receive(bob, 'see $(calc) & `calc`');
+      await app.waitFor(() => app.spawned.length > 0);
+
+      assert.ok(handed(app.spawned[0]).join(' ').includes('see $(calc) & `calc`'));
+      assert.ok(!shellCode(app.spawned[0]).includes('calc'), shellCode(app.spawned[0]));
     });
   });
 

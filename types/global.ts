@@ -358,7 +358,7 @@ declare global {
   }
 
   /** Shared by `OS/notify.js` and `OS/open.js`: fire a child off and stop caring about it. */
-  const spawnDetached: (tag: string, cmd: string, args: string[]) => void;
+  const spawnDetached: (tag: string, cmd: string, args: string[], env?: Record<string, string> | null) => void;
 
   /**
    * Injected by `bin/tuigram.js`: prints the boxed crash report (stderr box + log line) that a

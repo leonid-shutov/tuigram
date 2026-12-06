@@ -6,7 +6,7 @@ const path = require('node:path');
 const { describe, it, afterEach } = require('node:test');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { createTelegram } = require('./telegram.js');
-const { boot } = require('./app.js');
+const { boot, handed, shellCode } = require('./app.js');
 
 describe('mouse', () => {
   let telegram;
@@ -206,7 +206,17 @@ describe('mouse', () => {
       await app.doubleClick('example.com');
 
       await app.waitFor(() => app.spawned.length > 0);
-      assert.strictEqual(app.spawned[0].args.at(-1), 'https://example.com/');
+      assert.ok(handed(app.spawned[0]).includes('https://example.com/'));
+    });
+
+    it('opens a link with shell syntax in it as a link, without running any of it', async () => {
+      await bootWithMessages('https://example.com/?a=1&calc', 'after');
+
+      await app.doubleClick('example.com');
+
+      await app.waitFor(() => app.spawned.length > 0);
+      assert.ok(handed(app.spawned[0]).includes('https://example.com/?a=1&calc'));
+      assert.ok(!shellCode(app.spawned[0]).includes('calc'), shellCode(app.spawned[0]));
     });
 
     it('opens it once on a third quick click', async () => {
