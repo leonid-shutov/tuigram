@@ -160,12 +160,6 @@ declare global {
       colorFor: (option: TOption) => _opentui.RGBA,
       side: 'start' | 'end',
     ): void;
-    /**
-     * Reaches into the same internals as `paintMarker`, and throws on setup if they are gone.
-     * Takes the Select's `onMouseDown`, which holds one handler. The click doesn't focus the
-     * section: `handler` decides where focus goes.
-     */
-    onRowClick(component: _opentui.SelectRenderable, handler: () => void): void;
   };
   const Text: ComponentFactory<_opentui.TextOptions, _opentui.TextRenderable>;
   const Textarea: ComponentFactory<_opentui.TextareaOptions, _opentui.TextareaRenderable>;

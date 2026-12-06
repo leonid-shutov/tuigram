@@ -22,6 +22,4 @@ Select.paintMarker(
   'start',
 );
 
-Select.onRowClick(dialogsList, () => self.open());
-
 dialogsList;

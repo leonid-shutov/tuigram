@@ -15,7 +15,9 @@
 - Archived chats: the archive is its own folder after "All chats", and the chat search finds its
   chats.
 - The mouse: a click on a pane moves the keys there, a click on a chat row opens it, a click on
-  the folder name opens the folder list, and a click on a row there picks it. The wheel moves
+  the folder name opens the folder list, and a click on a row there picks it. A click selects a
+  message, a double-click opens it and a right-click shows its actions, which a click then picks
+  from. The wheel moves
   through the chat list, the messages and the pickers, and reads through a long message's text
   before moving on. Thanks to @jotenakis2. `"mouse": false` in `config.json`
   leaves the mouse to the terminal, for its own text selection without holding shift.

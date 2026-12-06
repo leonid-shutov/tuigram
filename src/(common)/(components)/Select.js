@@ -2,7 +2,7 @@
 // part of a row differently, not even per-row, let alone per-character. `paintMarker` works
 // around that with a `renderAfter` hook: Select draws normally, then the hook repaints each
 // visible row's `marker` — the start or end of its name, per `side` — in the colour `colorFor` picks.
-// Nor does it handle the mouse, hence `onRowClick`.
+// Nor does it know which row a click lands on, so every Select made here finds it itself.
 //
 // Both read private fields (`scrollOffset`, `maxVisibleItems`, `linesPerItem`) — checked against
 // opentui 0.9.9. Both run `internals` on setup, so an upgrade that drops them crashes at startup
@@ -29,7 +29,32 @@ const internals = (component, caller) => {
   return select;
 };
 
-Object.assign(Component(tui.SelectRenderable), {
+const create = Component(tui.SelectRenderable);
+
+// A click moves the cursor to the row under the pointer (Mouse.pointable).
+/** @param {import('@opentui/core').SelectRenderable} component */
+const pointable = (component) => {
+  const select = internals(component, 'pointable');
+  Mouse.pointable(component, (event) => {
+    const { scrollOffset, maxVisibleItems, linesPerItem } = select;
+    const row = Math.floor((event.y - component.screenY) / linesPerItem);
+    // The rows under the last whole option are blank, with options below them not shown.
+    if (row >= maxVisibleItems) return null;
+    const index = scrollOffset + row;
+    if (index >= component.options.length) return null;
+    component.setSelectedIndex(index);
+    return component.options[index];
+  });
+};
+
+/** @type {typeof create} */
+const factory = (props) => {
+  const component = create(props);
+  pointable(component);
+  return component;
+};
+
+Object.assign(factory, {
   /**
    * @param {import('@opentui/core').SelectRenderable} component
    * @param {(option: MarkerOption) => import('@opentui/core').RGBA} colorFor
@@ -52,26 +77,6 @@ Object.assign(Component(tui.SelectRenderable), {
         const x = 1 + indicator + offset;
         buffer.drawText(option.marker, component.screenX + x, component.screenY + y, colorFor(option));
       }
-    };
-  },
-
-  /**
-   * @param {import('@opentui/core').SelectRenderable} component
-   * @param {() => void} handler
-   */
-  onRowClick: (component, handler) => {
-    const select = internals(component, 'onRowClick');
-    component.onMouseDown = (event) => {
-      if (event.button !== tui.MouseButton.LEFT) return;
-      const { scrollOffset, maxVisibleItems, linesPerItem } = select;
-      const row = Math.floor((event.y - component.screenY) / linesPerItem);
-      // The rows under the last whole option are blank, with options below them not shown.
-      if (row >= maxVisibleItems) return;
-      const index = scrollOffset + row;
-      if (index >= component.options.length) return;
-      event.preventDefault();
-      component.setSelectedIndex(index);
-      handler();
     };
   },
 });

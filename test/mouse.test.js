@@ -45,6 +45,15 @@ describe('mouse', () => {
     await app.waitForFocused('lunch tomorrow?');
   });
 
+  it('opens the second of two chats clicked quickly', async () => {
+    await bootWithChats();
+
+    await app.click('Bob');
+    await app.click('Cat');
+
+    await app.waitForFocused('got the tickets');
+  });
+
   it('moves the keys to the message box when it is clicked', async () => {
     await bootWithChats();
     await app.openFirstChat({ selected: 'hey!' });
@@ -112,6 +121,7 @@ describe('mouse', () => {
     const bottom = lines.findIndex((line) => line.startsWith('╰'));
     assert.match(lines[bottom - 1], /^│ +│/, 'the row above the list border is not blank');
     await app.clickAt(5, bottom - 1);
+    await sleep(100);
 
     assert.match(await app.selectedChat(), /User15/);
     assert.ok((await app.frame()).includes('No chat open'));
@@ -135,6 +145,143 @@ describe('mouse', () => {
     const after = await app.waitForFrame((current) => !current.includes('Search folders…'));
     assert.match(after.split('\n')[0], /Friends/);
   });
+
+  describe('messages', () => {
+    // Read, so the newest message is the selected one.
+    const bootWithMessages = async (...texts) => {
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      for (const text of texts) telegram.message(ann, text);
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: texts.at(-1) });
+      return ann;
+    };
+
+    it('selects the message clicked', async () => {
+      await bootWithMessages('first one', 'second one');
+
+      await app.click('first one');
+
+      await app.waitForFocused('first one');
+    });
+
+    it('opens the message double-clicked', async () => {
+      await bootWithMessages('https://example.com', 'after');
+
+      await app.doubleClick('example.com');
+
+      await app.waitFor(() => app.spawned.length > 0);
+      assert.deepStrictEqual(app.spawned[0].args, ['https://example.com/']);
+    });
+
+    it('opens it once on a third quick click', async () => {
+      await bootWithMessages('https://example.com', 'after');
+
+      await app.doubleClick('example.com');
+      await app.click('example.com');
+
+      await app.waitFor(() => app.spawned.length > 0);
+      await sleep(100);
+      assert.strictEqual(app.spawned.length, 1);
+    });
+
+    it('opens nothing on a single click', async () => {
+      await bootWithMessages('https://example.com', 'after');
+
+      await app.click('example.com');
+
+      await app.waitForFocused('https://example.com');
+      await sleep(500);
+      assert.deepStrictEqual(app.spawned, []);
+    });
+
+    it('opens nothing on two slow clicks', async () => {
+      await bootWithMessages('https://example.com', 'after');
+
+      await app.click('example.com');
+      await sleep(500);
+      await app.click('example.com');
+
+      await sleep(100);
+      assert.deepStrictEqual(app.spawned, []);
+    });
+
+    it('shows the actions of the message right-clicked', async () => {
+      await bootWithMessages('first one', 'second one');
+
+      await app.rightClick('first one');
+      await app.waitForText('Message actions');
+      app.press('ESCAPE');
+
+      await app.waitForFocused('first one');
+    });
+
+    it('picks the option clicked in a menu', async () => {
+      const ann = await bootWithMessages('hey!');
+      app.press('d');
+
+      await app.click('Delete for me and Ann');
+
+      await app.waitFor(() => telegram.deleted(ann).length > 0);
+      assert.deepStrictEqual(telegram.deleted(ann), [{ text: 'hey!', forEveryone: true }]);
+    });
+
+    it('shows no mouse keys beside the actions', async () => {
+      await bootWithMessages('https://example.com', 'after');
+
+      await app.rightClick('example.com');
+
+      const frame = await app.waitForFrame((current) => current.includes('Message actions'));
+      assert.ok(!frame.includes('<'), frame);
+    });
+
+    // The option opens nothing itself: it's the message under it once the menu closes that the
+    // second press lands on.
+    it('opens nothing under a double-clicked option', async () => {
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      for (let i = 1; i <= 12; i++) telegram.message(ann, `https://m${i}.example`);
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: 'https://m12.example' });
+      await app.rightClick('m12.example');
+      await app.waitForText('Message actions');
+
+      await app.doubleClick('Reply to message');
+
+      await app.waitForText('▎Ann');
+      await sleep(100);
+      assert.deepStrictEqual(app.spawned, []);
+    });
+
+    it('picks nothing in what a double-clicked option opens', async () => {
+      telegram = await createTelegram();
+      const users = [];
+      for (const firstName of ['Bob', 'Cat', 'Dan', 'Eve']) {
+        const user = await telegram.user({ firstName });
+        telegram.message(user, `hi from ${firstName}`);
+        users.push(user);
+      }
+      const ann = await telegram.user({ firstName: 'Ann' });
+      telegram.message(ann, 'first one');
+      telegram.message(ann, 'second one');
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: 'second one' });
+      await app.rightClick('first one');
+      await app.waitForText('Message actions');
+
+      // The second press lands on a chat row of the picker that the first opens.
+      await app.doubleClick('Forward message');
+
+      await app.waitForText('Forward to…');
+      await sleep(100);
+      assert.ok((await app.frame()).includes('Forward to…'), 'the picker closed');
+      for (const user of [ann, ...users]) assert.ok(!telegram.history(user).some(({ out }) => out), 'a message went');
+    });
+  });
+
   describe('wheel', () => {
     it('is bound with no keymap warnings', async () => {
       await bootWithChats();

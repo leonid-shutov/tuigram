@@ -9,7 +9,7 @@ const GROUPS = {
 };
 
 /** @param {import('@opentui/keymap').KeySequencePart} part */
-const isWheel = ({ tokenName }) => tokenName === 'wheelup' || tokenName === 'wheeldown';
+const isMouse = ({ tokenName }) => tokenName !== undefined && Mouse.TOKENS.includes(tokenName);
 
 /** @type {KeymapModule['available']} */
 (section) => {
@@ -29,8 +29,8 @@ const isWheel = ({ tokenName }) => tokenName === 'wheelup' || tokenName === 'whe
   /** @type {AvailableCommand[]} */
   const available = [];
   for (const [name, command] of entries) {
-    // The wheel isn't a key anyone types: it stays off the bar and out of the help.
-    const bindings = (byCommand.get(name) ?? []).filter(({ sequence }) => !sequence.some(isWheel));
+    // The mouse isn't a key anyone types: it stays off the bar and out of the help.
+    const bindings = (byCommand.get(name) ?? []).filter(({ sequence }) => !sequence.some(isMouse));
     if (bindings.length > 0) available.push({ name, command, bindings: [...bindings] });
   }
   return available;

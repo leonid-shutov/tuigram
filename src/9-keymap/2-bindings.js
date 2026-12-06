@@ -34,7 +34,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'dialogs.up': ['k', 'up', '<wheelup>'],
     'dialogs.first': 'gg',
     'dialogs.last': 'shift+g',
-    'dialogs.open': 'return',
+    'dialogs.open': ['return', '<click>'],
     'dialogs.widen': 'shift+l',
     'dialogs.narrow': 'shift+h',
     'dialogs.emoji': 'e',
@@ -63,11 +63,11 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'chat.last': 'shift+g',
     'chat.albumNext': ['l', 'right'],
     'chat.albumPrevious': ['h', 'left'],
-    'chat.actions': 'space',
+    'chat.actions': ['space', '<rightclick>'],
   }),
 
   message: group({
-    'message.open': 'return',
+    'message.open': ['return', '<doubleclick>'],
     'message.copy': ['y', 'c'],
     'message.view': 'v',
     'message.edit': 'e',
@@ -91,7 +91,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'picker.pageUp': 'pageup',
     'picker.first': 'ctrl+home',
     'picker.last': 'ctrl+end',
-    'picker.pick': 'return',
+    'picker.pick': ['return', '<click>'],
     'picker.close': 'escape',
   }),
 
@@ -99,7 +99,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
   choice: group({
     'choice.down': ['j', 'down', 'ctrl+n', '<wheeldown>'],
     'choice.up': ['k', 'up', 'ctrl+p', '<wheelup>'],
-    'choice.pick': ['return', 'linefeed'],
+    'choice.pick': ['return', 'linefeed', '<click>'],
     'choice.close': 'escape',
   }),
 

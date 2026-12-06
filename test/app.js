@@ -180,6 +180,14 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
       await terminal.setup.mockMouse.click(x, y);
     },
     clickAt: (x, y) => terminal.setup.mockMouse.click(x, y),
+    doubleClick: async (text) => {
+      const { x, y } = await cellOf(text);
+      await terminal.setup.mockMouse.doubleClick(x, y);
+    },
+    rightClick: async (text) => {
+      const { x, y } = await cellOf(text);
+      await terminal.setup.mockMouse.click(x, y, context.tui.MouseButton.RIGHT);
+    },
     scroll: async (text, direction) => {
       const { x, y } = await cellOf(text);
       await terminal.setup.mockMouse.scroll(x, y, direction);

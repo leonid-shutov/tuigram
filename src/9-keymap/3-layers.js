@@ -65,7 +65,9 @@ void keymap.engine.registerLayer({
   bindings: bindings.choice,
 });
 
-const claimed = new Set(bindings.choice.map(({ key }) => key));
+// A message's keys pick its action in the actions menu, and show beside it there, but its mouse
+// keys don't: "Open" would list `<doubleclick>`.
+const claimed = new Set([...bindings.choice.map(({ key }) => key), ...Mouse.TOKENS.map((token) => `<${token}>`)]);
 void keymap.engine.registerLayer({
   target: ui.choice.component,
   targetMode: 'focus-within',

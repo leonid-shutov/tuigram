@@ -1,29 +1,67 @@
-// What a click or a wheel step does by default, to the section it lands in. Every mouse event
-// bubbles up to the root last, and a handler that acts on one instead, opening a chat say, calls
-// `preventDefault`.
+// The mouse is bound like keys (2-bindings.js): `<click>` next to `return`, `<wheeldown>` next to
+// `j`. Every mouse event bubbles up to the root last, where it runs what it's bound to in the
+// section under the pointer, focused or not; a handler that acts on one itself calls `preventDefault`.
 const { root } = screen.renderer;
 
-// A click focuses the section.
-root.onMouseDown = (event) => {
-  if (event.button === tui.MouseButton.LEFT && !event.defaultPrevented) navigation.selectContaining(event.target);
+// A second click on the same item within this long is a double-click.
+const DOUBLE_CLICK_MS = 400;
+
+/** @type {Record<number, string>} */
+const BUTTONS = { [tui.MouseButton.LEFT]: 'click', [tui.MouseButton.RIGHT]: 'rightclick' };
+
+// Each mouse key's commands, in binding order.
+const bound = new Map(
+  Mouse.TOKENS.map((token) => [
+    token,
+    Object.values(keymap.bindings)
+      .flat()
+      .flatMap(({ key, cmd }) => (key === `<${token}>` && typeof cmd === 'string' ? [cmd] : [])),
+  ]),
+);
+
+// Runs the first command bound to `token` that is active at `target` and doesn't reject, as a key
+// runs its bindings. A key would also rank them by layer, but a section's mouse bindings all share
+// one group.
+/**
+ * @param {string} token
+ * @param {import('@opentui/core').Renderable | null} target
+ */
+const press = (token, target) => {
+  for (const command of bound.get(token) ?? []) {
+    if (keymap.engine.dispatchCommand(command, { focused: target }).ok) return;
+  }
 };
 
-// The commands the wheel is bound to (2-bindings.js), in binding order. A step runs the first that
-// is active in the section under the pointer, focused or not, and doesn't reject, as a key runs its
-// bindings. A key would also rank them by layer, but a section's wheel bindings all share one group.
-/** @param {string} key */
-const boundTo = (key) =>
-  Object.values(keymap.bindings)
-    .flat()
-    .flatMap(({ key: bound, cmd }) => (bound === key && typeof cmd === 'string' ? [cmd] : []));
-const wheel = { up: boundTo('<wheelup>'), down: boundTo('<wheeldown>') };
+/** @type {{ x: number, y: number, at: number, item: unknown } | null} */
+let lastClick = null;
+
+// A click focuses the section, moves its cursor to what's under the pointer (Mouse.pointable) and
+// runs what it's bound to there; a click on nothing in particular only focuses.
+root.onMouseDown = (event) => {
+  const button = BUTTONS[event.button];
+  if (button === undefined || event.defaultPrevented) return;
+  const { x, y } = event;
+  const at = Date.now();
+  const first = lastClick;
+  lastClick = null;
+  navigation.selectContaining(event.target);
+  // The second press of a double-click, told by place and time as a GUI does. The first may have
+  // opened something under it since, the chat picker under "Forward message" say, and that isn't
+  // clicked. It is a double-click only on the same item: the first may also have closed what it
+  // hit, a menu say, and uncovered a message. It isn't kept, so a third click starts over.
+  if (button === 'click' && first !== null && first.x === x && first.y === y && at - first.at < DOUBLE_CLICK_MS) {
+    if (Mouse.point(event) === first.item) press('doubleclick', event.target);
+    return;
+  }
+  const item = Mouse.point(event);
+  if (item === null) return;
+  if (button === 'click') lastClick = { x, y, at, item };
+  press(button, event.target);
+};
 
 root.onMouseScroll = (event) => {
   const direction = event.scroll?.direction;
-  if (direction !== 'up' && direction !== 'down') return;
-  for (const command of wheel[direction]) {
-    if (keymap.engine.dispatchCommand(command, { focused: event.target }).ok) return;
-  }
+  if (direction === 'up' || direction === 'down') press(`wheel${direction}`, event.target);
 };
 
 // A throw in a mouse handler: opentui catches it, and only prints it to its own console otherwise.

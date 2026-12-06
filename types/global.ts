@@ -457,6 +457,14 @@ declare global {
 
   namespace Mouse {
     const ignoreWheel: (renderable: _opentui.Renderable) => void;
+    /** The mouse's keys, as tokens: `<click>` in a binding is `click` here. */
+    const TOKENS: readonly string[];
+    const pointables: WeakMap<_opentui.Renderable, (event: _opentui.MouseEvent) => unknown>;
+    /** Let a click move `renderable`'s cursor: `point` moves it to what's under the pointer and
+     * returns the item, or null when there's none. Items are compared by identity alone. */
+    const pointable: (renderable: _opentui.Renderable, point: (event: _opentui.MouseEvent) => unknown) => void;
+    /** Point with the nearest pointable above the event's target: the item, or null. */
+    const point: (event: _opentui.MouseEvent) => unknown;
   }
 
   /** Text measured in terminal cells rather than UTF-16 units: CJK and most emoji take two. */

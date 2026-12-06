@@ -19,6 +19,11 @@ const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCou
     let view = previous.get(message.id);
     if (view === null) {
       view = Bubble.create(message);
+      const { id } = message;
+      Mouse.pointable(view.box, () => {
+        self.selectAt(self.views.indexOf(id));
+        return id;
+      });
       if (below === null) self.scroll.add(view.slot);
       else self.scroll.insertBefore(view.slot, below);
     } else if (view.message !== message) Bubble.update(view, message);

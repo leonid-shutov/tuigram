@@ -24,10 +24,8 @@ keys.appendEventMatchResolver((event, ctx) => {
   return [ctx.resolveKey(stroke)];
 });
 
-// The wheel, bound like a key (2-bindings.js). No terminal sends these: the wheel runs what they are
-// bound to itself (10-subscriptions/mouse.js). Unregistered, each is skipped with a warning.
-keys.registerToken({ name: 'wheelup', key: { name: 'wheelup' } });
-keys.registerToken({ name: 'wheeldown', key: { name: 'wheeldown' } });
+// Unregistered, each binding to the mouse would be skipped with a warning.
+for (const name of Mouse.TOKENS) keys.registerToken({ name, key: { name } });
 
 keys.on('warning', (event) => console.log(`keymap warning: ${event.code} ${event.message}`));
 keys.on('error', (event) => ui.errors.report(Locale.t('Something went wrong.'), event.error));

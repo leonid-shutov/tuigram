@@ -45,7 +45,7 @@ Component(
         return handled;
       };
 
-      this.list = new tui.SelectRenderable(ctx, {
+      this.list = Select({
         flexGrow: 1,
         options: [],
         backgroundColor: theme.bg,
