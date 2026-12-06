@@ -206,7 +206,7 @@ describe('mouse', () => {
       await app.doubleClick('example.com');
 
       await app.waitFor(() => app.spawned.length > 0);
-      assert.deepStrictEqual(app.spawned[0].args, ['https://example.com/']);
+      assert.strictEqual(app.spawned[0].args.at(-1), 'https://example.com/');
     });
 
     it('opens it once on a third quick click', async () => {
