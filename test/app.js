@@ -34,7 +34,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     await fsp.mkdir(configDir, { recursive: true });
     await fsp.writeFile(path.join(configDir, 'config.json'), JSON.stringify(config));
   }
-  const { world, terminal, spawned, fetched } = await createTestWorld({ telegram, width, height });
+  const { world, terminal, spawned, fetched, copied } = await createTestWorld({ telegram, width, height });
 
   const logs = [];
   const log = (...args) => void logs.push(format(...args));
@@ -130,6 +130,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     telegram,
     spawned,
     fetched,
+    copied,
     logs,
     sandbox: context,
     frame,
@@ -196,6 +197,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
       await terminal.setup.mockMouse.scroll(x, y, direction);
     },
     scrollAt: (x, y, direction) => terminal.setup.mockMouse.scroll(x, y, direction),
+    drag: (fromX, fromY, toX, toY) => terminal.setup.mockMouse.drag(fromX, fromY, toX, toY),
 
     stop: async () => {
       context.Crash.exit(null, 0);

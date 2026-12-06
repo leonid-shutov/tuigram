@@ -47,6 +47,20 @@ describe('message actions', () => {
     });
   });
 
+  it('copies the selected message with y', async () => {
+    telegram = await createTelegram();
+    ann = await telegram.user({ firstName: 'Ann' });
+    telegram.message(ann, 'see you at 5');
+    telegram.read(ann);
+    app = await boot({ telegram });
+    await app.openFirstChat({ selected: 'see you at 5' });
+
+    app.press('y');
+
+    await app.waitFor(() => app.copied.length > 0);
+    assert.deepStrictEqual(app.copied, ['see you at 5']);
+  });
+
   describe('deleting', () => {
     beforeEach(async () => {
       telegram = await createTelegram();

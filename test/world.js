@@ -26,12 +26,20 @@ const createTestWorld = async ({ telegram, width, height }) => {
   const terminal = { setup: null };
   const spawned = [];
   const fetched = [];
+  const copied = [];
 
   const world = {
     terminal: {
       createRenderer: async (config) => {
         terminal.setup = await createTestRenderer({ ...config, width, height });
-        return terminal.setup.renderer;
+        const { renderer } = terminal.setup;
+        // A terminal with a clipboard, whose writes are kept instead of sent.
+        renderer.isOsc52Supported = () => true;
+        renderer.copyToClipboardOSC52 = (text) => {
+          copied.push(text);
+          return true;
+        };
+        return renderer;
       },
     },
     telegram: {
@@ -56,7 +64,7 @@ const createTestWorld = async ({ telegram, width, height }) => {
     },
   };
 
-  return { world, terminal, spawned, fetched };
+  return { world, terminal, spawned, fetched, copied };
 };
 
 module.exports = { createTestWorld };

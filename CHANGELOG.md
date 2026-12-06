@@ -20,9 +20,9 @@
   from. A click in the message box or a search puts the text cursor there. A click outside a
   pop-up closes it, as Escape does, and in the file picker a click selects and a double-click
   opens. The wheel moves through the chat list, the messages and the pickers, and reads through
-  a long message's text before moving on. Thanks to @jotenakis2. `"mouse": false` in
-  `config.json` leaves the mouse to the terminal, for its own text selection without holding
-  shift.
+  a long message's text before moving on. Text dragged across, in messages or the message box, is
+  copied to the clipboard as you let go. Thanks to @jotenakis2. `"mouse": false` in `config.json`
+  leaves the mouse to the terminal, for its own text selection without holding shift.
 
 ### Changed
 

@@ -407,6 +407,78 @@ describe('mouse', () => {
     });
   });
 
+  describe('copy on select', () => {
+    // The cell `text` starts at inside a message bubble, not in the chat list's preview of it.
+    const inBubble = async (text) => {
+      const lines = (await app.waitForFrame((frame) => frame.includes(`│ ${text}`))).split('\n');
+      const y = lines.findIndex((line) => line.includes(`│ ${text}`));
+      return { x: lines[y].indexOf(`│ ${text}`) + 2, y };
+    };
+
+    const bootWithTwo = async () => {
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      telegram.message(ann, 'first one is here');
+      telegram.message(ann, 'second one');
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: 'second one' });
+    };
+
+    it('copies the text dragged across messages', async () => {
+      await bootWithTwo();
+      const from = await inBubble('first one is here');
+      const to = await inBubble('second one');
+
+      await app.drag(from.x + 'first '.length, from.y, to.x + 'second one'.length, to.y);
+
+      await app.waitFor(() => app.copied.length > 0);
+      assert.deepStrictEqual(app.copied, ['one is here\nsecond one']);
+    });
+
+    it('copies nothing on a click or a double-click', async () => {
+      await bootWithTwo();
+
+      await app.click('first one is here');
+      await app.doubleClick('first one is here');
+
+      await app.waitForFocused('first one is here');
+      await sleep(100);
+      assert.deepStrictEqual(app.copied, []);
+    });
+
+    it('copies nothing when a drag selects nothing', async () => {
+      await bootWithTwo();
+      const { x, y } = await inBubble('first one is here');
+
+      // From the first letter out onto the bubble's border.
+      await app.drag(x, y, x - 2, y);
+
+      await sleep(100);
+      assert.deepStrictEqual(app.copied, []);
+    });
+
+    it('copies the text dragged across in the message box', async () => {
+      await bootWithChats();
+      await app.openFirstChat({ selected: 'hey!' });
+      app.press('3');
+      await app.type('meet you at the station');
+      const { x, y } = await app
+        .waitForFrame((frame) => frame.includes('meet you'))
+        .then((frame) => {
+          const lines = frame.split('\n');
+          const row = lines.findIndex((line) => line.includes('meet you'));
+          return { x: lines[row].indexOf('meet you'), y: row };
+        });
+
+      // The cell let go on is selected too: the drag ends on the "t".
+      await app.drag(x + 'meet '.length, y, x + 'meet you a'.length, y);
+
+      await app.waitFor(() => app.copied.length > 0);
+      assert.deepStrictEqual(app.copied, ['you at']);
+    });
+  });
+
   describe('wheel', () => {
     it('is bound with no keymap warnings', async () => {
       await bootWithChats();

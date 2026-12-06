@@ -74,5 +74,14 @@ root.onMouseScroll = (event) => {
   if (direction === 'up' || direction === 'down') press(`wheel${direction}`, event.target);
 };
 
+// Text dragged across is copied as the drag ends, as a terminal copies its own selection. A click
+// ends a selection too, and a double-click one of a word, but neither drags: neither copies.
+screen.renderer.on('selection', (selection) => {
+  const { anchor, focus } = selection;
+  if (anchor.x === focus.x && anchor.y === focus.y) return;
+  const text = selection.getSelectedText();
+  if (text !== '') actions.copy(text);
+});
+
 // A throw in a mouse handler: opentui catches it, and only prints it to its own console otherwise.
 screen.renderer.on('handler:error', ({ error }) => ui.errors.report(Locale.t('Something went wrong.'), error));

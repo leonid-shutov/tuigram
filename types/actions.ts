@@ -54,6 +54,8 @@ declare global {
     dropMessages(chatId: number, ids: number[]): void;
     /** Messages were deleted elsewhere. */
     messagesDeleted(event: DeleteEvent): void;
+    /** Copy `text` to the system clipboard via OSC 52, saying so on the chat's border. */
+    copy(text: string): void;
     /** Copy the focused message's text to the system clipboard via OSC 52. */
     copySelected(): void;
     /** Suspend the TUI and show the focused message's text, read-only, in $VISUAL/$EDITOR/vi. */

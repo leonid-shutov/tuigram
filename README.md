@@ -152,7 +152,7 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
   name picks a folder, and a picker or menu row is taken; a message is selected with a click,
   opened with a double-click and shows its actions on a right-click; a click in the message box
   places the text cursor; a click outside a pop-up closes it; the wheel moves through lists and
-  messages
+  messages; text dragged across is copied
 - Telegram chat folders
 - Sending text and files; replying to, forwarding, copying, editing and deleting messages
 - Desktop notifications; muted chats stay quiet
