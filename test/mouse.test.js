@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('node:assert');
+const fsp = require('node:fs/promises');
+const path = require('node:path');
 const { describe, it, afterEach } = require('node:test');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { createTelegram } = require('./telegram.js');
@@ -311,6 +313,97 @@ describe('mouse', () => {
       await sleep(100);
       assert.ok((await app.frame()).includes('Forward to…'), 'the picker closed');
       for (const user of [ann, ...users]) assert.ok(!telegram.history(user).some(({ out }) => out), 'a message went');
+    });
+  });
+
+  describe('pop-ups', () => {
+    const bootInChat = async (...texts) => {
+      telegram = await createTelegram();
+      const ann = await telegram.user({ firstName: 'Ann' });
+      for (const text of texts) telegram.message(ann, text);
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: texts.at(-1) });
+    };
+
+    // A home folder holding photos/cat.jpg; the message box holds "draft".
+    const openFilePicker = async () => {
+      await bootInChat('hey!');
+      await fsp.mkdir(path.join(app.home, 'photos'));
+      await fsp.writeFile(path.join(app.home, 'photos', 'cat.jpg'), '');
+      app.press('3');
+      await app.type('draft');
+      app.press('o', { ctrl: true });
+      await app.waitForText('photos/');
+    };
+
+    it('closes the chat search on a click outside it, and opens nothing behind it', async () => {
+      await bootWithChats();
+      app.press('/');
+      const lines = (await app.waitForFrame((frame) => frame.includes('Search chats…'))).split('\n');
+      const y = lines.findIndex((line) => line.slice(0, 15).includes('Bob'));
+
+      await app.clickAt(lines[y].indexOf('Bob'), y);
+
+      const after = await app.waitForFrame((frame) => !frame.includes('Search chats…'));
+      assert.ok(after.includes('No chat open'));
+      assert.match(await app.selectedChat(), /\bAnn\b/);
+    });
+
+    it('closes the actions menu on a click outside it, back to the message', async () => {
+      await bootInChat('first one', 'second one');
+      await app.rightClick('first one');
+      await app.waitForText('Message actions');
+
+      await app.clickAt(2, 20);
+
+      await app.waitForFrame((frame) => !frame.includes('Message actions'));
+      await app.waitForFocused('first one');
+    });
+
+    it('cancels the file picker on a click outside it, back to the message box', async () => {
+      await openFilePicker();
+
+      await app.clickAt(2, 20);
+
+      await app.waitForFrame((frame) => !frame.includes('photos/'));
+      await app.waitForFocused('draft');
+    });
+
+    it('opens a folder double-clicked in the file picker', async () => {
+      await openFilePicker();
+
+      await app.doubleClick('photos/');
+
+      await app.waitForText('cat.jpg');
+    });
+
+    // A click doesn't re-centre the list, which would move another folder under the second press.
+    it('opens a folder double-clicked low in a long file picker', async () => {
+      await bootInChat('hey!');
+      for (let i = 10; i < 40; i++) {
+        await fsp.mkdir(path.join(app.home, `f${i}`));
+        await fsp.writeFile(path.join(app.home, `f${i}`, `inside-f${i}`), '');
+      }
+      app.press('3');
+      app.press('o', { ctrl: true });
+      const lines = (await app.waitForFrame((frame) => frame.includes('f10/'))).split('\n');
+      const lowest = lines.flatMap((line) => line.match(/│(f\d\d)\/ /)?.[1] ?? []).at(-1);
+
+      await app.doubleClick(`${lowest}/`);
+
+      await app.waitForText(`inside-${lowest}`);
+    });
+
+    it('selects an entry clicked in the file picker, for Enter to open', async () => {
+      await openFilePicker();
+
+      await app.click('photos/');
+      await sleep(100);
+      assert.ok(!(await app.frame()).includes('cat.jpg'), 'a single click opened it');
+      app.press('RETURN');
+
+      await app.waitForText('cat.jpg');
     });
   });
 

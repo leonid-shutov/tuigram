@@ -47,6 +47,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
   // Not Object.assign: `process.stderr` is a getter with no setter, and assigning it throws.
   const testProcess = inherit(process, {
     env: {
+      HOME: home,
       XDG_CONFIG_HOME: path.join(home, 'config'),
       XDG_DATA_HOME: path.join(home, 'data'),
       XDG_STATE_HOME: path.join(home, 'state'),
@@ -124,6 +125,8 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
   };
 
   const app = {
+    // The home folder: the XDG folders are in it, and the file picker starts there.
+    home,
     telegram,
     spawned,
     fetched,

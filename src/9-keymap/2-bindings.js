@@ -92,7 +92,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'picker.first': 'ctrl+home',
     'picker.last': 'ctrl+end',
     'picker.pick': ['return', '<click>'],
-    'picker.close': 'escape',
+    'picker.close': ['escape', '<clickoutside>'],
   }),
 
   // Nothing is typed here, so vim's j/k work.
@@ -100,7 +100,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'choice.down': ['j', 'down', 'ctrl+n', '<wheeldown>'],
     'choice.up': ['k', 'up', 'ctrl+p', '<wheelup>'],
     'choice.pick': ['return', 'linefeed', '<click>'],
-    'choice.close': 'escape',
+    'choice.close': ['escape', '<clickoutside>'],
   }),
 
   // The picker is modal, netrw-style: these navigate, and `/` opens the filter. The filter layer
@@ -111,10 +111,10 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'filePicker.up': ['k', 'up', '<wheelup>'],
     'filePicker.first': 'gg',
     'filePicker.last': 'shift+g',
-    'filePicker.open': ['return', 'l', 'right'],
+    'filePicker.open': ['return', 'l', 'right', '<doubleclick>'],
     'filePicker.goUp': ['h', 'left', '-'],
     'filePicker.filter': '/',
-    'filePicker.cancel': 'escape',
+    'filePicker.cancel': ['escape', '<clickoutside>'],
   }),
 
   filePickerFilter: group({
@@ -122,6 +122,6 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'filePicker.up': ['up', '<wheelup>'],
     'filePicker.acceptFilter': 'return',
     'filePicker.backspace': 'backspace',
-    'filePicker.cancel': 'escape',
+    'filePicker.cancel': ['escape', '<clickoutside>'],
   }),
 });

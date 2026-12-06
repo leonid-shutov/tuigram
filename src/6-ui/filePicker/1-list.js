@@ -1,7 +1,7 @@
 const list = FilePicker({
   id: 'filePickerList',
   flexGrow: 1,
-  startDirectory: node.os.homedir(),
+  startDirectory: config.paths.home,
   backgroundColor: config.theme.bg,
   focusedBackgroundColor: config.theme.bg,
   textColor: config.theme.fg,

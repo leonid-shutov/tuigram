@@ -20,16 +20,22 @@ const bound = new Map(
 );
 
 // Runs the first command bound to `token` that is active at `target` and doesn't reject, as a key
-// runs its bindings. A key would also rank them by layer, but a section's mouse bindings all share
-// one group.
+// runs its bindings, and says whether one ran. A key would also rank them by layer, but a section's
+// mouse bindings all share one group.
 /**
  * @param {string} token
  * @param {import('@opentui/core').Renderable | null} target
  */
-const press = (token, target) => {
-  for (const command of bound.get(token) ?? []) {
-    if (keymap.engine.dispatchCommand(command, { focused: target }).ok) return;
-  }
+const press = (token, target) =>
+  (bound.get(token) ?? []).some((command) => keymap.engine.dispatchCommand(command, { focused: target }).ok);
+
+/**
+ * @param {import('@opentui/core').Renderable | null} node
+ * @param {import('@opentui/core').Renderable} container
+ */
+const isWithin = (node, container) => {
+  for (; node !== null; node = node.parent) if (node === container) return true;
+  return false;
 };
 
 /** @type {{ x: number, y: number, at: number, item: unknown } | null} */
@@ -44,6 +50,10 @@ root.onMouseDown = (event) => {
   const at = Date.now();
   const first = lastClick;
   lastClick = null;
+  // A click outside the section with the keys runs what `<clickoutside>` is bound to there, a
+  // pop-up's Escape, and goes no further: it closes the pop-up, and doesn't act behind it.
+  const selected = ui[navigation.selected].component;
+  if (!isWithin(event.target, selected) && press('clickoutside', selected)) return;
   navigation.selectContaining(event.target);
   // The second press of a double-click, told by place and time as a GUI does. The first may have
   // opened something under it since, the chat picker under "Forward message" say, and that isn't

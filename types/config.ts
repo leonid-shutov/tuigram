@@ -73,6 +73,8 @@ export type ResolvedTheme = ThemePalette & {
 };
 
 export type Paths = {
+  /** `$HOME`, else the OS's idea of it: where the file picker starts. */
+  home: string;
   config: string;
   data: string;
   state: string;

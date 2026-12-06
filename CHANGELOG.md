@@ -17,10 +17,12 @@
 - The mouse: a click on a pane moves the keys there, a click on a chat row opens it, a click on
   the folder name opens the folder list, and a click on a row there picks it. A click selects a
   message, a double-click opens it and a right-click shows its actions, which a click then picks
-  from. A click in the message box or a search puts the text cursor there. The wheel moves
-  through the chat list, the messages and the pickers, and reads through a long message's text
-  before moving on. Thanks to @jotenakis2. `"mouse": false` in `config.json`
-  leaves the mouse to the terminal, for its own text selection without holding shift.
+  from. A click in the message box or a search puts the text cursor there. A click outside a
+  pop-up closes it, as Escape does, and in the file picker a click selects and a double-click
+  opens. The wheel moves through the chat list, the messages and the pickers, and reads through
+  a long message's text before moving on. Thanks to @jotenakis2. `"mouse": false` in
+  `config.json` leaves the mouse to the terminal, for its own text selection without holding
+  shift.
 
 ### Changed
 
@@ -31,6 +33,7 @@
 ### Fixed
 
 - A click no longer sends the keys somewhere the screen doesn't show as selected.
+- The file picker shows what is in the folder now, not what was there when it was first opened.
 - Scrolled up in a chat, the message you're reading stays put when older messages finish loading
   or a message above it is edited, gets a reaction or is deleted. In chats of messages taller than
   the screen it used to slip two rows down on every page of older messages.

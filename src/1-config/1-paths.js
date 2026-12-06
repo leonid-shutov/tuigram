@@ -1,5 +1,6 @@
 // Everything tuigram writes lives under XDG directories, never the cwd.
-const home = node.os.homedir();
+// From the environment first, like the XDG variables below, so a test world can move it.
+const home = process.env.HOME || node.os.homedir();
 /**
  * @param {string} variable
  * @param {string[]} fallback
@@ -18,6 +19,7 @@ for (const dir of [configDir, dataDir]) node.fs.mkdirSync(dir, { recursive: true
 node.fs.mkdirSync(cacheDir, { recursive: true, mode: 0o755 });
 
 ({
+  home,
   config: configDir,
   data: dataDir,
   state: stateDir,

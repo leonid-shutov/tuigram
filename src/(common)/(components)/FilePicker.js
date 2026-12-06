@@ -126,6 +126,19 @@ Object.assign(
         this._load(this._cwd, { emitChange: false });
         this._updateMaxVisibleItems();
         this._updateScrollOffset();
+
+        // A click selects the entry under the pointer, leaving the list where it is: re-centred, it
+        // would move another entry under the second press of a double-click.
+        Mouse.pointable(this, (event) => {
+          const row = event.y - this.screenY - this._headerHeight;
+          if (row < 0 || row >= this.maxVisibleItems) return null;
+          const entry = this._visibleEntries()[this.scrollOffset + row];
+          if (entry === undefined) return null;
+          this._selectedIndex = this.scrollOffset + row;
+          this.requestRender();
+          this.emit(Events.SELECTION_CHANGED, this._selectedIndex, entry);
+          return entry;
+        });
       }
 
       get cwd() {
