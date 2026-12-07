@@ -50,8 +50,8 @@
   },
   "dependencies": {
     "@leonid-shutov/uncommonjs": "^3.0.0",
-    "@mtcute/dispatcher": "^0.32.8",
-    "@mtcute/node": "^0.32.8",
+    "@mtcute/dispatcher": "^0.32.9",
+    "@mtcute/node": "^0.32.9",
     "@opentui/core": "^0.9.12",
     "@opentui/keymap": "^0.9.12",
     "@opentui/qrcode": "^0.9.12",
@@ -59,8 +59,8 @@
     "string-width": "^9.0.0"
   },
   "devDependencies": {
-    "@mtcute/test": "^0.32.8",
-    "@mtcute/web": "^0.32.8",
+    "@mtcute/test": "^0.32.9",
+    "@mtcute/web": "^0.32.9",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "eslint-config-metarhia": "^10.0.1",

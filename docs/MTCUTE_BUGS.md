@@ -1,6 +1,6 @@
 # mtcute bugs and sharp edges
 
-tuigram is on `@mtcute/core`, `@mtcute/node` and `@mtcute/test` 0.32.8. `@mtcute/test` wants a
+tuigram is on `@mtcute/core`, `@mtcute/node` and `@mtcute/test` 0.32.9. `@mtcute/test` wants a
 matching `@mtcute/core`, so they have to move together. The first section was found in the real
 app. The rest turned up while running the whole app headless on mtcute's `StubTelegramClient` (a
 fake Telegram behind a real `TelegramClient`, for integration tests), against 0.32.7. Paths are
@@ -8,7 +8,7 @@ relative to `node_modules/@mtcute/`; each one comes with the grep that finds it 
 
 ## Bug: a min channel poisons the peer cache, and every later call is `CHANNEL_INVALID`
 
-Seen on 0.29.7, reproduced live on 0.32.5, and the code is unchanged in 0.32.8. A channel you are
+Seen on 0.29.7, reproduced live on 0.32.5, and the code is unchanged in 0.32.9. A channel you are
 a member of starts failing with `CHANNEL_INVALID` on every call that names it by id (older
 history pages, `readHistory`, sending, downloads, forwarding), and stays broken until tuigram
 restarts. The first call after the trigger still succeeds, and the stored peer row looks fine
