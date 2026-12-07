@@ -73,8 +73,9 @@ opens follows from the order the messages were added in, so say so on the line t
 
 ## Setting up the account: `createTelegram()`
 
-`createTelegram()` resolves to a fake account signed in as "Me" (user id 1). Build what the app
-should find on startup before calling `boot`:
+`createTelegram()` resolves to a fake account signed in as "Me" (user id 1);
+`createTelegram({ premium: true })` makes it a Premium account. Build what the app should find on
+startup before calling `boot`:
 
 | Call                                            | Effect                                                                                                      |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -85,6 +86,8 @@ should find on startup before calling `boot`:
 | `telegram.mute(userId)`                         | The chat is muted, forever.                                                                                 |
 | `telegram.folder(title, userIds)`               | A folder the user made, taking in just those chats; after "All chats" and the archive, in the order made.   |
 | `telegram.read(userId)`                         | Marks the chat read up to its newest message, as if read on another device. Messages are unread until then. |
+| `await telegram.channel({ title })`             | A broadcast channel the account follows. Resolves to its id as the app knows it (`-100…`).                  |
+| `telegram.post(channelId, text)`                | A post already in the channel. No update is sent.                                                           |
 
 While the app runs:
 
@@ -98,7 +101,9 @@ While the app runs:
 
 The fake doesn't record the calls the app makes, on purpose: see "Asserting" below.
 
-Chats are private chats only, for now: no groups, channels or media.
+Chats are private chats and broadcast channels, for now: no groups or media. `archive`, `mute`,
+`folder`, `read`, `history` and `unreadCount` take a channel's id as well as a user's. A channel
+numbers its posts on its own, from 1, as on Telegram, so two channels' posts can share an id.
 
 ## Driving the app: `boot()`
 

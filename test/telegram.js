@@ -2,7 +2,7 @@
 
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { Long, NodePlatform } = require('../bin/mtcute.js');
+const { Long, NodePlatform, getMarkedPeerId } = require('../bin/mtcute.js');
 const { NodeCryptoProvider } = require('@mtcute/node/utils.js');
 
 // Imported by file: the package entry point only loads under vitest (docs/MTCUTE_BUGS.md). As a
@@ -23,8 +23,18 @@ const tlUser = ({ id, firstName, lastName, self = false, status }) => ({
   status,
 });
 
+const tlChannel = ({ id, title, date }) => ({
+  _: 'channel',
+  id,
+  accessHash: Long.fromNumber(id),
+  title,
+  photo: { _: 'chatPhotoEmpty' },
+  date,
+  broadcast: true,
+});
+
 /** A fake Telegram account, faked at the wire under the real client (docs/TESTING.md). */
-const createTelegram = async () => {
+const createTelegram = async ({ premium = false } = {}) => {
   const { StubTelegramClient } = await import(STUB);
   // Each option overrides a stub default that breaks on Node or drops updates (docs/MTCUTE_BUGS.md).
   const client = new StubTelegramClient({
@@ -33,10 +43,16 @@ const createTelegram = async () => {
     platform: new NodePlatform(),
   });
 
-  const self = tlUser({ id: SELF_ID, firstName: 'Me', self: true });
+  const self = { ...tlUser({ id: SELF_ID, firstName: 'Me', self: true }), premium };
   const users = new Map([[SELF_ID, self]]);
-  // Each chat's messages, oldest first; a chat is here once it has one.
+  // Channels the account is in, by the id the app knows them by: -100 and then their own id.
+  const channels = new Map();
+  // Each chat's messages, oldest first; a chat is here once it has one. Chats are keyed by the id
+  // the app knows them by: a user's own id, a channel's marked one.
   const chats = new Map();
+  // Which message came last across every chat: dates are whole seconds, so they tie in a test.
+  const arrival = new WeakMap();
+  let arrivals = 0;
   // The chats the account archived: Telegram lists them in folder 1, out of the main list.
   const archived = new Set();
   // Muted forever: Telegram's "forever" is a date in 2038.
@@ -50,56 +66,74 @@ const createTelegram = async () => {
   const unanswered = [];
   let callCount = 0;
   let nextUserId = 100;
+  let nextChannelId = 1000;
 
   // Signed in, or mtcute drops every update (docs/MTCUTE_BUGS.md).
   await client.prepare();
-  await client.storage.self.store({ userId: SELF_ID, isBot: false, isPremium: false, usernames: [] });
+  await client.storage.self.store({ userId: SELF_ID, isBot: false, isPremium: premium, usernames: [] });
   // Known to the stub too, so an update about the account's own message can name its sender.
   await client.registerPeers(self);
 
   const allUsers = () => [...users.values()];
-  const historyOf = (userId) => chats.get(userId) ?? [];
-  const lastOf = (userId) => historyOf(userId).at(-1);
-  const unreadIn = (userId) =>
-    historyOf(userId).filter((message) => !message.out && message.id > (readUpTo.get(userId) ?? 0)).length;
+  const allChannels = () => [...channels.values()];
+  const peerOf = (chatId) =>
+    channels.has(chatId) ? { _: 'peerChannel', channelId: channels.get(chatId).id } : peerUser(chatId);
+  const inputPeerOf = (chatId) =>
+    channels.has(chatId)
+      ? { _: 'inputPeerChannel', channelId: channels.get(chatId).id, accessHash: channels.get(chatId).accessHash }
+      : { _: 'inputPeerUser', userId: chatId, accessHash: Long.fromNumber(chatId) };
+  const historyOf = (chatId) => chats.get(chatId) ?? [];
+  const lastOf = (chatId) => historyOf(chatId).at(-1);
+  const unreadIn = (chatId) =>
+    historyOf(chatId).filter((message) => !message.out && message.id > (readUpTo.get(chatId) ?? 0)).length;
   // A `maxId` of 0 reads the whole chat, as on Telegram.
-  const markRead = (userId, maxId = 0) => {
-    const newest = lastOf(userId)?.id ?? 0;
-    readUpTo.set(userId, maxId === 0 ? newest : maxId);
+  const markRead = (chatId, maxId = 0) => {
+    const newest = lastOf(chatId)?.id ?? 0;
+    readUpTo.set(chatId, maxId === 0 ? newest : maxId);
   };
 
   // `replyTo` is the id of the message it replies to, in the same chat.
   // `forwardedFrom` is the original's header, when it is a forwarded copy.
-  const addMessage = (userId, text, { out = false, replyTo = null, forwardedFrom = null } = {}) => {
+  // A channel numbers its posts on its own, from 1, while private chats share one count, as on
+  // Telegram: so two channels' posts can share an id.
+  const addMessage = (chatId, text, { out = false, replyTo = null, forwardedFrom = null } = {}) => {
+    const isChannel = channels.has(chatId);
     const message = {
       _: 'message',
-      id: client.getNextMessageId(),
+      id: isChannel ? client.getNextMessageId(chatId) : client.getNextMessageId(),
       out,
-      peerId: peerUser(userId),
-      fromId: peerUser(out ? SELF_ID : userId),
+      post: isChannel || undefined,
+      peerId: peerOf(chatId),
+      // A channel's post is the channel's, with no sender of its own.
+      fromId: isChannel ? undefined : peerUser(out ? SELF_ID : chatId),
       date: client.getNextDate(),
       message: text,
       replyTo: replyTo === null ? undefined : { _: 'messageReplyHeader', replyToMsgId: replyTo },
       fwdFrom: forwardedFrom ?? undefined,
     };
-    if (chats.has(userId)) chats.get(userId).push(message);
-    else chats.set(userId, [message]);
+    arrivals += 1;
+    arrival.set(message, arrivals);
+    if (chats.has(chatId)) chats.get(chatId).push(message);
+    else chats.set(chatId, [message]);
     return message;
   };
 
-  const dialogOf = (userId) => ({
+  const dialogOf = (chatId) => ({
     _: 'dialog',
-    peer: peerUser(userId),
-    topMessage: lastOf(userId).id,
-    readInboxMaxId: readUpTo.get(userId) ?? 0,
+    peer: peerOf(chatId),
+    topMessage: lastOf(chatId).id,
+    readInboxMaxId: readUpTo.get(chatId) ?? 0,
     readOutboxMaxId: 0,
-    unreadCount: unreadIn(userId),
+    unreadCount: unreadIn(chatId),
     unreadMentionsCount: 0,
     unreadReactionsCount: 0,
-    notifySettings: muted.has(userId)
+    unreadPollVotesCount: 0,
+    notifySettings: muted.has(chatId)
       ? { _: 'peerNotifySettings', muteUntil: 2 ** 31 - 1 }
       : { _: 'peerNotifySettings' },
-    folderId: archived.has(userId) ? 1 : 0,
+    // A channel's dialog carries where its own update sequence stands.
+    pts: channels.has(chatId) ? client.getMessageBox(chatId).pts : undefined,
+    folderId: archived.has(chatId) ? 1 : 0,
   });
 
   const answers = {
@@ -119,22 +153,27 @@ const createTelegram = async () => {
     // Telegram splits the archive from the main list with `folderId`: 1 for the archive, 0 for the rest.
     'messages.getDialogs': ({ offsetId, folderId }) => {
       // A chat whose every message was deleted drops out of the list, as on Telegram.
-      const inFolder = (userId) => folderId === undefined || (folderId === 1) === archived.has(userId);
-      const listed = [...chats.keys()].filter((userId) => historyOf(userId).length > 0 && inFolder(userId));
-      const page = offsetId === 0 ? listed.toSorted((a, b) => lastOf(b).id - lastOf(a).id) : [];
+      const inFolder = (chatId) => folderId === undefined || (folderId === 1) === archived.has(chatId);
+      const listed = [...chats.keys()].filter((chatId) => historyOf(chatId).length > 0 && inFolder(chatId));
+      const page = offsetId === 0 ? listed.toSorted((a, b) => arrival.get(lastOf(b)) - arrival.get(lastOf(a))) : [];
       return {
         _: 'messages.dialogs',
         dialogs: page.map(dialogOf),
         messages: page.map(lastOf),
-        chats: [],
+        chats: allChannels(),
         users: allUsers(),
       };
     },
     // Newest first, below `offsetId` when there is one, `limit` at a time.
     'messages.getHistory': ({ peer, offsetId, limit }) => {
-      const history = historyOf(peer.userId);
+      const history = historyOf(getMarkedPeerId(peer));
       const below = offsetId === 0 ? history : history.filter((message) => message.id < offsetId);
-      return { _: 'messages.messages', messages: below.toReversed().slice(0, limit), chats: [], users: allUsers() };
+      return {
+        _: 'messages.messages',
+        messages: below.toReversed().slice(0, limit),
+        chats: allChannels(),
+        users: allUsers(),
+      };
     },
     // In a private chat Telegram confirms a sent message with this short update, which mtcute
     // rebuilds the message from.
@@ -188,6 +227,11 @@ const createTelegram = async () => {
       markRead(peer.userId, maxId);
       return { _: 'messages.affectedMessages', pts: client.getNextPts(), ptsCount: 1 };
     },
+    // A channel is read through its own method, which answers with no update sequence to keep.
+    'channels.readHistory': ({ channel, maxId }) => {
+      markRead(getMarkedPeerId(channel), maxId);
+      return true;
+    },
   };
   // Replaces the stub's own `call`, under which a method with no answer hangs instead of failing.
   client.call = async (request) => {
@@ -218,6 +262,18 @@ const createTelegram = async () => {
 
     message: (userId, text, options) => void addMessage(userId, text, options),
 
+    // A broadcast channel the account follows. Resolves to its id as the app knows it.
+    channel: async ({ title }) => {
+      const channel = tlChannel({ id: nextChannelId++, title, date: client.getNextDate() });
+      const chatId = getMarkedPeerId(channel.id, 'channel');
+      channels.set(chatId, channel);
+      await client.registerPeers(channel);
+      return chatId;
+    },
+
+    // A post already in the channel. No update is sent.
+    post: (channelId, text) => void addMessage(channelId, text),
+
     // The chat is archived on Telegram: out of the main list, in folder 1, as the apps' archive is.
     archive: (userId) => void archived.add(userId),
 
@@ -225,13 +281,13 @@ const createTelegram = async () => {
     mute: (userId) => void muted.add(userId),
 
     // A folder the user made that takes in just these chats. Its ids start at 2, as on Telegram.
-    folder: (title, userIds) =>
+    folder: (title, chatIds) =>
       void folders.push({
         _: 'dialogFilter',
         id: folders.length + 2,
         title: { _: 'textWithEntities', text: title, entities: [] },
         pinnedPeers: [],
-        includePeers: userIds.map((userId) => ({ _: 'inputPeerUser', userId, accessHash: Long.fromNumber(userId) })),
+        includePeers: chatIds.map(inputPeerOf),
         excludePeers: [],
       }),
 
