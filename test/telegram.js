@@ -23,7 +23,9 @@ const tlUser = ({ id, firstName, lastName, self = false, status }) => ({
   status,
 });
 
-const tlChannel = ({ id, title, date }) => ({
+// A channel moved to News is `left` and `in_news`: the account still gets its posts, but Telegram
+// no longer lists it among the chats.
+const tlChannel = ({ id, title, date, news }) => ({
   _: 'channel',
   id,
   accessHash: Long.fromNumber(id),
@@ -31,6 +33,8 @@ const tlChannel = ({ id, title, date }) => ({
   photo: { _: 'chatPhotoEmpty' },
   date,
   broadcast: true,
+  left: news || undefined,
+  inNews: news || undefined,
 });
 
 /** A fake Telegram account, faked at the wire under the real client (docs/TESTING.md). */
@@ -154,7 +158,8 @@ const createTelegram = async ({ premium = false } = {}) => {
     'messages.getDialogs': ({ offsetId, folderId }) => {
       // A chat whose every message was deleted drops out of the list, as on Telegram.
       const inFolder = (chatId) => folderId === undefined || (folderId === 1) === archived.has(chatId);
-      const listed = [...chats.keys()].filter((chatId) => historyOf(chatId).length > 0 && inFolder(chatId));
+      const isListed = (chatId) => historyOf(chatId).length > 0 && !channels.get(chatId)?.left;
+      const listed = [...chats.keys()].filter((chatId) => isListed(chatId) && inFolder(chatId));
       const page = offsetId === 0 ? listed.toSorted((a, b) => arrival.get(lastOf(b)) - arrival.get(lastOf(a))) : [];
       return {
         _: 'messages.dialogs',
@@ -262,9 +267,10 @@ const createTelegram = async ({ premium = false } = {}) => {
 
     message: (userId, text, options) => void addMessage(userId, text, options),
 
-    // A broadcast channel the account follows. Resolves to its id as the app knows it.
-    channel: async ({ title }) => {
-      const channel = tlChannel({ id: nextChannelId++, title, date: client.getNextDate() });
+    // A broadcast channel the account follows, among its chats or, with `news`, moved to News.
+    // Resolves to its id as the app knows it.
+    channel: async ({ title, news = false }) => {
+      const channel = tlChannel({ id: nextChannelId++, title, date: client.getNextDate(), news });
       const chatId = getMarkedPeerId(channel.id, 'channel');
       channels.set(chatId, channel);
       await client.registerPeers(channel);
@@ -314,10 +320,13 @@ const createTelegram = async ({ premium = false } = {}) => {
     // The chat's unread count as Telegram has it: what the app has marked read, it has told Telegram.
     unreadCount: (userId) => unreadIn(userId),
 
-    receive: (userId, text) => {
-      const message = addMessage(userId, text);
-      const update = { _: 'updateNewMessage', message, pts: client.getNextPts(), ptsCount: 1 };
-      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [userId] }));
+    // A channel's post comes on the channel's own update sequence.
+    receive: (chatId, text) => {
+      const message = addMessage(chatId, text);
+      const update = channels.has(chatId)
+        ? { _: 'updateNewChannelMessage', message, pts: client.getNextPts(chatId), ptsCount: 1 }
+        : { _: 'updateNewMessage', message, pts: client.getNextPts(), ptsCount: 1 };
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [chatId] }));
     },
 
     // The message with this text is edited to `newText` elsewhere: its sender changed it on their device.

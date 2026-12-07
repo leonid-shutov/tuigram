@@ -87,13 +87,14 @@ startup before calling `boot`:
 | `telegram.folder(title, userIds)`               | A folder the user made, taking in just those chats; after "All chats" and the archive, in the order made.   |
 | `telegram.read(userId)`                         | Marks the chat read up to its newest message, as if read on another device. Messages are unread until then. |
 | `await telegram.channel({ title })`             | A broadcast channel the account follows. Resolves to its id as the app knows it (`-100…`).                  |
+| `await telegram.channel({ title, news: true })` | The same, moved to News: left, and out of the chat list, though its posts still arrive.                     |
 | `telegram.post(channelId, text)`                | A post already in the channel. No update is sent.                                                           |
 
 While the app runs:
 
 | Call                             | Effect                                                                                                                                                                                                                                                                      |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `telegram.receive(userId, text)` | A message from them arriving now, pushed the way Telegram pushes one.                                                                                                                                                                                                       |
+| `telegram.receive(userId, text)` | A message from them arriving now, pushed the way Telegram pushes one; with a channel's id, a post.                                                                                                                                                                          |
 | `telegram.history(userId)`       | The chat as Telegram has it, oldest first, as `{ text, out, replyTo, forwardedFrom }`: whether the account sent it, the text of the message it replies to, and the first name of whoever's message it is a forward of. A message the app sent is here once Telegram has it. |
 | `telegram.deleted(userId)`       | The chat's deleted messages, in the order they went, as `{ text, forEveryone }`: whether they went for the other side too.                                                                                                                                                  |
 | `telegram.unreadCount(userId)`   | The chat's unread count as Telegram has it: it drops when the app marks the chat read.                                                                                                                                                                                      |
@@ -102,7 +103,7 @@ While the app runs:
 The fake doesn't record the calls the app makes, on purpose: see "Asserting" below.
 
 Chats are private chats and broadcast channels, for now: no groups or media. `archive`, `mute`,
-`folder`, `read`, `history` and `unreadCount` take a channel's id as well as a user's. A channel
+`folder`, `read`, `history`, `unreadCount` and `receive` take a channel's id as well as a user's. A channel
 numbers its posts on its own, from 1, as on Telegram, so two channels' posts can share an id.
 
 ## Driving the app: `boot()`

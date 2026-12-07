@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- A channel moved to News in Telegram's apps no longer turns up in the chat list each time it
+  posts.
+
 ## [1.8.0] - 2026-12-06
 
 ### Added
