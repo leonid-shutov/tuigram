@@ -133,6 +133,12 @@ export type Dialog = {
   activity: number;
 };
 
+/** A stream of posts from many channels, shown in the chat pane like a chat: Telegram's News feed. */
+export type Stream = 'news';
+
+/** What the chat pane shows: a chat, or a stream of posts from many chats. */
+export type Place = { kind: 'chat'; chatId: number } | { kind: 'stream'; stream: Stream };
+
 /** Where a chat's unread messages began when it came into view, and how many Telegram counted:
  * what the unread divider marks. Messages from others past `after` are the unread ones. */
 export type InboxUnread = { after: number; count: number };

@@ -7,6 +7,7 @@ import {
   Presence,
   TypingStatus,
   InboxUnread,
+  Place,
 } from './domain';
 
 declare global {
@@ -149,8 +150,10 @@ declare global {
    * chat isn't cached, and emits `change` only when it is the open one.
    */
   type ChatStoreSelf = Omit<StoreEvents, 'emit'> & {
-    /** The open chat, and the app's single source of truth for which chat that is. */
-    openChatId: number | null;
+    /** What the chat pane shows, and the app's single source of truth for it; null for nothing. */
+    place: Place | null;
+    /** The open chat's id: null when nothing is open, or something other than a chat. */
+    readonly openChatId: number | null;
     /** The open chat's unread divider: where its unread messages began when it came into view,
      * held for the whole visit however they get read meanwhile; null for no divider. */
     inboxUnread: InboxUnread | null;
@@ -218,9 +221,9 @@ declare global {
    */
   type ChatStore = Omit<
     ChatStoreSelf,
-    'openChatId' | 'inboxUnread' | 'chats' | 'opened' | 'emitter' | 'emit' | 'getById' | 'trim' | 'evict'
+    'place' | 'inboxUnread' | 'chats' | 'opened' | 'emitter' | 'emit' | 'getById' | 'trim' | 'evict'
   > & {
-    readonly openChatId: number | null;
+    readonly place: Readonly<Place> | null;
     readonly inboxUnread: Readonly<InboxUnread> | null;
     readonly opened: { readonly messages: readonly Readonly<ChatMessage>[] } | null;
   };

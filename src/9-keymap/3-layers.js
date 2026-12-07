@@ -38,7 +38,7 @@ for (const target of [ui.dialogs.component, ui.chat.component]) {
   void keymap.engine.registerLayer({
     target,
     targetMode: 'focus-within',
-    enabled: () => store.chat.openChatId !== null,
+    enabled: () => store.chat.place !== null,
     commands: named(commands.openChat),
     bindings: bindings.openChat,
   });

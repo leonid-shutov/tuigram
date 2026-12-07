@@ -5,7 +5,7 @@ Mutation(
     const left = self.opened;
     if (left !== null) self.trim(left);
     self.cache(chatId);
-    self.openChatId = chatId;
+    self.place = { kind: 'chat', chatId };
     self.inboxUnread = inboxUnread;
   },
 );
