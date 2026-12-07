@@ -237,13 +237,13 @@ declare global {
     Emitting & {
       /** True only while the chat is the selected section — gates whether the cursor takes opentui focus. */
       focused: boolean;
-      /** The bubbles in display order, by message id, as `render` last left them. */
-      views: _KeyedList<BubbleView, number>;
+      /** The bubbles in display order, by `Message.key`, as `render` last left them. */
+      views: _KeyedList<BubbleView, string>;
       /** Day key (see `Day.key`) to the separator on top of the slot of that day's earliest bubble. */
       days: Map<string, _opentui.TextRenderable>;
-      /** The message under the cursor, by id, so the cursor survives messages landing above it;
-       * `null` when nothing is selected. */
-      selectedMessageId: number | null;
+      /** The message under the cursor, by `Message.key`, so the cursor survives messages landing
+       * above it; `null` when nothing is selected. */
+      selectedMessageKey: string | null;
       /** The spinner `spin` last started; stopping it again is a no-op. */
       spinner: { stop(): void };
       /** Where the outbox-unread run `render` last laid out the gutter for starts in `views`, which

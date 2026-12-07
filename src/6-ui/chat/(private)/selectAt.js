@@ -2,11 +2,11 @@
 (index) => {
   const view = self.views.at(Math.max(0, Math.min(index, self.views.length - 1)));
   if (view === null) {
-    self.selectedMessageId = null;
+    self.selectedMessageKey = null;
     self.paintDate();
     return;
   }
-  self.selectedMessageId = view.message.id;
+  self.selectedMessageKey = Message.key(view.message);
   // Only ever forward: going back up to re-read never brings the count back.
   if (Message.isConfirmed(view.message)) self.readUpTo = Math.max(self.readUpTo, ...view.message.partIds);
   self.paintDate();

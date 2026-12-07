@@ -1,8 +1,8 @@
 ({
   focused: false,
-  views: KeyedList.from([], (/** @type {BubbleView} */ view) => view.message.id),
+  views: KeyedList.from([], (/** @type {BubbleView} */ view) => Message.key(view.message)),
   days: new Map(),
-  selectedMessageId: null,
+  selectedMessageKey: null,
   spinner: { stop: () => {} },
   outboxUnreadFrom: 0,
   inboxUnreadFrom: 0,

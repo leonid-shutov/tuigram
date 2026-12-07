@@ -174,6 +174,8 @@ declare global {
 
   namespace Message {
     const pending: (text: string, media?: Media[], replyTo?: Message['replyTo']) => PendingMessage;
+    /** What tells `message` apart from any other, in its chat or another: its chat and its id. */
+    const key: (message: Message | PendingMessage) => string;
     /** Narrows to a message the server has confirmed: false for null and for our pending ones. */
     const isConfirmed: (message: Message | PendingMessage | null) => message is Message;
     /** One-line summary of a message: its text, else a label for its media; null for none. */

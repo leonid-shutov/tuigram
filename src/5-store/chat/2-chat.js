@@ -1,9 +1,9 @@
 // `openChatId` is the app's one record of which chat is open. The store stays synchronous, and
 // every await stays in 8-actions.
 //
-// `ui.chat.render` matches bubbles to a chat's `messages` by id and identity, so two rules hold: a
-// held message is never mutated, only swapped for a new copy, and held messages never change order
-// — the window only grows at either end, loses entries, or swaps one in place.
+// `ui.chat.render` matches bubbles to a chat's `messages` by `Message.key` and identity, so two
+// rules hold: a held message is never mutated, only swapped for a new copy, and held messages never
+// change order — the window only grows at either end, loses entries, or swaps one in place.
 //
 // `inboxUnread` is the open chat's divider. It belongs to the visit, not to the chat, so it lives
 // beside `openChatId`: taken when the chat comes into view and held until it is left, however its

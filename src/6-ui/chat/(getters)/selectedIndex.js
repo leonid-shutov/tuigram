@@ -1,2 +1,2 @@
 /** @type {() => ChatSelf['selectedIndex']} */
-() => (self.selectedMessageId === null ? -1 : self.views.indexOf(self.selectedMessageId));
+() => (self.selectedMessageKey === null ? -1 : self.views.indexOf(self.selectedMessageKey));

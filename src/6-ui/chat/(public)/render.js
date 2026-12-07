@@ -1,5 +1,5 @@
-// Reconcile the bubbles with the store's window by message id. A bubble whose id is still held is
-// kept — its picture stays decoded, its album page and its text's scroll survive — and redrawn
+// Reconcile the bubbles with the store's window by `Message.key`. A bubble whose key is still held
+// is kept — its picture stays decoded, its album page and its text's scroll survive — and redrawn
 // only when the store swapped in a new copy of the message (see 5-store/chat/2-chat.js for the
 // two rules this relies on). Since held messages never change order, walking the window from the
 // newest end and inserting each new bubble above the one after it lays everything out in place.
@@ -16,13 +16,13 @@ const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCou
   let below = null;
   for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i];
-    let view = previous.get(message.id);
+    const key = Message.key(message);
+    let view = previous.get(key);
     if (view === null) {
       view = Bubble.create(message);
-      const { id } = message;
       Mouse.pointable(view.box, () => {
-        self.selectAt(self.views.indexOf(id));
-        return id;
+        self.selectAt(self.views.indexOf(key));
+        return key;
       });
       if (below === null) self.scroll.add(view.slot);
       else self.scroll.insertBefore(view.slot, below);
@@ -39,11 +39,11 @@ const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCou
     below = view.slot;
   }
 
-  self.views = KeyedList.from(views, (view) => view.message.id);
+  self.views = KeyedList.from(views, (view) => Message.key(view.message));
   // `below` is always a bubble still held, so the ones gone can wait until the walk is done.
   self.placeDivider(inboxUnreadCount);
   self.redate();
-  for (const view of previous) if (!self.views.has(view.message.id)) view.slot.destroyRecursively();
+  for (const view of previous) if (!self.views.has(Message.key(view.message))) view.slot.destroyRecursively();
 };
 
 // Whatever a pass changes, what's being read stays where it is on screen: older history landing, a
@@ -55,11 +55,11 @@ const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCou
 // Only the bubble's top is held, so its own change shows below it.
 /** @param {readonly ChatMessage[]} messages */
 const anchorFor = (messages) => {
-  const kept = new Set(messages.map(({ id }) => id));
-  const selected = self.selectedMessageId === null ? null : self.views.get(self.selectedMessageId);
+  const kept = new Set(messages.map(Message.key));
+  const selected = self.selectedMessageKey === null ? null : self.views.get(self.selectedMessageKey);
   const candidates = selected === null ? self.views : [selected, ...self.views];
   for (const view of candidates) {
-    if (kept.has(view.message.id) && ScrollBox.isInView(self.scroll, view.slot)) return view;
+    if (kept.has(Message.key(view.message)) && ScrollBox.isInView(self.scroll, view.slot)) return view;
   }
   return null;
 };
@@ -76,12 +76,12 @@ const anchorFor = (messages) => {
   else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(messages, marks));
 
   // The message under the cursor went away (a failed send dropped, or a pending one swapped for
-  // the server's copy under a new id): the cursor stays at its place, on whatever now fills it.
+  // the server's copy under a new key): the cursor stays at its place, on whatever now fills it.
   // No reveal — a scroll write would unlatch the sticky bottom — but a destroyed bubble took
   // opentui focus with it, so focus moves on with the cursor.
-  if (self.selectedMessageId !== null && !self.views.has(self.selectedMessageId)) {
+  if (self.selectedMessageKey !== null && !self.views.has(self.selectedMessageKey)) {
     const view = self.views.at(Math.min(selectedIndex, self.views.length - 1));
-    self.selectedMessageId = view?.message.id ?? null;
+    self.selectedMessageKey = view === null ? null : Message.key(view.message);
     if (self.focused) (view?.box ?? self.component).focus();
   }
 

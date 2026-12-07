@@ -2,6 +2,6 @@
 // A bare photo's text is hidden and empty, so scrolling it is a no-op.
 /** @type {() => ChatSelf['selectedText']} */
 () => {
-  if (self.selectedMessageId === null) return null;
-  return self.views.get(self.selectedMessageId)?.text ?? null;
+  if (self.selectedMessageKey === null) return null;
+  return self.views.get(self.selectedMessageKey)?.text ?? null;
 };

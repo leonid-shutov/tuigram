@@ -21,7 +21,10 @@
     /** @param {string} name */
     onPick: (name) => {
       navigation.select('chat');
-      if (ui.chat.selectedMessage?.id !== message.id) return void ui.chat.flashStatus(Locale.t('message is gone'));
+      const selected = ui.chat.selectedMessage;
+      if (selected === null || Message.key(selected) !== Message.key(message)) {
+        return void ui.chat.flashStatus(Locale.t('message is gone'));
+      }
       keymap.commands.message[name].run();
     },
   });
