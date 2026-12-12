@@ -292,6 +292,9 @@ declare global {
   /** Terminal window focus, as reported by the terminal — see src/5-store/window.js. */
   type WindowStore = { focused: boolean };
 
+  /** Whether the account has Telegram's News: false until the feed has answered. */
+  type NewsStore = { available: boolean };
+
   /** The release the last check found, or null once dismissed/upgraded; see
    * src/(common)/Update and src/5-store/update.js. */
   type UpdateStore = { available: UpdateRelease | null };
@@ -302,6 +305,7 @@ declare global {
     const chat: ChatStore;
     const peers: PeersStore;
     const window: WindowStore;
+    const news: NewsStore;
     const update: UpdateStore;
   }
 }

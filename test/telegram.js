@@ -2,7 +2,7 @@
 
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { Long, NodePlatform, getMarkedPeerId } = require('../bin/mtcute.js');
+const { Long, NodePlatform, getMarkedPeerId, tl } = require('../bin/mtcute.js');
 const { NodeCryptoProvider } = require('@mtcute/node/utils.js');
 
 // Imported by file: the package entry point only loads under vitest (docs/MTCUTE_BUGS.md). As a
@@ -68,6 +68,8 @@ const createTelegram = async ({ premium = false } = {}) => {
   // Each chat's deleted messages, in the order they went: `{ message, forEveryone }`.
   const deletions = new Map();
   const unanswered = [];
+  // Every method the app called, in order.
+  const calls = [];
   let callCount = 0;
   let nextUserId = 100;
   let nextChannelId = 1000;
@@ -182,7 +184,9 @@ const createTelegram = async ({ premium = false } = {}) => {
     },
     // Telegram's News feed: every channel's posts, newest first, below `offsetPosition` when there
     // is one (the position of the oldest post the app has), `limit` at a time.
+    // News is Premium's: Telegram refuses the feed to everyone else, with this very error.
     'feed.getFeed': ({ offsetPosition, limit }) => {
+      if (!premium) throw new tl.RpcError(403, 'PREMIUM_ACCOUNT_REQUIRED');
       const posts = allChannels()
         .flatMap((channel) => historyOf(getMarkedPeerId(channel.id, 'channel')))
         .toSorted((a, b) => arrival.get(b) - arrival.get(a));
@@ -252,6 +256,7 @@ const createTelegram = async ({ premium = false } = {}) => {
   // Replaces the stub's own `call`, under which a method with no answer hangs instead of failing.
   client.call = async (request) => {
     callCount += 1;
+    calls.push(request._);
     // Answer on a later turn, as a real server does, or a paging loop starves every timer
     // (docs/MTCUTE_BUGS.md, `iterDialogs`).
     await new Promise(setImmediate);
@@ -267,6 +272,7 @@ const createTelegram = async ({ premium = false } = {}) => {
     /** The stub mtcute's `TelegramClient` runs on (test/world.js). */
     client,
     unanswered,
+    calls,
 
     // `status` is a raw TL `UserStatus`, such as `{ _: 'userStatusOnline', expires }`.
     user: async ({ firstName, lastName, status }) => {

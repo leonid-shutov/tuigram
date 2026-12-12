@@ -9,6 +9,7 @@ actions.repaintHints();
 auth.signIn.ready.then(() => {
   actions.loadDialogs();
   actions.loadFolders();
+  void actions.checkNews();
 });
 
 actions.checkUpdate();

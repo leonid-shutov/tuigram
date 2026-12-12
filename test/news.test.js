@@ -24,8 +24,29 @@ describe('the News feed', () => {
     telegram.post(tech, 'new release out');
     app = await boot({ telegram });
     await app.waitForText('Tech News');
+    // Offered once Telegram has answered that the account has News.
+    await app.waitForText('n News');
     return { tech, city };
   };
+
+  it('is not offered without Premium, and says nothing about it', async () => {
+    telegram = await createTelegram();
+    const tech = await telegram.channel({ title: 'Tech News' });
+    telegram.post(tech, 'new release out');
+    app = await boot({ telegram });
+    await app.waitForText('Tech News');
+    await app.waitFor(() => telegram.calls.includes('feed.getFeed'));
+
+    app.press('n');
+    app.press('?');
+    await app.waitForText('Search keys');
+    app.type('news');
+
+    await app.waitForText('│news ');
+    const frame = await app.frame();
+    assert.doesNotMatch(frame, /\bNews +alt\+n/);
+    assert.doesNotMatch(frame, /📰|Could not load the news/);
+  });
 
   it('opens with n at the newest post, each named by its channel', async () => {
     await bootWithChannels();

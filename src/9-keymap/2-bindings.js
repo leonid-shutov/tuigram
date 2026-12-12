@@ -10,7 +10,6 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'app.focusChat': 'alt+2',
     'app.focusPrompt': 'alt+3',
     'app.search': 'ctrl+p',
-    'app.news': 'alt+n',
     'app.help': 'alt+k',
     'app.openConfig': 'ctrl+e',
     'app.restart': 'ctrl+r',
@@ -24,12 +23,16 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'app.focusChat': '2',
     'app.focusPrompt': '3',
     'app.search': '/',
-    'app.news': 'n',
     'app.help': '?',
     'app.errors': '!',
     'app.upgrade': 'shift+u',
     'app.dismissUpdate': 'shift+x',
   }),
+
+  // Their own layers, enabled only once Telegram has said the account has News: `alt+n` always,
+  // `n` only in the panes that are not a text field, like the pane jumps.
+  news: group({ 'news.open': 'alt+n' }),
+  newsPanes: group({ 'news.open': 'n' }),
 
   dialogs: group({
     'dialogs.down': ['j', 'down', '<wheeldown>'],

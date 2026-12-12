@@ -74,7 +74,8 @@ opens follows from the order the messages were added in, so say so on the line t
 ## Setting up the account: `createTelegram()`
 
 `createTelegram()` resolves to a fake account signed in as "Me" (user id 1);
-`createTelegram({ premium: true })` makes it a Premium account. Build what the app should find on
+`createTelegram({ premium: true })` makes it a Premium account; any other is refused News, as Telegram
+refuses it, with `PREMIUM_ACCOUNT_REQUIRED`. Build what the app should find on
 startup before calling `boot`:
 
 | Call                                            | Effect                                                                                                      |
@@ -99,6 +100,7 @@ While the app runs:
 | `telegram.deleted(userId)`       | The chat's deleted messages, in the order they went, as `{ text, forEveryone }`: whether they went for the other side too.                                                                                                                                                  |
 | `telegram.unreadCount(userId)`   | The chat's unread count as Telegram has it: it drops when the app marks the chat read.                                                                                                                                                                                      |
 | `telegram.unanswered`            | The methods the app called that the fake has no answer for.                                                                                                                                                                                                                 |
+| `telegram.calls`                 | Every method the app called, in order: to wait for a call whose outcome shows nothing.                                                                                                                                                                                      |
 
 The fake doesn't record the calls the app makes, on purpose: see "Asserting" below.
 

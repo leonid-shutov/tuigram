@@ -14,7 +14,7 @@ const isMouse = ({ tokenName }) => tokenName !== undefined && Mouse.TOKENS.inclu
 /** @type {KeymapModule['available']} */
 (section) => {
   /** @type {(keyof KeymapModule['commands'])[]} */
-  const groups = [...GROUPS[section], 'app'];
+  const groups = [...GROUPS[section], 'news', 'app'];
   const entries = groups.flatMap((group) => Object.entries(keymap.commands[group]));
 
   // `active` — not the `registered` of 4-labels.js — is what makes this focus-aware: it drops what

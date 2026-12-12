@@ -576,12 +576,14 @@ declare global {
      * 100). Empty once nothing older is left. */
     getPage(chatId: number, options?: { before?: Message | null; limit?: number }): Promise<Message[]>;
     /** A page of Telegram's feed, newest first: the newest posts of every channel the account follows
-     * or moved to News, or those below `before`. Sized by `config.history` as `getPage` is. Empty
-     * once nothing older is left. */
-    getFeedPage(options?: { before?: Message | null }): Promise<Message[]>;
+     * or moved to News, or those below `before`. Sized as `getPage` is. Empty once nothing older is
+     * left. */
+    getFeedPage(options?: { before?: Message | null; limit?: number }): Promise<Message[]>;
     /** Whether an error is a flood wait mtcute did not sleep through: one that holds every call of
      * its method until it runs out. */
     isFloodWait(error: unknown): boolean;
+    /** Whether an error is Telegram refusing something only Premium accounts get, as News. */
+    isPremiumRequired(error: unknown): boolean;
     /** The messages behind `ids`, in their order; null for one that is gone. Albums stay unfolded. */
     getMessages(chatId: number, ids: number[]): Promise<(Message | null)[]>;
     /** Path to the larger thumbnail (800px box, falling back to 320px) behind a file id, on
@@ -760,7 +762,7 @@ declare global {
   type KeymapModule = {
     engine: KeymapEngine;
     commands: Record<
-      'app' | 'dialogs' | 'folders' | 'openChat' | 'chat' | 'prompt' | 'picker' | 'choice' | 'filePicker',
+      'app' | 'news' | 'dialogs' | 'folders' | 'openChat' | 'chat' | 'prompt' | 'picker' | 'choice' | 'filePicker',
       Commands
     > & {
       message: MessageCommands;
@@ -769,6 +771,8 @@ declare global {
     bindings: Record<
       | 'global'
       | 'panes'
+      | 'news'
+      | 'newsPanes'
       | 'dialogs'
       | 'folders'
       | 'openChat'

@@ -5,8 +5,7 @@ const { Long, Message: MtCuteMessage, PeersIndex, parseMarkedPeerId } = npm['@mt
 // way mtcute's own methods build theirs. A page below `before` starts at the position of its
 // oldest part; the feed is ordered by when posts went out, so the position carries the date too.
 /** @type {MessengerModule['getFeedPage']} */
-async ({ before = null } = {}) => {
-  const limit = before === null ? config.history.firstPageSize : config.history.pageSize;
+async ({ before = null, limit = before === null ? config.history.firstPageSize : config.history.pageSize } = {}) => {
   /** @type {import('@mtcute/node').tl.TypeFeedPosition | undefined} */
   const offsetPosition =
     before === null

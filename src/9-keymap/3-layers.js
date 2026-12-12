@@ -12,6 +12,18 @@ const named = (group) =>
 
 void keymap.engine.registerLayer({ commands: named(commands.app), bindings: bindings.global });
 
+const hasNews = () => store.news.available;
+void keymap.engine.registerLayer({ enabled: hasNews, commands: named(commands.news), bindings: bindings.news });
+for (const target of [ui.dialogs.component, ui.chat.component]) {
+  void keymap.engine.registerLayer({
+    target,
+    targetMode: 'focus-within',
+    enabled: hasNews,
+    commands: named(commands.news),
+    bindings: bindings.newsPanes,
+  });
+}
+
 void keymap.engine.registerLayer({
   target: ui.dialogs.component,
   targetMode: 'focus-within',

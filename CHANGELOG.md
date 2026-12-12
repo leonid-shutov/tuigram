@@ -6,7 +6,7 @@
 
 - `n` (`alt+n` while typing) opens Telegram's News feed in the messages pane: the posts of every
   channel you follow, newest last, each under its channel's name. Scrolling up loads older ones.
-  It needs Telegram Premium.
+  It needs Telegram Premium: without it, `n` isn't offered.
 
 ### Fixed
 

@@ -36,6 +36,8 @@ declare global {
     loadFirstPage(chatId: number): Promise<void>;
     /** Fill a stream, just emptied by opening it, with its newest page of posts. */
     loadFirstPosts(stream: Stream): Promise<void>;
+    /** Ask Telegram whether the account has News, and offer it if so. */
+    checkNews(): Promise<void>;
     /** Cache the chats at the top of the chat list, as many as the cache holds, and fill them one
      * at a time, so opening one is instant. Stops at a flood wait. */
     preloadChats(): Promise<void>;
