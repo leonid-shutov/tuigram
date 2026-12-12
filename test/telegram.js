@@ -180,6 +180,17 @@ const createTelegram = async ({ premium = false } = {}) => {
         users: allUsers(),
       };
     },
+    // Telegram's News feed: every channel's posts, newest first, below `offsetPosition` when there
+    // is one (the position of the oldest post the app has), `limit` at a time.
+    'feed.getFeed': ({ offsetPosition, limit }) => {
+      const posts = allChannels()
+        .flatMap((channel) => historyOf(getMarkedPeerId(channel.id, 'channel')))
+        .toSorted((a, b) => arrival.get(b) - arrival.get(a));
+      const isAtOffset = (post) =>
+        post.id === offsetPosition.id && getMarkedPeerId(post.peerId) === getMarkedPeerId(offsetPosition.peer);
+      const below = offsetPosition === undefined ? posts : posts.slice(posts.findIndex(isAtOffset) + 1);
+      return { _: 'feed.feedMessages', messages: below.slice(0, limit), chats: allChannels(), users: allUsers() };
+    },
     // In a private chat Telegram confirms a sent message with this short update, which mtcute
     // rebuilds the message from.
     'messages.sendMessage': ({ peer, message, replyTo }) => {
@@ -277,8 +288,8 @@ const createTelegram = async ({ premium = false } = {}) => {
       return chatId;
     },
 
-    // A post already in the channel. No update is sent.
-    post: (channelId, text) => void addMessage(channelId, text),
+    // A post already in the channel, with the options `message` takes. No update is sent.
+    post: (channelId, text, options) => void addMessage(channelId, text, options),
 
     // The chat is archived on Telegram: out of the main list, in folder 1, as the apps' archive is.
     archive: (userId) => void archived.add(userId),

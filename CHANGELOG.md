@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- `n` (`alt+n` while typing) opens Telegram's News feed in the messages pane: the posts of every
+  channel you follow, newest last, each under its channel's name. Scrolling up loads older ones.
+  It needs Telegram Premium.
+
 ### Fixed
 
 - A channel moved to News in Telegram's apps no longer turns up in the chat list each time it

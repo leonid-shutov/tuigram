@@ -3,7 +3,7 @@
 /** @type {ChatSection['open']} */
 () => {
   self.readUpTo = 0;
-  self.render([], { outboxUnreadFrom: 0, inboxUnreadFrom: 0, inboxUnreadCount: 0 });
+  self.render([], { outboxUnreadFrom: 0, inboxUnreadFrom: 0, inboxUnreadCount: 0 }, null);
   self.spinner.stop();
   self.component.clearTitlePart('status');
   self.empty.visible = false;

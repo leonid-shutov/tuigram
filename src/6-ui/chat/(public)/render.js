@@ -7,8 +7,12 @@
 // resized there can't move a view scrolled up, and sticky scroll keeps a view at the bottom pinned.
 // The divider and the day separators move between slots, so they go where they belong before the
 // bubbles gone are destroyed: one of their slots may still hold them, and they would go with it.
-/** @param {readonly ChatMessage[]} messages @param {ChatMarks} marks */
-const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount }) => {
+/**
+ * @param {readonly ChatMessage[]} messages
+ * @param {ChatMarks} marks
+ * @param {import('../../../../types/domain').Place | null} place
+ */
+const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount }, place) => {
   const previous = self.views;
   /** @type {BubbleView[]} */
   const views = new Array(messages.length);
@@ -19,7 +23,8 @@ const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCou
     const key = Message.key(message);
     let view = previous.get(key);
     if (view === null) {
-      view = Bubble.create(message);
+      if (place === null) Crash.hard(new Error('a message to draw with nothing open'));
+      view = Bubble.create(message, place);
       Mouse.pointable(view.box, () => {
         self.selectAt(self.views.indexOf(key));
         return key;
@@ -67,13 +72,13 @@ const anchorFor = (messages) => {
 // A view at the bottom holds nothing: sticky scroll holds the bottom itself there, and a message
 // arriving must push the rest up to come into view.
 /** @type {ChatSection['render']} */
-(messages, marks) => {
+(messages, marks, place) => {
   const { selectedIndex } = self;
   self.outboxUnreadFrom = marks.outboxUnreadFrom;
   self.inboxUnreadFrom = marks.inboxUnreadFrom;
   const anchor = ScrollBox.isAtBottom(self.scroll) ? null : anchorFor(messages);
-  if (anchor === null) reconcile(messages, marks);
-  else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(messages, marks));
+  if (anchor === null) reconcile(messages, marks, place);
+  else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(messages, marks, place));
 
   // The message under the cursor went away (a failed send dropped, or a pending one swapped for
   // the server's copy under a new key): the cursor stays at its place, on whatever now fills it.

@@ -24,6 +24,7 @@ import {
   Reaction,
   TypingStatus,
   InboxUnread,
+  Stream,
 } from './domain';
 import { KeyedList as _KeyedList, LinkedList as _LinkedList } from './collections';
 import {
@@ -175,7 +176,7 @@ declare global {
   namespace Message {
     const pending: (text: string, media?: Media[], replyTo?: Message['replyTo']) => PendingMessage;
     /** What tells `message` apart from any other, in its chat or another: its chat and its id. */
-    const key: (message: Message | PendingMessage) => string;
+    const key: (message: Pick<Message | PendingMessage, 'chatId' | 'id'>) => string;
     /** Narrows to a message the server has confirmed: false for null and for our pending ones. */
     const isConfirmed: (message: Message | PendingMessage | null) => message is Message;
     /** One-line summary of a message: its text, else a label for its media; null for none. */
@@ -259,6 +260,8 @@ declare global {
     function fromHash(chatId: number): string;
     /** The chat's glyph: the one set by hand, else the hashed one. */
     function of(chatId: number, assigned: string | null): string;
+    /** A stream's glyph, its own and fixed. */
+    function ofStream(stream: Stream): string;
   }
 
   namespace Media {
@@ -572,6 +575,10 @@ declare global {
      * below its oldest part). Sized by `config.history` unless `limit` says (Telegram gives at most
      * 100). Empty once nothing older is left. */
     getPage(chatId: number, options?: { before?: Message | null; limit?: number }): Promise<Message[]>;
+    /** A page of Telegram's feed, newest first: the newest posts of every channel the account follows
+     * or moved to News, or those below `before`. Sized by `config.history` as `getPage` is. Empty
+     * once nothing older is left. */
+    getFeedPage(options?: { before?: Message | null }): Promise<Message[]>;
     /** Whether an error is a flood wait mtcute did not sleep through: one that holds every call of
      * its method until it runs out. */
     isFloodWait(error: unknown): boolean;
@@ -628,6 +635,9 @@ declare global {
     toAlbum(parts: MtCuteMessage[]): Message;
     /** The ids of every Telegram message behind `message`: the parts of an album, else its own. */
     albumIds(chatId: number, message: Message): Promise<number[]>;
+    /** A page of Telegram's messages, newest first, as tuigram's: each album folded into one, the
+     * one the page ends on held back unless `isLastPage`. */
+    foldAlbums(messages: Iterable<MtCuteMessage>, isLastPage: boolean): Message[];
     deleteScopesOf(message: MtCuteMessage): DeleteScope[];
     /** Empty for none; `mine` is null throughout for a `min` set. */
     toReactions(reactions: MessageReactions | null): Reaction[];

@@ -24,7 +24,7 @@
     title: 'Reply to message',
     hint: 'Reply',
     priority: 'essential',
-    appliesTo: Message.isConfirmed,
+    appliesTo: (message) => Message.isConfirmed(message) && store.chat.isOpen(message.chatId),
     run: () => actions.replySelected(),
   },
   'message.forward': {
@@ -38,7 +38,7 @@
     title: 'Edit message',
     hint: 'Edit',
     priority: 'essential',
-    appliesTo: Message.isEditable,
+    appliesTo: (message) => Message.isEditable(message) && store.chat.isOpen(message.chatId),
     run: () => actions.editSelected(),
   },
   'message.delete': {

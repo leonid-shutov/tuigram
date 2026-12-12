@@ -7,9 +7,18 @@
 // wide the terminal is; a narrower chat section still squeezes it below that.
 const MAX_WIDTH = 100;
 
+// Who a message is from, when where it's drawn doesn't say already: in a stream of many chats, its
+// chat; in a group, its sender; in a private chat or a channel, the pane's title says it.
+/** @param {ChatMessage} message @param {import('../../../../../types/domain').Place} place */
+const nameIn = (message, place) => {
+  if (place.kind === 'stream') return message.chatName ?? null;
+  if (message.isGroup && !message.sender.isSelf) return message.sender.displayName;
+  return null;
+};
+
 /** @type {typeof Bubble.create} */
-(message) => {
-  const { sender, isGroup, forwardedFrom } = message;
+(message, place) => {
+  const { sender, forwardedFrom } = message;
   const protocol = config.imageProtocol;
   const size = Bubble.albumSize(message.media);
   const muted = { fg: config.theme.muted, flexShrink: 0, visible: false };
@@ -28,7 +37,8 @@ const MAX_WIDTH = 100;
   // bubble hits its height cap the text scrolls, the reactions stay put under it.
   const reactions = Text({ flexShrink: 0, wrapMode: 'none', visible: false });
 
-  const name = isGroup && !sender.isSelf ? sender.displayName?.slice(0, 24) : undefined;
+  const fullName = nameIn(message, place);
+  const name = fullName === null ? null : fullName.slice(0, 24);
 
   const forwardText =
     forwardedFrom &&

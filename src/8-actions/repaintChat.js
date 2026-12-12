@@ -2,7 +2,7 @@
 // the oldest of them never loaded — or, once more have landed below it during the visit, those.
 /** @type {Actions['repaintChat']} */
 () => {
-  const { openChatId, opened, inboxUnread } = store.chat;
+  const { place, openChatId, opened, inboxUnread } = store.chat;
   const messages = opened?.messages ?? [];
   const dialog = openChatId === null ? null : store.dialogs.find(openChatId);
   const outboxUnreadFrom =
@@ -10,5 +10,5 @@
   const inboxUnreadFrom = Message.inboxUnreadFrom(messages, inboxUnread?.after ?? null);
   const landed = inboxUnread === null ? 0 : Message.inboxUnreadCount(messages, inboxUnread.after);
   const inboxUnreadCount = Math.max(inboxUnread?.count ?? 0, landed);
-  ui.chat.render(messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount });
+  ui.chat.render(messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount }, place);
 };

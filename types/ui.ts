@@ -8,6 +8,7 @@ import {
   ImageMedia,
   Media as _Media,
   Message,
+  Place,
   Presence,
   Typist,
 } from './domain';
@@ -121,8 +122,9 @@ declare global {
   // ── 6-ui/chat ─────────────────────────────────────────────────────────────────────────
   /** A message drawn as a bordered box: album counter, picture and media label above the text. */
   namespace Bubble {
-    /** Build a message's bubble, painted. Its picture exists only when some medium is drawable. */
-    const create: (message: ChatMessage) => BubbleView;
+    /** Build a message's bubble, painted, for `place`, where it's drawn. Its picture exists only
+     * when some medium is drawable. */
+    const create: (message: ChatMessage, place: Place) => BubbleView;
     /** Redraw every node from `view.message` and `view.mediumIndex`; the other Bubble functions call it. */
     const paint: (view: BubbleView) => void;
     /** Draw a new copy of the message: an edit, or a thumbnail that finished downloading. */
@@ -207,11 +209,12 @@ declare global {
     /** Leave the pane empty, saying no chat is open: no name, no status, no spinner. The bubbles
      * go with the repaint of the closed store. */
     close(): void;
-    /** Make the bubbles match the open chat: one per message, in order, reusing each bubble whose
-     * id is still held, with the 🙈 bar and the unread divider where `marks` put them. */
-    render(messages: readonly ChatMessage[], marks: ChatMarks): void;
-    /** Put the chat's glyph and name on the top border. */
-    paintName(chatId: number, name: string): void;
+    /** Make the bubbles match the open chat or stream, `place`: one per message, in order, reusing
+     * each bubble whose id is still held, with the 🙈 bar and the unread divider where `marks` put
+     * them. `place` is null, and `messages` empty, while nothing is open. */
+    render(messages: readonly ChatMessage[], marks: ChatMarks, place: Place | null): void;
+    /** Put the place's glyph and name on the top border: a chat's emoji, or a stream's own. */
+    paintName(place: Place, name: string): void;
     /** Draw who is typing on the top border, or failing that the partner's online/last-seen state;
      * blank for neither. */
     paintPresence(presence: Presence | null, typists: Typist[]): void;

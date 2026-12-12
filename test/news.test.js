@@ -1,0 +1,92 @@
+'use strict';
+
+const assert = require('node:assert');
+const { describe, it, afterEach } = require('node:test');
+const { setTimeout: sleep } = require('node:timers/promises');
+const { createTelegram } = require('./telegram.js');
+const { boot } = require('./app.js');
+
+describe('the News feed', () => {
+  let telegram;
+  let app;
+
+  afterEach(async () => {
+    await app.stop();
+    assert.deepStrictEqual(telegram.unanswered, []);
+  });
+
+  // Each channel numbers its posts from 1, so City Life's first post and Tech News' share an id.
+  const bootWithChannels = async () => {
+    telegram = await createTelegram({ premium: true });
+    const tech = await telegram.channel({ title: 'Tech News' });
+    const city = await telegram.channel({ title: 'City Life', news: true });
+    telegram.post(city, 'bridge closed tonight');
+    telegram.post(tech, 'new release out');
+    app = await boot({ telegram });
+    await app.waitForText('Tech News');
+    return { tech, city };
+  };
+
+  it('opens with n at the newest post, each named by its channel', async () => {
+    await bootWithChannels();
+
+    app.press('n');
+
+    await app.waitForFocused('new release out');
+    const frame = await app.frame();
+    assert.match(frame, /📰 News/);
+    assert.match(frame, / City Life [\s\S]*bridge closed tonight/);
+  });
+
+  it('closes with Esc', async () => {
+    await bootWithChannels();
+    app.press('n');
+    await app.waitForFocused('new release out');
+
+    app.press('ESCAPE');
+
+    await app.waitForFrame((frame) => !frame.includes('📰 News'));
+  });
+
+  // A stream has no message box to answer in.
+  it('offers no reply to a post', async () => {
+    await bootWithChannels();
+    app.press('n');
+    await app.waitForFocused('new release out');
+
+    app.press(' ');
+
+    await app.waitForText('Copy message text');
+    assert.doesNotMatch(await app.frame(), /Reply to message/);
+  });
+
+  // The post quoted is in the feed too, and the quote is drawn from it.
+  it('shows what a post replies to', async () => {
+    const { tech } = await bootWithChannels();
+    telegram.post(tech, 'patch notes', { replyTo: 1 });
+    app.press('n');
+
+    await app.waitForText('▎new release out');
+  });
+
+  it('loads older posts with gg, page by page, back to the first one', async () => {
+    telegram = await createTelegram({ premium: true });
+    const tech = await telegram.channel({ title: 'Tech News' });
+    const city = await telegram.channel({ title: 'City Life' });
+    for (let i = 1; i <= 80; i++) telegram.post(i % 2 === 0 ? tech : city, `post ${i}`);
+    app = await boot({ telegram });
+    await app.waitForText('Tech News');
+    app.press('n');
+    await app.waitForFocused('post 80');
+
+    let current = null;
+    for (let presses = 0; presses < 100 && current !== 'post 1'; presses++) {
+      app.press('g');
+      app.press('g');
+      current = await app.focused();
+      await sleep(10);
+    }
+
+    assert.strictEqual(current, 'post 1');
+  });
+});

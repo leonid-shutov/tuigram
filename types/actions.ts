@@ -1,5 +1,5 @@
 import * as _opentui from '@opentui/core';
-import { Message, Presence } from './domain';
+import { Message, Presence, Stream } from './domain';
 
 declare global {
   type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker';
@@ -34,15 +34,21 @@ declare global {
     /** Fill a cached chat, open or not, with its first page: its newest messages, the ones it
      * opens with, reaching back to its unread divider when Telegram gives that many at once. */
     loadFirstPage(chatId: number): Promise<void>;
+    /** Fill a stream, just emptied by opening it, with its newest page of posts. */
+    loadFirstPosts(stream: Stream): Promise<void>;
     /** Cache the chats at the top of the chat list, as many as the cache holds, and fill them one
      * at a time, so opening one is instant. Stops at a flood wait. */
     preloadChats(): Promise<void>;
-    /** Fetch the open chat's next page of older history, under a spinner; reports a failure. */
+    /** Fetch what's above the open chat or stream: its next page of older messages or posts. */
     loadOlder(): Promise<void>;
+    /** Fetch a cached chat's next page of older history, under a spinner; reports a failure. */
+    loadOlderPage(chatId: number): Promise<void>;
+    /** Fetch a stream's next page of older posts, under a spinner; reports a failure. */
+    loadOlderPosts(stream: Stream): Promise<void>;
     /** Fetch a message's 320px thumbnail, if it has one, and push it into its bubble. */
     loadThumb(message: Message): void;
     /** Resolve the sender and text of what each message replies to, and push them into its bubble.
-     * The messages are one chat's; those not cached are skipped. */
+     * The messages may come from several chats, a stream's; those not cached are skipped. */
     loadReplies(messages: Message[]): void;
     /** Put the prompt in reply mode for the focused message and focus it. */
     replySelected(): void;
@@ -77,8 +83,11 @@ declare global {
     /** Show a chat and focus it; one not open yet opens on its first unread message, under the
      * unread divider, or else its newest, with what that takes fetched unless cached. */
     openChat(chatId: number): Promise<void>;
-    /** Close the open chat and focus the chat list, its cursor still on the chat. No-op with none open. */
+    /** Close the open chat or stream and focus the chat list, its cursor still on the chat. No-op
+     * with nothing open. */
     closeChat(): void;
+    /** Show a stream in the chat pane and focus it, from its newest post, fetched afresh. */
+    openStream(stream: Stream): Promise<void>;
     /** Open the picker over every chat, archived ones too; a pick opens that chat, switching the
      * list to "All chats" or the archive first when the folder on screen has no row for it. */
     searchChats(): void;

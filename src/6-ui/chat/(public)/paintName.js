@@ -1,6 +1,11 @@
+/** @param {import('../../../../types/domain').Place} place */
+const glyphOf = (place) =>
+  place.kind === 'stream'
+    ? Emoji.ofStream(place.stream)
+    : Emoji.of(place.chatId, config.emojis.get(place.chatId) ?? null);
+
 // Same glyph and config flag as dialogs/(public)/render.js.
 /** @type {ChatSection['paintName']} */
-(chatId, name) => {
-  const glyph = config.dialogEmoji ? `${Emoji.of(chatId, config.emojis.get(chatId) ?? null)} ` : '';
-  self.component.setTitlePart('name', `${glyph}${name}`);
+(place, name) => {
+  self.component.setTitlePart('name', config.dialogEmoji ? `${glyphOf(place)} ${name}` : name);
 };

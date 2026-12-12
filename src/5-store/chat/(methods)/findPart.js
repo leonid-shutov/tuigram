@@ -1,8 +1,11 @@
 /** @type {ChatStoreSelf['findPart']} */
 (chatId, partId) => {
-  const chat = self.getById(chatId);
-  if (chat === null) return null;
   /** @param {ChatMessage} message @returns {message is import('../../../../types/domain').Message} */
-  const isWanted = (message) => Message.isConfirmed(message) && message.partIds.includes(partId);
-  return chat.messages.find(isWanted) ?? null;
+  const isWanted = (message) =>
+    Message.isConfirmed(message) && message.chatId === chatId && message.partIds.includes(partId);
+  for (const { messages } of self.holdersOf(chatId)) {
+    const found = messages.find(isWanted);
+    if (found !== undefined) return found;
+  }
+  return null;
 };

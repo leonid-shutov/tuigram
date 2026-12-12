@@ -91,6 +91,8 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `alt+1` `alt+2` `alt+3`           | the same, and works while typing                                                       |
 | `ctrl+p`                          | fuzzy chat search — from anywhere, including mid-message                               |
 | `/`                               | fuzzy chat search — from the chat list or the messages                                 |
+| `n`                               | read the News feed: every channel's posts in one stream (Telegram Premium)             |
+| `alt+n`                           | the same, and works while typing                                                       |
 | `?`                               | list the focused pane's keys, searchable; picking one runs it                          |
 | `alt+k`                           | the same, and works while typing                                                       |
 | `j` / `k` / `↑` / `↓`             | move through chats and messages                                                        |
@@ -110,7 +112,7 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `d`                               | delete the selected message, for everyone or just for you                              |
 | `ctrl+o`                          | attach a file from the message box                                                     |
 | `Shift+Enter`                     | start a new line in the message box                                                    |
-| `Esc`                             | leave the message box; cancel a reply or an edit; close the search or the open chat    |
+| `Esc`                             | leave the message box; cancel a reply or an edit; close the search, chat or News       |
 | `ctrl+e`                          | edit `config.json` in `$VISUAL` / `$EDITOR`; changes apply when the editor closes      |
 | `!`                               | expand the error on screen, or dismiss it (not while typing)                           |
 | `alt+e`                           | the same, and works while typing                                                       |

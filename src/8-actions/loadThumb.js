@@ -1,8 +1,9 @@
 // A thumbnail lands on its medium in the store, and the bubble redraws from the updated message —
 // so it outlives an album flip, and an edit carries it forward with the rest of the media.
 /** @type {Actions['loadThumb']} */
-({ id, chatId, media }) => {
-  if (!store.chat.isOpen(chatId) || !store.chat.hasConfirmed(chatId, id)) return;
+(message) => {
+  const { id, chatId, media } = message;
+  if (!store.chat.isInOpened(message)) return;
   for (const [index, medium] of media.entries()) {
     if (!Media.isImage(medium) || medium.thumbId === null || medium.thumbKey === null || medium.thumb !== null) {
       continue;

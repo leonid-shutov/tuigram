@@ -88,7 +88,7 @@ startup before calling `boot`:
 | `telegram.read(userId)`                         | Marks the chat read up to its newest message, as if read on another device. Messages are unread until then. |
 | `await telegram.channel({ title })`             | A broadcast channel the account follows. Resolves to its id as the app knows it (`-100…`).                  |
 | `await telegram.channel({ title, news: true })` | The same, moved to News: left, and out of the chat list, though its posts still arrive.                     |
-| `telegram.post(channelId, text)`                | A post already in the channel. No update is sent.                                                           |
+| `telegram.post(channelId, text, options?)`      | A post already in the channel, with `message`'s options. No update is sent. News lists every channel's.     |
 
 While the app runs:
 
