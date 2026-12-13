@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-13
+
 ### Added
 
 - `n` (`alt+n` while typing) opens Telegram's News feed in the messages pane: the posts of every
@@ -18,14 +20,11 @@
 
 ### Added
 
-- Russian, Ukrainian and Belarusian interfaces: `"language": "ru"`, `"uk"` or `"be"` in
-  `config.json`.
+- New interface languages: `"language": "ru"`, `"uk"`, `"be"`, `"pl"`, `"cs"`, `"de"`, `"es"`,
+  `"pt"`, `"it"`, `"fr"`, `"tr"`, `"uz"`, `"kk"` or `"id"` in `config.json`.
 - Counts are worded in the plural form each language needs: the unread divider reads `1 новое`,
   `3 новых` in Russian, and the typing line `3 людини друкують…`, `5 людей друкують…` in
   Ukrainian.
-- Polish, Czech, German, Spanish, Brazilian Portuguese, Italian, French, Turkish, Uzbek (Latin
-  script), Kazakh (Cyrillic script) and Indonesian interfaces: `"language": "pl"`, `"cs"`,
-  `"de"`, `"es"`, `"pt"`, `"it"`, `"fr"`, `"tr"`, `"uz"`, `"kk"` or `"id"` in `config.json`.
 - Archived chats: the archive is its own folder after "All chats", and the chat search finds its
   chats.
 - The mouse: a click on a pane moves the keys there, a click on a chat row opens it, a click on
@@ -348,7 +347,8 @@ First public release.
 
 Supersedes the `1.0.0-alpha.*` series, which is not itemized here.
 
-[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.8.0...HEAD
+[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/leonid-shutov/tuigram/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/leonid-shutov/tuigram/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/leonid-shutov/tuigram/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/leonid-shutov/tuigram/compare/v1.6.0...v1.6.1
