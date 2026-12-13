@@ -6,7 +6,7 @@ async (messageId, text) => {
   if (current === null || current.text === text) return;
   if (text.trim() === '') return void ui.chat.flashStatus(Locale.t('cannot be empty'));
 
-  ui.chat.setStatus('editing…');
+  ui.chat.setStatus(Locale.t('editing…'));
   const edited = await Result.fromPromise(messenger.editMessage(chatId, messageId, text));
   ui.chat.clearStatus();
   if (!edited.ok) return void ui.errors.report(Locale.t('Could not edit the message.'), edited.error);

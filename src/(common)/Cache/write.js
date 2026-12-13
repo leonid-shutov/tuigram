@@ -1,4 +1,4 @@
-// Shared by downloadThumb and openMedia: both just need these bytes sitting at `path`,
+// Shared by downloadThumb and cacheMedia: both just need these bytes sitting at `path`,
 // written atomically so a reader never sees a partial file. Checking whether they're already
 // there (Cache.touch), and what producing them when they aren't actually means, is each caller's
 // own business.

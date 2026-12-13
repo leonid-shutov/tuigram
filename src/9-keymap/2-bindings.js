@@ -73,6 +73,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
 
   message: group({
     'message.open': ['return', '<doubleclick>'],
+    'message.save': 's',
     'message.copy': ['y', 'c'],
     'message.view': 'v',
     'message.edit': 'e',

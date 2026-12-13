@@ -7,6 +7,12 @@
     appliesTo: Message.isOpenable,
     run: () => actions.openSelected(),
   },
+  'message.save': {
+    title: 'Save file to Downloads',
+    hint: false,
+    appliesTo: (message) => !message.pending && message.media.some(Media.isFile),
+    run: () => actions.saveSelected(),
+  },
   'message.copy': {
     title: 'Copy message text',
     hint: 'Copy',

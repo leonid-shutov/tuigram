@@ -98,11 +98,16 @@ const createTelegram = async ({ premium = false } = {}) => {
     readUpTo.set(chatId, maxId === 0 ? newest : maxId);
   };
 
+  // Each sent file's bytes, by its document id.
+  const files = new Map();
+  let nextFileId = 1;
+
   // `replyTo` is the id of the message it replies to, in the same chat.
   // `forwardedFrom` is the original's header, when it is a forwarded copy.
+  // `media` is a raw TL `MessageMedia`, such as the document `fileMedia` makes.
   // A channel numbers its posts on its own, from 1, while private chats share one count, as on
   // Telegram: so two channels' posts can share an id.
-  const addMessage = (chatId, text, { out = false, replyTo = null, forwardedFrom = null } = {}) => {
+  const addMessage = (chatId, text, { out = false, replyTo = null, forwardedFrom = null, media = null } = {}) => {
     const isChannel = channels.has(chatId);
     const message = {
       _: 'message',
@@ -116,12 +121,35 @@ const createTelegram = async ({ premium = false } = {}) => {
       message: text,
       replyTo: replyTo === null ? undefined : { _: 'messageReplyHeader', replyToMsgId: replyTo },
       fwdFrom: forwardedFrom ?? undefined,
+      media: media ?? undefined,
     };
     arrivals += 1;
     arrival.set(message, arrivals);
     if (chats.has(chatId)) chats.get(chatId).push(message);
     else chats.set(chatId, [message]);
     return message;
+  };
+
+  // A document on the account's own data centre, so mtcute fetches it over the main connection.
+  // A `name` of null sends it with no file name, as a camera's video comes.
+  const fileMedia = ({ name, mimeType, bytes }) => {
+    const id = nextFileId++;
+    files.set(id, bytes);
+    const attributes = name === null ? [] : [{ _: 'documentAttributeFilename', fileName: name }];
+    return {
+      _: 'messageMediaDocument',
+      document: {
+        _: 'document',
+        id: Long.fromNumber(id),
+        accessHash: Long.fromNumber(id),
+        fileReference: new Uint8Array(0),
+        date: client.getNextDate(),
+        mimeType,
+        size: Long.fromNumber(bytes.length),
+        dcId: client.dcId ?? 2,
+        attributes,
+      },
+    };
   };
 
   const dialogOf = (chatId) => ({
@@ -243,6 +271,17 @@ const createTelegram = async ({ premium = false } = {}) => {
       const senders = originals.map((original) => original.fromId.userId);
       return client.createStubUpdates({ updates, peers: [toPeer.userId, SELF_ID, ...senders] });
     },
+    // A document's bytes, `limit` at a time from `offset`; a short part tells mtcute it has them all.
+    'upload.getFile': ({ location, offset, limit }) => {
+      const bytes = files.get(location.id.toNumber());
+      const from = Number(offset);
+      return {
+        _: 'upload.file',
+        type: { _: 'storage.filePartial' },
+        mtime: 0,
+        bytes: bytes.subarray(from, from + limit),
+      };
+    },
     'messages.readHistory': ({ peer, maxId }) => {
       markRead(peer.userId, maxId);
       return { _: 'messages.affectedMessages', pts: client.getNextPts(), ptsCount: 1 };
@@ -283,6 +322,9 @@ const createTelegram = async ({ premium = false } = {}) => {
     },
 
     message: (userId, text, options) => void addMessage(userId, text, options),
+
+    // A file in the chat, with `text` as its caption: `{ name, mimeType, bytes }`, `bytes` a Buffer.
+    file: (userId, text, file, options) => void addMessage(userId, text, { ...options, media: fileMedia(file) }),
 
     // A broadcast channel the account follows, among its chats or, with `news`, moved to News.
     // Resolves to its id as the app knows it.

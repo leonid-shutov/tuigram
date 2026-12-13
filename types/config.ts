@@ -79,6 +79,8 @@ export type Paths = {
   data: string;
   state: string;
   cache: string;
+  /** The user's Downloads folder, where a saved file goes; made on the first save. */
+  downloads: string;
   settings: string;
   settingsBackup: string;
   settingsSeed: string;

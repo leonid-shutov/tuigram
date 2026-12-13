@@ -75,8 +75,14 @@ declare global {
     notify(message: Message): void;
     /** Suspend the TUI and open config.json in $VISUAL/$EDITOR/vi; resume on exit. */
     openConfig(): Promise<void>;
+    /** The medium's file in the cache, downloaded first unless already there, with "downloading…"
+     * on the chat's border meanwhile. Rejects when the download fails. */
+    cacheMedia(media: FileMedia): Promise<string>;
     /** Download a medium and open it in the system's viewer. */
     openMedia(media: FileMedia): Promise<void>;
+    /** Save the focused message's file (an album's medium on screen) into the Downloads folder,
+     * under the sender's file name, never over a file already there. */
+    saveSelected(): Promise<void>;
     /** Enter on the focused message: its medium; else its text when that is nothing but an http(s)
      * link; else a link in it, confirmed first, or picked from a list when there are several. */
     openSelected(): void;

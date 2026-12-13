@@ -104,6 +104,7 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `e`                               | in the chat list: pick the chat's emoji from a searchable list                         |
 | `Enter`                           | open the selected chat, open the selected message's media or link, or send the message |
 | `space`                           | a menu of what you can do with the selected message; each action's key works in it too |
+| `s`                               | save the selected message's file to your Downloads folder                              |
 | `y` / `c`                         | copy the selected message's text                                                       |
 | `v`                               | read the selected message in `$VISUAL` / `$EDITOR`, read-only                          |
 | `r`                               | reply to the selected message                                                          |
@@ -156,7 +157,7 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
   places the text cursor; a click outside a pop-up closes it; the wheel moves through lists and
   messages; text dragged across is copied
 - Telegram chat folders
-- Sending text and files; replying to, forwarding, copying, editing and deleting messages
+- Sending text and files, and saving the ones you get; replying to, forwarding, copying, editing and deleting messages
 - Desktop notifications; muted chats stay quiet
 - Per-sender name colors in groups, and a stable per-chat emoji glyph you can change (`e`)
 - Endless upward history paging

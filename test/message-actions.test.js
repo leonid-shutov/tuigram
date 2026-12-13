@@ -1,9 +1,11 @@
 'use strict';
 
 const assert = require('node:assert');
+const fsp = require('node:fs/promises');
+const path = require('node:path');
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const { createTelegram } = require('./telegram.js');
-const { boot } = require('./app.js');
+const { boot, handed } = require('./app.js');
 
 describe('message actions', () => {
   let telegram;
@@ -159,6 +161,100 @@ describe('message actions', () => {
 
       await app.waitForFrame((frame) => !frame.includes('Forward to…'));
       assert.strictEqual(telegram.history(bob).length, 1);
+    });
+  });
+
+  describe('saving a file', () => {
+    const PDF = Buffer.from('%PDF-1.7 the quarterly numbers');
+
+    const bootWith = async (file) => {
+      telegram = await createTelegram();
+      ann = await telegram.user({ firstName: 'Ann' });
+      telegram.message(ann, 'hey!');
+      telegram.file(ann, 'the report', { mimeType: 'application/pdf', bytes: PDF, ...file });
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: `📄 ${file.name ?? 'application/pdf'}\nthe report` });
+    };
+    const downloads = () => path.join(app.home, 'Downloads');
+    const saved = () => fsp.readdir(downloads()).catch(() => []);
+
+    it('saves it to Downloads under its own name with s, and says where', async () => {
+      await bootWith({ name: 'report.pdf' });
+
+      app.press('s');
+
+      await app.waitForText('saved to ~/Downloads/report.pdf');
+      assert.deepStrictEqual(await fsp.readFile(path.join(downloads(), 'report.pdf')), PDF);
+    });
+
+    // Opening and saving share the download: the copy saved is the one Enter opened.
+    it('opens it with Enter, and then saves it without downloading it again', async () => {
+      await bootWith({ name: 'report.pdf' });
+      app.press('RETURN');
+      await app.waitFor(() => app.spawned.length > 0);
+      const opened = handed(app.spawned[0]).find((arg) => arg.endsWith('report.pdf'));
+      assert.deepStrictEqual(await fsp.readFile(opened), PDF);
+
+      app.press('s');
+
+      await app.waitForText('saved to ~/Downloads/report.pdf');
+      assert.strictEqual(telegram.calls.filter((call) => call === 'upload.getFile').length, 1);
+    });
+
+    it('saves it again beside the first copy, not over it', async () => {
+      await bootWith({ name: 'report.pdf' });
+      await fsp.mkdir(downloads());
+      await fsp.writeFile(path.join(downloads(), 'report.pdf'), 'mine');
+
+      app.press('s');
+
+      await app.waitForText('saved to ~/Downloads/report (1).pdf');
+      assert.strictEqual(await fsp.readFile(path.join(downloads(), 'report.pdf'), 'utf8'), 'mine');
+      assert.deepStrictEqual(await fsp.readFile(path.join(downloads(), 'report (1).pdf')), PDF);
+    });
+
+    it('names a file sent without a name by its kind and date', async () => {
+      await bootWith({ name: null });
+
+      app.press('s');
+
+      await app.waitFor(async () => (await saved()).length > 0);
+      assert.match((await saved())[0], /^document_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.pdf$/);
+    });
+
+    it('keeps a file named with a path inside Downloads', async () => {
+      await bootWith({ name: '../../.bashrc' });
+
+      app.press('s');
+
+      await app.waitForText('saved to ~/Downloads/.bashrc');
+      await assert.rejects(fsp.access(path.join(app.home, '.bashrc')));
+    });
+
+    it('saves nothing from a message with no file', async () => {
+      await bootWith({ name: 'report.pdf' });
+      app.press('k');
+
+      app.press('s');
+
+      await app.waitForText('no file');
+      assert.deepStrictEqual(await saved(), []);
+    });
+
+    it('offers it in the actions menu of a message with a file only', async () => {
+      await bootWith({ name: 'report.pdf' });
+
+      app.press(' ');
+      await app.waitForText('Save file to Downloads');
+      app.press('ESCAPE');
+      // Pressed straight after Esc, k would arrive as alt+k.
+      await app.waitForFrame((frame) => !frame.includes('Save file to Downloads'));
+      app.press('k');
+      app.press(' ');
+
+      const menu = await app.waitForFrame((frame) => frame.includes('Message actions') && frame.includes('Copy'));
+      assert.ok(!menu.includes('Save file to Downloads'));
     });
   });
 });

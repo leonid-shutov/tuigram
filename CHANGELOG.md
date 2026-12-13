@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- `s` on a message saves its file — a document, photo, video or voice message — to your Downloads
+  folder (`XDG_DOWNLOAD_DIR` on Linux, `~/Downloads` elsewhere) under the name it was sent with.
+  A file already there is never replaced: the new copy becomes `name (1).ext`. It's in the `space`
+  menu too.
+
 ## [1.9.0] - 2026-12-13
 
 ### Added

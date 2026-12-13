@@ -288,6 +288,9 @@ declare global {
     function isOpenable(media: Media): media is FileMedia;
     /** File extension to give a downloaded medium the sender left unnamed. */
     const extension: (mimeType: string) => string;
+    /** A name to write the medium's file under: the sender's, with no folders and no character
+     * Windows refuses; else its type, the `date` it was sent when given, and its extension. */
+    const fileName: (media: FileMedia, date?: Date | null) => string;
     /** One-line label for a medium with no caption of its own — 📷 Photo, 🎬 GIF, etc. */
     const label: (media: Media) => string;
   }
