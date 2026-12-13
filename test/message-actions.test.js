@@ -178,13 +178,15 @@ describe('message actions', () => {
     };
     const downloads = () => path.join(app.home, 'Downloads');
     const saved = () => fsp.readdir(downloads()).catch(() => []);
+    // As the status shows it: with the platform's separator, `~\Downloads\report.pdf` on Windows.
+    const savedTo = (name) => `saved to ${path.join('~', 'Downloads', name)}`;
 
     it('saves it to Downloads under its own name with s, and says where', async () => {
       await bootWith({ name: 'report.pdf' });
 
       app.press('s');
 
-      await app.waitForText('saved to ~/Downloads/report.pdf');
+      await app.waitForText(savedTo('report.pdf'));
       assert.deepStrictEqual(await fsp.readFile(path.join(downloads(), 'report.pdf')), PDF);
     });
 
@@ -198,7 +200,7 @@ describe('message actions', () => {
 
       app.press('s');
 
-      await app.waitForText('saved to ~/Downloads/report.pdf');
+      await app.waitForText(savedTo('report.pdf'));
       assert.strictEqual(telegram.calls.filter((call) => call === 'upload.getFile').length, 1);
     });
 
@@ -209,7 +211,7 @@ describe('message actions', () => {
 
       app.press('s');
 
-      await app.waitForText('saved to ~/Downloads/report (1).pdf');
+      await app.waitForText(savedTo('report (1).pdf'));
       assert.strictEqual(await fsp.readFile(path.join(downloads(), 'report.pdf'), 'utf8'), 'mine');
       assert.deepStrictEqual(await fsp.readFile(path.join(downloads(), 'report (1).pdf')), PDF);
     });
@@ -228,7 +230,7 @@ describe('message actions', () => {
 
       app.press('s');
 
-      await app.waitForText('saved to ~/Downloads/.bashrc');
+      await app.waitForText(savedTo('.bashrc'));
       await assert.rejects(fsp.access(path.join(app.home, '.bashrc')));
     });
 
