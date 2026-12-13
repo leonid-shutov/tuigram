@@ -15,7 +15,7 @@
   ui.choice.open({
     title: ` ${Locale.t(keymap.commands.message['message.delete'].title)} `,
     message: description,
-    pickHint: Locale.t('Delete'),
+    pickHint: 'Delete',
     options: deleteScopes.map((scope) => ({ name: names[scope], value: scope })),
     /** @param {DeleteScope} scope */
     onPick: async (scope) => {

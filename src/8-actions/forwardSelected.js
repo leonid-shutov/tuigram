@@ -8,7 +8,7 @@
   ui.picker.open({
     title: ` ${Locale.t(keymap.commands.message['message.forward'].title)} `,
     placeholder: Locale.t('Forward to…'),
-    pickHint: Locale.t('Forward'),
+    pickHint: 'Forward',
     items: dialogs.map(Dialog.toPickerItem),
     /** @param {number} toChatId */
     onPick: async (toChatId) => {

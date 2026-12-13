@@ -12,7 +12,7 @@
   ui.choice.open({
     title: ` ${Locale.t(keymap.commands.chat['chat.actions'].title)} `,
     message: Message.preview(message) ?? '',
-    pickHint: Locale.t('Run'),
+    pickHint: 'Run',
     options: applicable.map(([name, { title }]) => ({
       name: Locale.t(title),
       value: name,

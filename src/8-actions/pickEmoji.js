@@ -13,7 +13,7 @@
   ui.picker.open({
     title: ` ${Locale.t(keymap.commands.dialogs['dialogs.emoji'].title)} `,
     placeholder: Locale.t('Search emoji…'),
-    pickHint: Locale.t('Set'),
+    pickHint: 'Set',
     items: [
       item(Emoji.fromHash(chatId), 'default', ''),
       ...Emoji.catalog.map(({ glyph, name }) => item(glyph, name, glyph)),

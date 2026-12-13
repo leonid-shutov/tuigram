@@ -9,6 +9,11 @@
   A file already there is never replaced: the new copy becomes `name (1).ext`. It's in the `space`
   menu too.
 
+### Fixed
+
+- In any language but English, the key hints no longer stop updating when a menu opens (`space`,
+  forwarding, deleting, picking an emoji, the key list or a link).
+
 ## [1.9.0] - 2026-12-13
 
 ### Added

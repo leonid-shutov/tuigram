@@ -69,4 +69,13 @@ describe('interface language', () => {
     const frame = await app.waitForText('space Действия');
     assert.ok(!frame.includes('Actions'), frame);
   });
+
+  // The pick hint is translated once, by the hint bar: the menu hands it over in English.
+  it('words the pick hint of a menu in the language', async () => {
+    await openUnread('pl', 1);
+
+    app.press(' ');
+    await app.waitForText('Uruchom');
+    assert.ok(!app.logs.some((line) => line.includes('Error')), app.logs.join('\n'));
+  });
 });
