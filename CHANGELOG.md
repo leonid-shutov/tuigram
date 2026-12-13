@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-13
+
 ### Added
 
 - `s` on a message saves its file — a document, photo, video or voice message — to your Downloads
@@ -359,7 +361,8 @@ First public release.
 
 Supersedes the `1.0.0-alpha.*` series, which is not itemized here.
 
-[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.9.0...HEAD
+[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/leonid-shutov/tuigram/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/leonid-shutov/tuigram/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/leonid-shutov/tuigram/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/leonid-shutov/tuigram/compare/v1.6.1...v1.7.0

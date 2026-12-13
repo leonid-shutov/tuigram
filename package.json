@@ -1,6 +1,6 @@
 {
   "name": "tuigram",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Terminal UI client for Telegram",
   "keywords": [
     "telegram",
