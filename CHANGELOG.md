@@ -12,7 +12,7 @@
 ### Fixed
 
 - In any language but English, the key hints no longer stop updating when a menu opens (`space`,
-  forwarding, deleting, picking an emoji, the key list or a link).
+  forwarding, deleting, picking an emoji, the key list or a link), and the link prompt is translated.
 
 ## [1.9.0] - 2026-12-13
 

@@ -8,7 +8,7 @@
   const scheme = target.protocol === 'https:' ? '' : `${target.protocol}//`;
   const path = target.href.slice(target.origin.length);
   ui.choice.open({
-    title: ' Open link? ',
+    title: ` ${Locale.t('Open link?')} `,
     message: '',
     body: new tui.StyledText([
       tui.fg(muted)(url.includes(label) ? scheme : `“${Cells.ellipsize(label, 60)}”\n→ ${scheme}`),
@@ -16,8 +16,8 @@
       tui.fg(muted)(path === '/' ? '' : path),
     ]),
     options: [
-      { name: 'Open in browser', value: 'open' },
-      { name: 'Copy link', value: 'copy' },
+      { name: Locale.t('Open in browser'), value: 'open' },
+      { name: Locale.t('Copy link'), value: 'copy' },
     ],
     /** @param {'open' | 'copy'} choice */
     onPick: (choice) => {

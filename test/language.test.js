@@ -78,4 +78,20 @@ describe('interface language', () => {
     await app.waitForText('Uruchom');
     assert.ok(!app.logs.some((line) => line.includes('Error')), app.logs.join('\n'));
   });
+
+  it('words the link confirmation in the language', async () => {
+    const telegram = await createTelegram();
+    const ann = await telegram.user({ firstName: 'Ann' });
+    telegram.message(ann, 'zobacz https://example.com', {
+      entities: [{ _: 'messageEntityUrl', offset: 7, length: 19 }],
+    });
+    telegram.read(ann);
+    app = await boot({ telegram, config: { language: 'pl' } });
+    await app.openFirstChat({ selected: 'zobacz https://example.com' });
+
+    app.press('RETURN');
+    const frame = await app.waitForText('Otworzyć link?');
+    for (const shown of ['Otwórz w przeglądarce', 'Kopiuj link', 'Wybierz']) assert.ok(frame.includes(shown), frame);
+    assert.ok(!app.logs.some((line) => line.includes('Error')), app.logs.join('\n'));
+  });
 });

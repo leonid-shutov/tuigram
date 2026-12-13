@@ -105,9 +105,14 @@ const createTelegram = async ({ premium = false } = {}) => {
   // `replyTo` is the id of the message it replies to, in the same chat.
   // `forwardedFrom` is the original's header, when it is a forwarded copy.
   // `media` is a raw TL `MessageMedia`, such as the document `fileMedia` makes.
+  // `entities` are raw TL `MessageEntity`s, such as `{ _: 'messageEntityUrl', offset, length }`.
   // A channel numbers its posts on its own, from 1, while private chats share one count, as on
   // Telegram: so two channels' posts can share an id.
-  const addMessage = (chatId, text, { out = false, replyTo = null, forwardedFrom = null, media = null } = {}) => {
+  const addMessage = (
+    chatId,
+    text,
+    { out = false, replyTo = null, forwardedFrom = null, media = null, entities = null } = {},
+  ) => {
     const isChannel = channels.has(chatId);
     const message = {
       _: 'message',
@@ -122,6 +127,7 @@ const createTelegram = async ({ premium = false } = {}) => {
       replyTo: replyTo === null ? undefined : { _: 'messageReplyHeader', replyToMsgId: replyTo },
       fwdFrom: forwardedFrom ?? undefined,
       media: media ?? undefined,
+      entities: entities ?? undefined,
     };
     arrivals += 1;
     arrival.set(message, arrivals);
