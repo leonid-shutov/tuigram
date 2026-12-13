@@ -3,8 +3,9 @@
 /** @type {Actions['checkNews']} */
 async () => {
   const answered = await Result.fromPromise(messenger.getFeedPage({ limit: 1 }));
-  store.news.available = answered.ok || !messenger.isPremiumRequired(answered.error);
-  if (!answered.ok && store.news.available) Crash.soft(answered.error);
+  const hasNews = answered.ok || !messenger.isPremiumRequired(answered.error);
+  store.streams.available = hasNews ? ['news'] : [];
+  if (!answered.ok && hasNews) Crash.soft(answered.error);
   actions.repaintDialogs();
   actions.repaintHints();
 };

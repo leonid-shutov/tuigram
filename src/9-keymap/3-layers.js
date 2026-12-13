@@ -12,7 +12,7 @@ const named = (group) =>
 
 void keymap.engine.registerLayer({ commands: named(commands.app), bindings: bindings.global });
 
-const hasNews = () => store.news.available;
+const hasNews = () => store.streams.available.includes('news');
 void keymap.engine.registerLayer({ enabled: hasNews, commands: named(commands.news), bindings: bindings.news });
 for (const target of [ui.dialogs.component, ui.chat.component]) {
   void keymap.engine.registerLayer({

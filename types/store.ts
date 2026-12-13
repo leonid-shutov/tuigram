@@ -293,7 +293,8 @@ declare global {
   type WindowStore = { focused: boolean };
 
   /** Whether the account has Telegram's News: false until the feed has answered. */
-  type NewsStore = { available: boolean };
+  /** The streams the account has: none until Telegram has answered. */
+  type StreamsStore = { available: Stream[] };
 
   /** The release the last check found, or null once dismissed/upgraded; see
    * src/(common)/Update and src/5-store/update.js. */
@@ -305,7 +306,7 @@ declare global {
     const chat: ChatStore;
     const peers: PeersStore;
     const window: WindowStore;
-    const news: NewsStore;
+    const streams: StreamsStore;
     const update: UpdateStore;
   }
 }

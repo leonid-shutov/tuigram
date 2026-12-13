@@ -1,5 +1,10 @@
 /** @type {Actions['openChat']} */
 async (chatId) => {
+  // A chat found by search may have no row in the folder on screen: an archived one, or one the
+  // folder leaves out. Show the list it lives in first, so the selection lands on its row.
+  if (!store.dialogs.inFolder(store.folders.selected).some((dialog) => dialog.chatId === chatId)) {
+    store.folders.select(store.dialogs.isArchived(chatId) ? Folder.ARCHIVE.id : Folder.ALL.id);
+  }
   ui.dialogs.select({ kind: 'chat', chatId });
   navigation.select('chat');
   if (store.chat.isOpen(chatId)) return;

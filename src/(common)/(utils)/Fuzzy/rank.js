@@ -15,8 +15,14 @@ const SWAPPED_PENALTY = 5;
     return Math.max(literal, other - SWAPPED_PENALTY);
   };
 
+  /** @param {{ name: string, aliases?: string[] }} item */
+  const best = ({ name, aliases = [] }) => {
+    const scores = [name, ...aliases].map(score).filter((found) => found !== null);
+    return scores.length === 0 ? null : Math.max(...scores);
+  };
+
   return items
-    .map((item) => ({ item, score: score(item.name) }))
+    .map((item) => ({ item, score: best(item) }))
     .filter((match) => match.score !== null)
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .map(({ item }) => item);

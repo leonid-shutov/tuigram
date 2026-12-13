@@ -260,8 +260,11 @@ declare global {
 
   type Stream = _Stream;
   namespace Stream {
+    /** What each stream is called, in English. */
+    const TITLES: Record<_Stream, Locale.TextLabel>;
     /** What a stream is called, in the interface language. */
     function title(stream: _Stream): string;
+    function toPickerItem(stream: _Stream): PickerItem<_Place>;
   }
 
   namespace Emoji {
@@ -445,8 +448,9 @@ declare global {
 
   namespace Fuzzy {
     const score: (query: string, text: string) => number | null;
-    /** The items whose `name` matches, best first; a wrong-layout query ranks a notch lower. */
-    const rank: <T extends { name: string }>(query: string, items: T[]) => T[];
+    /** The items whose `name` or one of its `aliases` matches, best first; a wrong-layout query
+     * ranks a notch lower. */
+    const rank: <T extends { name: string; aliases?: string[] }>(query: string, items: T[]) => T[];
   }
 
   namespace Layout {

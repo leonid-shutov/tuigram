@@ -362,8 +362,9 @@ declare global {
     close(): void;
   };
 
-  /** One row to search: `value` is what `onPick` receives. */
-  type PickerItem<T = unknown> = { name: string; description: string; value: T };
+  /** One row to search: `value` is what `onPick` receives. `aliases` match like `name` but are never
+   * shown. */
+  type PickerItem<T = unknown> = { name: string; description: string; value: T; aliases?: string[] };
 
   /** One use of the picker. The items are a snapshot taken at open — never a source of truth. */
   type PickerRequest<T = unknown> = {

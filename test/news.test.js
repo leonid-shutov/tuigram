@@ -16,16 +16,16 @@ describe('the News feed', () => {
   });
 
   // Each channel numbers its posts from 1, so City Life's first post and Tech News' share an id.
-  const bootWithChannels = async () => {
+  const bootWithChannels = async (config = null) => {
     telegram = await createTelegram({ premium: true });
     const tech = await telegram.channel({ title: 'Tech News' });
     const city = await telegram.channel({ title: 'City Life', news: true });
     telegram.post(city, 'bridge closed tonight');
     telegram.post(tech, 'new release out');
-    app = await boot({ telegram });
+    app = await boot({ telegram, config });
     await app.waitForText('Tech News');
     // Offered once Telegram has answered that the account has News.
-    await app.waitForText('n News');
+    await app.waitForText(config === null ? 'n News' : 'n Aktualności');
     return { tech, city };
   };
 
@@ -67,6 +67,16 @@ describe('the News feed', () => {
     app.press('ESCAPE');
 
     await app.waitForFrame((frame) => !frame.includes('bridge closed tonight'));
+  });
+
+  it('is found by search as "news" in any language', async () => {
+    await bootWithChannels({ language: 'pl' });
+
+    app.press('/');
+    await app.type('news');
+    app.press('RETURN');
+
+    await app.waitForText('bridge closed tonight');
   });
 
   it('is listed above the chats, with the cursor starting on the first chat', async () => {
