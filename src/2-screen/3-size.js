@@ -2,7 +2,7 @@
 // cap (a bubble's width, a pop-up's size), not a box around the whole app. The dialogs pane is
 // kept in cells, so the extra room of a wide terminal goes to the chat, not the list.
 const DIALOGS_RATIO = 0.34;
-const DIALOGS_DEFAULT_MAX = 34;
+const DIALOGS_DEFAULT_MAX = 44;
 
 const { min, max } = self.dialogsBounds;
 const clamp = (/** @type {number} */ cells) => Math.min(Math.max(cells, min), max);
