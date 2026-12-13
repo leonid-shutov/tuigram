@@ -3,7 +3,7 @@
 /** @type {Actions['repaintDialogs']} */
 () => {
   const folder = store.folders.selected;
-  ui.dialogs.render(store.dialogs.inFolder(folder));
+  ui.dialogs.render(store.news.available ? ['news'] : [], store.dialogs.inFolder(folder));
   // With no other folder to move to, there is no folder to name.
   if (store.folders.hasOthers) ui.dialogs.setFolder(Folder.title(folder));
   else ui.dialogs.clearFolder();

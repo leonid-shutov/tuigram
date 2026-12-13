@@ -1,5 +1,6 @@
 /** @type {Actions['openStream']} */
 async (stream) => {
+  ui.dialogs.select({ kind: 'stream', stream });
   navigation.select('chat');
   if (store.chat.isOpen(stream)) return;
 

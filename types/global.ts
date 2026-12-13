@@ -24,7 +24,8 @@ import {
   Reaction,
   TypingStatus,
   InboxUnread,
-  Stream,
+  Place as _Place,
+  Stream as _Stream,
 } from './domain';
 import { KeyedList as _KeyedList, LinkedList as _LinkedList } from './collections';
 import {
@@ -250,6 +251,17 @@ declare global {
     const includes: (folder: _Folder, dialog: Dialog) => boolean;
     /** The folder's chats: its pinned ones in their order, then the rest, latest activity first. */
     const view: (folder: _Folder, dialogs: Iterable<Dialog>) => Dialog[];
+  }
+
+  type Place = _Place;
+  namespace Place {
+    function equals(a: _Place, b: _Place): boolean;
+  }
+
+  type Stream = _Stream;
+  namespace Stream {
+    /** What a stream is called, in the interface language. */
+    function title(stream: _Stream): string;
   }
 
   namespace Emoji {

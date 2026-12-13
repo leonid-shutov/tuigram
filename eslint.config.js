@@ -38,6 +38,8 @@ module.exports = [
         Message: true,
         Dialog: true,
         Folder: true,
+        Place: true,
+        Stream: true,
         isThenable: true,
         Fuzzy: true,
         Layout: true,

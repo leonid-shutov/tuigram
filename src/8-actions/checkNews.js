@@ -5,5 +5,6 @@ async () => {
   const answered = await Result.fromPromise(messenger.getFeedPage({ limit: 1 }));
   store.news.available = answered.ok || !messenger.isPremiumRequired(answered.error);
   if (!answered.ok && store.news.available) Crash.soft(answered.error);
+  actions.repaintDialogs();
   actions.repaintHints();
 };

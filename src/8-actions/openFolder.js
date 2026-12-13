@@ -1,7 +1,7 @@
 /** @type {Actions['openFolder']} */
 (folderId) => {
   store.folders.select(folderId);
-  ui.dialogs.first();
-  if (store.chat.openChatId !== null) ui.dialogs.select(store.chat.openChatId);
+  ui.dialogs.firstChat();
+  if (store.chat.place !== null) ui.dialogs.select(store.chat.place);
   navigation.select('dialogs');
 };

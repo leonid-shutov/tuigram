@@ -1,5 +1,5 @@
 import * as _opentui from '@opentui/core';
-import { Message, Presence, Stream } from './domain';
+import { Message, Place, Presence, Stream } from './domain';
 
 declare global {
   type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker';
@@ -90,6 +90,8 @@ declare global {
     closeChat(): void;
     /** Show a stream in the chat pane and focus it, from its newest post, fetched afresh. */
     openStream(stream: Stream): Promise<void>;
+    /** Open what a row of the chat list stands for: a chat, or a stream. */
+    openPlace(place: Place): Promise<void>;
     /** Open the picker over every chat, archived ones too; a pick opens that chat, switching the
      * list to "All chats" or the archive first when the folder on screen has no row for it. */
     searchChats(): void;

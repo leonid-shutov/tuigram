@@ -1,5 +1,5 @@
 /** @type {DialogsSection['open']} */
 () => {
-  const chatId = self.selectedChatId;
-  if (chatId !== null) self.emit('open', chatId);
+  const place = self.selectedPlace;
+  if (place !== null) self.emit('open', place);
 };

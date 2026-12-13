@@ -1,7 +1,7 @@
 /** @type {Actions['stepFolder']} */
 (step) => {
   store.folders.step(step);
-  // Back to the top of the new folder, unless the open chat is in it.
-  ui.dialogs.first();
-  if (store.chat.openChatId !== null) ui.dialogs.select(store.chat.openChatId);
+  // Back to the first chat of the new folder, unless what is open is listed in it.
+  ui.dialogs.firstChat();
+  if (store.chat.place !== null) ui.dialogs.select(store.chat.place);
 };

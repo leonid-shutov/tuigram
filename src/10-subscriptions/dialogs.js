@@ -1,1 +1,1 @@
-ui.dialogs.on('open', actions.openChat);
+ui.dialogs.on('open', actions.openPlace);

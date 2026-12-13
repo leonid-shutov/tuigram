@@ -57,6 +57,12 @@ declare global {
     /** A dialog as one row of the dialogs list, clipped to the panel width: its unread column, then
      * `glyph` unless it is null, then the name. */
     function from(dialog: Dialog, glyph: string | null): _DialogOption;
+    /** A stream as a row above the chats: `glyph` unless it is null, then its title. */
+    function ofStream(stream: Stream, glyph: string | null): _DialogOption;
+    /** The cells before a row's name: its unread column. */
+    const COLUMN: number;
+    /** The cells a row's text has, the pane's width less its borders and gaps. */
+    function width(): number;
     /** Everything `from` reads but the chat id, joined: an unchanged key means an unchanged row. */
     function key(dialog: Dialog, glyph: string | null): string;
   }
@@ -65,18 +71,21 @@ declare global {
   type DialogsSection = Section & {
     list: _opentui.SelectRenderable;
     component: PanelRenderable;
-    on(event: 'open', handler: (chatId: number) => void): void;
+    on(event: 'open', handler: (place: Place) => void): void;
     /** Move the cursor, in rows. */
     moveDown(count?: number): void;
     moveUp(count?: number): void;
     first(): void;
     last(): void;
-    /** Report the highlighted chat as the section's `open` intent. */
+    /** Move the cursor to the first chat, past the streams above. */
+    firstChat(): void;
+    /** Report the highlighted row as the section's `open` intent. */
     open(): void;
-    render(dialogs: Dialog[]): void;
-    select(chatId: number): void;
-    /** The highlighted chat; null while the list is empty. */
-    readonly selectedChatId: number | null;
+    /** List `streams`, then `dialogs`. */
+    render(streams: Stream[], dialogs: Dialog[]): void;
+    select(place: Place): void;
+    /** The highlighted row's place; null while the list is empty. */
+    readonly selectedPlace: Place | null;
     /** Widen (or, negative, narrow) the pane by `delta` cells within the screen's bounds; false when already at the limit. */
     resize(delta: number): boolean;
     /** Name the shown folder in the top border. */

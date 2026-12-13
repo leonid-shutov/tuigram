@@ -204,7 +204,7 @@ export type Presence = {
  * `marker` is the unread count or dot that starts `name`, repainted in its own colour ('' when
  * none): the theme's `unread`, or `muted` (the preview line's colour) for a muted chat.
  */
-export type DialogOption = { chatId: number; name: string; description: string; marker: string; isMuted: boolean };
+export type DialogOption = { place: Place; name: string; description: string; marker: string; isMuted: boolean };
 
 export type LinkedDialogsHandle = {
   readonly size: number;

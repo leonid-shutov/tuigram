@@ -1,0 +1,3 @@
+// 3-component.js, minus borders and a cell of gap each side: Select would draw up to the border.
+/** @type {typeof Option.width} */
+() => screen.size.dialogsWidth - 4;

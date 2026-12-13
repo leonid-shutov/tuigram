@@ -1,6 +1,6 @@
 /** @type {Actions['openChat']} */
 async (chatId) => {
-  ui.dialogs.select(chatId);
+  ui.dialogs.select({ kind: 'chat', chatId });
   navigation.select('chat');
   if (store.chat.isOpen(chatId)) return;
 

@@ -1,7 +1,9 @@
 /** @type {Actions['pickEmoji']} */
 () => {
-  const chatId = ui.dialogs.selectedChatId;
-  if (chatId === null) return;
+  const place = ui.dialogs.selectedPlace;
+  // A stream's glyph is its own.
+  if (place === null || place.kind !== 'chat') return;
+  const { chatId } = place;
   const current = config.emojis.get(chatId) ?? '';
   /** @param {string} glyph @param {string} name @param {string} value */
   const item = (glyph, name, value) => {

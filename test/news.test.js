@@ -66,7 +66,22 @@ describe('the News feed', () => {
 
     app.press('ESCAPE');
 
-    await app.waitForFrame((frame) => !frame.includes('📰 News'));
+    await app.waitForFrame((frame) => !frame.includes('bridge closed tonight'));
+  });
+
+  it('is listed above the chats, with the cursor starting on the first chat', async () => {
+    await bootWithChannels();
+    assert.match(await app.frame(), /📰 News[\s\S]*Tech News/);
+
+    app.press('RETURN');
+    await app.waitForFocused('new release out');
+    assert.doesNotMatch(await app.frame(), /bridge closed tonight/);
+
+    app.press('1');
+    app.press('k');
+    app.press('RETURN');
+
+    await app.waitForText('bridge closed tonight');
   });
 
   // A stream has no message box to answer in.
