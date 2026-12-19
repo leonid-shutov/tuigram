@@ -642,7 +642,17 @@ declare global {
     /** Telegram changed a folder, added or removed one, or reordered them. */
     onFoldersChange(handler: () => void): void;
     onHistoryRead(handler: (event: HistoryReadEvent) => void): void;
+    /** A new message in a chat the account is in. */
     onNewMessage(handler: (message: Message) => void): void;
+    /** A new message in a group the account isn't in, but watches: the comments of an open thread. */
+    onComment(handler: (message: Message) => void): void;
+    /** Have Telegram's changes in this channel, instead of the one watched before; a group the
+     * account isn't in sends nothing otherwise. */
+    watch(chatId: number): Promise<void>;
+    /** Stop having the changes `watch` brought in. */
+    unwatch(): Promise<void>;
+    /** How many comments the post has now; null when it takes none. */
+    countComments(chatId: number, postId: number): Promise<number | null>;
     /** A message was edited elsewhere. `partIds` are the Telegram messages it is made of: the one id,
      * or every part of an album, whose folded `id` may now be another part's after a caption edit. */
     onEditMessage(handler: (message: Message, partIds: number[]) => void): void;
@@ -674,6 +684,10 @@ declare global {
   /** The mtcute→domain conversions, private to this section — everywhere else only ever sees the
    * already-converted `Message`/`Dialog`/`Presence`/`Media` that `MessengerModule`'s methods return. */
   type MessengerSelf = MessengerModule & {
+    /** The channel `watch` keeps open; null for none. */
+    watched: number | null;
+    /** Whether a message is in a chat the account is in: the chat list's, which `onNewMessage` has. */
+    isInChats(message: MtCuteMessage): boolean;
     /** A raw answer's messages, newest first; fewer than `limit` makes the page the last one. */
     toPage(
       answer: { messages: tl.TypeMessage[]; users: tl.TypeUser[]; chats: tl.TypeChat[] },

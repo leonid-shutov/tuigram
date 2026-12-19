@@ -124,6 +124,12 @@ declare global {
     /** Someone started or stopped typing in a chat; kept for every chat, open or not. */
     userTyping(event: TypingEvent): void;
     receiveMessage(message: Message): void;
+    /** A new comment in a group the account isn't in: it lands in its thread, and no further. */
+    receiveComment(message: Message): void;
+    /** Have Telegram's changes for the group of the thread on screen, and only for it. */
+    watchThread(): void;
+    /** Ask Telegram how many comments a post has now, and show it. */
+    recountComments(post: { chatId: number; id: number }): Promise<void>;
     /** A message was edited elsewhere: redraw it in the open chat and refresh the dialog preview. */
     messageEdited(message: Message, partIds: number[]): void;
     /** A cached message's reactions changed: store the new set, keeping which are ours where it

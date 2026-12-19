@@ -4,6 +4,7 @@ messenger.dispatcher.onError((error) => {
 });
 
 void messenger.onNewMessage(actions.receiveMessage);
+void messenger.onComment(actions.receiveComment);
 void messenger.onEditMessage(actions.messageEdited);
 void messenger.onReactions(actions.reactionsChanged);
 void messenger.onHistoryRead(actions.historyRead);

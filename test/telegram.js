@@ -149,6 +149,20 @@ const createTelegram = async ({ premium = false } = {}) => {
       ({ replyTo }) => replyTo !== undefined && (replyTo.replyToTopId ?? replyTo.replyToMsgId) === rootId,
     );
 
+  // A comment by the user in the thread from `rootId`, or with `answering` an answer to another
+  // comment there. The post counts it.
+  const addComment = (groupId, rootId, userId, text, answering = rootId) => {
+    const message = addMessage(groupId, text);
+    message.post = undefined;
+    message.fromId = peerUser(userId);
+    message.replyTo = { _: 'messageReplyHeader', replyToMsgId: answering };
+    if (answering !== rootId) message.replyTo.replyToTopId = rootId;
+    for (const { channelId, postId } of threads.filter((thread) => thread.rootId === rootId)) {
+      historyOf(channelId).find(({ id }) => id === postId).replies.replies += 1;
+    }
+    return message;
+  };
+
   // The account's message in a group. Telegram puts an answer to a comment in the comment's thread
   // on its own, and a group that takes only its members' messages refuses anyone else's.
   const writeInGroup = (chatId, text, replyTo) => {
@@ -217,6 +231,35 @@ const createTelegram = async ({ premium = false } = {}) => {
       unreadCount: 0,
     }),
     'updates.getDifference': () => ({ _: 'updates.differenceEmpty', date: client.getNextDate(), seq: 0 }),
+    // What mtcute asks of a channel it was told is open, on and on until it is closed: here, never
+    // anything new, which comes pushed instead.
+    'updates.getChannelDifference': ({ channel }) => ({
+      _: 'updates.channelDifferenceEmpty',
+      final: true,
+      pts: client.getMessageBox(getMarkedPeerId(channel)).pts,
+      timeout: 30,
+    }),
+    'messages.getPeerDialogs': ({ peers }) => {
+      const chatIds = peers.map(({ peer }) => getMarkedPeerId(peer));
+      return {
+        _: 'messages.peerDialogs',
+        dialogs: chatIds.map(dialogOf),
+        messages: chatIds.map(lastOf),
+        chats: allChannels(),
+        users: allUsers(),
+        state: { _: 'updates.state', pts: 0, qts: 0, date: client.getNextDate(), seq: 0, unreadCount: 0 },
+      };
+    },
+    // A post's views, forwards and comments; only the comments are kept here.
+    'messages.getMessagesViews': ({ peer, id: ids }) => {
+      const history = historyOf(getMarkedPeerId(peer));
+      return {
+        _: 'messages.messageViews',
+        views: ids.map((id) => ({ _: 'messageViews', replies: history.find((post) => post.id === id)?.replies })),
+        chats: allChannels(),
+        users: allUsers(),
+      };
+    },
     'messages.getDialogFilters': () => ({ _: 'messages.dialogFilters', filters: folders }),
     // Every dialog fits on the first page, so any later page (one with an offset) is empty.
     // Telegram splits the archive from the main list with `folderId`: 1 for the archive, 0 for the rest.
@@ -459,18 +502,14 @@ const createTelegram = async ({ premium = false } = {}) => {
       return root.id;
     },
 
-    // A comment by the user in the thread from `rootId`, or with `answering` an answer to another
-    // comment there. The post counts it. Resolves to the comment's id.
-    comment: (groupId, rootId, userId, text, answering = rootId) => {
-      const message = addMessage(groupId, text);
-      message.post = undefined;
-      message.fromId = peerUser(userId);
-      message.replyTo = { _: 'messageReplyHeader', replyToMsgId: answering };
-      if (answering !== rootId) message.replyTo.replyToTopId = rootId;
-      for (const { channelId, postId } of threads.filter((thread) => thread.rootId === rootId)) {
-        historyOf(channelId).find(({ id }) => id === postId).replies.replies += 1;
-      }
-      return message.id;
+    // A comment already in the thread, as `addComment` makes it. Resolves to the comment's id.
+    comment: (groupId, rootId, userId, text, answering) => addComment(groupId, rootId, userId, text, answering).id,
+
+    // A new comment, and Telegram has the app learn of it at once, joined or not.
+    commentRemotely: (groupId, rootId, userId, text) => {
+      const message = addComment(groupId, rootId, userId, text);
+      const update = { _: 'updateNewChannelMessage', message, pts: client.getNextPts(groupId), ptsCount: 1 };
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [groupId, userId] }));
     },
 
     // Every thread read mark the app sent, in order: `{ rootId, upTo }`.

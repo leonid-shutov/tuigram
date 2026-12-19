@@ -16,14 +16,16 @@ afterEach(async () => {
 
 describe('comments on a post', () => {
   let tech;
+  let ann;
+  let group;
   let root;
   let lastComment;
 
   beforeEach(async () => {
     telegram = await createTelegram({ premium: true });
-    const ann = await telegram.user({ firstName: 'Ann' });
+    ann = await telegram.user({ firstName: 'Ann' });
     tech = await telegram.channel({ title: 'Tech News' });
-    const group = await telegram.group({ title: 'Tech Chat' });
+    group = await telegram.group({ title: 'Tech Chat' });
     telegram.post(tech, 'older post');
     telegram.post(tech, 'new release out');
     root = telegram.discuss(tech, group);
@@ -63,6 +65,27 @@ describe('comments on a post', () => {
     await app.waitForFocused('new release out');
     assert.doesNotMatch(await app.frame(), /Comments ·/);
     assert.ok(!telegram.calls.includes('messages.getDiscussionMessage'));
+  });
+
+  it('shows a comment as it comes, in a group the account is not in, and leaves the list alone', async () => {
+    await openComments();
+
+    telegram.commentRemotely(group, root, ann, 'late to the party');
+
+    const frame = await app.waitForFrame((shown) => shown.includes('│ late to the party '));
+    assert.doesNotMatch(frame, /Tech Chat/);
+  });
+
+  it('shows the post with its new count back from the comments', async () => {
+    assert.match(await app.frame(), /╰─ 💬 2 ─/);
+    await openComments();
+    telegram.commentRemotely(group, root, ann, 'late to the party');
+    await app.waitForText('late to the party');
+
+    app.press('ESCAPE');
+
+    await app.waitForFocused('new release out');
+    await app.waitForFrame((frame) => frame.includes('╰─ 💬 3 ─'));
   });
 
   it('goes back to the post with Esc, then closes the channel', async () => {

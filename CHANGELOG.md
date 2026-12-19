@@ -10,6 +10,8 @@
   `Esc` goes back to the post, in its channel or in News.
 - Comments can be written there too: `Enter` comments on the post, `r` answers a comment, and each
   thread keeps its own draft. Your own comments can be edited and deleted.
+- New comments show up in an open thread, even in a discussion group you haven't joined, and the
+  post's count is fresh when you go back to it.
 
 ### Fixed
 
