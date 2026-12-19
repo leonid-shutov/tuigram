@@ -1,2 +1,2 @@
 /** @type {typeof Place.recipient} */
-(place) => (place.kind === 'chat' ? place.chatId : null);
+(place) => (place.kind === 'stream' ? null : place.chatId);

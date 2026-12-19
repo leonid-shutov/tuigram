@@ -1,2 +1,2 @@
 /** @type {typeof Bubble.commentsLabel} */
-(count) => ` 💬 ${Reactions.count(count)} `;
+(count) => (count === 0 ? ' 💬 ' : ` 💬 ${Reactions.count(count)} `);

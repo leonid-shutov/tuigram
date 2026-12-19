@@ -5,6 +5,13 @@ const isWrittenTo = ({ chatId }) => {
   return place !== null && Place.recipient(place) === chatId;
 };
 
+// Every comment answers the post its thread starts from: replying to the post is just commenting.
+/** @param {ChatMessage} message */
+const startsOpenThread = ({ id }) => {
+  const place = store.chat.place;
+  return place !== null && Place.startsFrom(place, id);
+};
+
 /** @type {MessageCommands} */
 ({
   'message.open': {
@@ -44,7 +51,7 @@ const isWrittenTo = ({ chatId }) => {
     title: 'Reply to message',
     hint: 'Reply',
     priority: 'essential',
-    appliesTo: (message) => Message.isConfirmed(message) && isWrittenTo(message),
+    appliesTo: (message) => Message.isConfirmed(message) && isWrittenTo(message) && !startsOpenThread(message),
     run: () => actions.replySelected(),
   },
   'message.forward': {

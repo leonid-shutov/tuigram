@@ -147,6 +147,7 @@
   "Could not save the chat emoji.": "Emoji chatu se nepodařilo uložit.",
   "Could not send the file.": "Soubor se nepodařilo odeslat.",
   "Could not send the message.": "Zprávu se nepodařilo odeslat.",
+  "Only members of the discussion group can comment.": "Komentovat mohou jen členové diskusní skupiny.",
   "Something went wrong.": "Něco se pokazilo.",
   "Sign in to Telegram": "Přihlášení do Telegramu",
   "Telegram → Settings → Devices → Link Desktop Device": "Telegram → Nastavení → Zařízení → Propojit počítač",

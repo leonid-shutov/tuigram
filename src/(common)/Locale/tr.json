@@ -147,6 +147,7 @@
   "Could not save the chat emoji.": "Sohbet emojisi kaydedilemedi.",
   "Could not send the file.": "Dosya gönderilemedi.",
   "Could not send the message.": "Mesaj gönderilemedi.",
+  "Only members of the discussion group can comment.": "Yalnızca tartışma grubunun üyeleri yorum yapabilir.",
   "Something went wrong.": "Bir şeyler ters gitti.",
   "Sign in to Telegram": "Telegram'a giriş",
   "Telegram → Settings → Devices → Link Desktop Device": "Telegram → Ayarlar → Cihazlar → Masaüstü Cihaz Bağla",

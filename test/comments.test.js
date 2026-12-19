@@ -9,7 +9,8 @@ let telegram;
 let app;
 
 afterEach(async () => {
-  await app.stop();
+  // A crash midway exits on its own, with 1.
+  assert.strictEqual(await app.stop(), 0);
   assert.deepStrictEqual(telegram.unanswered, []);
 });
 
@@ -100,5 +101,170 @@ describe('a post whose comments are gone', () => {
 
     await app.waitForText('Could not load the comments.');
     assert.strictEqual(await app.focused(), 'orphaned post');
+  });
+});
+
+describe('writing comments', () => {
+  let group;
+
+  beforeEach(async () => {
+    telegram = await createTelegram();
+    const ann = await telegram.user({ firstName: 'Ann' });
+    const tech = await telegram.channel({ title: 'Tech News' });
+    group = await telegram.group({ title: 'Tech Chat' });
+    telegram.post(tech, 'first post');
+    telegram.discuss(tech, group);
+    telegram.post(tech, 'second post');
+    const root = telegram.discuss(tech, group);
+    telegram.comment(group, root, ann, 'finally!');
+    telegram.read(tech);
+    app = await boot({ telegram, height: 40 });
+    await app.openFirstChat({ selected: 'second post' });
+    app.press('t');
+    await app.waitForFocused('finally!');
+  });
+
+  const comment = async (text) => {
+    app.press('3');
+    await app.type(text);
+    app.press('RETURN');
+    await app.waitFor(() => telegram.history(group).at(-1).text === text);
+  };
+
+  it('sends a comment as an answer to the post, and leaves the group out of the chat list', async () => {
+    await comment('nice');
+
+    assert.strictEqual(telegram.history(group).at(-1).replyTo, 'second post');
+    const frame = await app.waitForFrame((shown) => shown.includes('│ nice '));
+    assert.doesNotMatch(frame, /▎second post/);
+    assert.doesNotMatch(frame, /Tech Chat/);
+  });
+
+  it('answers a comment with r, quoting it', async () => {
+    app.press('r');
+    await app.type('agreed');
+    app.press('RETURN');
+
+    await app.waitFor(() => telegram.history(group).at(-1).text === 'agreed');
+    assert.strictEqual(telegram.history(group).at(-1).replyTo, 'finally!');
+    await app.waitForFrame((frame) => /▎finally![\s\S]*agreed/.test(frame));
+  });
+
+  it('does not reply to the post itself: every comment answers it', async () => {
+    app.press('k');
+    await app.waitForFocused('second post');
+    app.press('r');
+
+    assert.strictEqual(await app.focused(), 'second post');
+    assert.doesNotMatch(await app.frame(), /▎second post/);
+  });
+
+  it('keeps the draft of each thread to itself', async () => {
+    app.press('3');
+    await app.type('half a thought');
+    // Waited out in between: two escapes sent back to back read as one alt+escape.
+    app.press('ESCAPE');
+    await app.waitForFocused('finally!');
+    app.press('ESCAPE');
+    await app.waitForFocused('second post');
+
+    app.press('k');
+    await app.waitForFocused('first post');
+    app.press('t');
+    await app.waitForFrame((frame) => frame.includes('Comments ·'));
+    assert.ok(!(await app.frame()).includes('half a thought'));
+
+    app.press('ESCAPE');
+    await app.waitForFrame((frame) => !frame.includes('Comments ·'));
+    app.press('j');
+    await app.waitForFocused('second post');
+    app.press('t');
+    await app.waitForText('half a thought');
+  });
+
+  it('edits your own comment in a group you have not joined', async () => {
+    await comment('nice!');
+    app.press('ESCAPE');
+    await app.waitForFocused('nice!');
+
+    app.press('e');
+    await app.waitForText('Editing');
+    app.press('BACKSPACE');
+    app.press('RETURN');
+
+    await app.waitFor(() => telegram.history(group).at(-1).text === 'nice');
+    await app.waitForFrame((frame) => frame.includes('│ nice ') && !frame.includes('nice!'));
+  });
+
+  it('deletes your own comment in a group you have not joined', async () => {
+    await comment('oops');
+    app.press('ESCAPE');
+    await app.waitForFocused('oops');
+
+    app.press('d');
+    await app.waitForText('Delete for everyone');
+    app.press('RETURN');
+
+    await app.waitFor(() => telegram.deleted(group).length > 0);
+    assert.deepStrictEqual(telegram.deleted(group), [{ text: 'oops', forEveryone: true }]);
+    await app.waitForFrame((frame) => !frame.includes('oops'));
+    assert.strictEqual(await app.focused(), 'finally!');
+  });
+});
+
+describe('a discussion group only its members write in', () => {
+  it('says so, and sends nothing', async () => {
+    telegram = await createTelegram();
+    const tech = await telegram.channel({ title: 'Tech News' });
+    const group = await telegram.group({ title: 'Tech Chat', joinToSend: true });
+    telegram.post(tech, 'members only');
+    telegram.discuss(tech, group);
+    telegram.read(tech);
+    app = await boot({ telegram });
+    await app.openFirstChat({ selected: 'members only' });
+    app.press('t');
+    await app.waitForFrame((frame) => frame.includes('Comments ·'));
+
+    app.press('3');
+    await app.type('hello?');
+    app.press('RETURN');
+
+    await app.waitForText('Only members of the');
+    assert.strictEqual(telegram.history(group).at(-1).text, 'members only');
+  });
+});
+
+describe('a discussion group the account is in', () => {
+  it('shows a comment written in the thread in the group as well', async () => {
+    telegram = await createTelegram();
+    const tech = await telegram.channel({ title: 'Tech News' });
+    const group = await telegram.group({ title: 'Tech Chat', joined: true });
+    telegram.post(tech, 'release out');
+    telegram.discuss(tech, group);
+    telegram.post(tech, 'later post');
+    telegram.read(tech);
+    telegram.read(group);
+    app = await boot({ telegram, height: 40 });
+    await app.openFirstChat({ selected: 'later post' });
+    app.press('k');
+    await app.waitForFocused('release out');
+    app.press('t');
+    await app.waitForFrame((frame) => frame.includes('Comments ·'));
+    app.press('3');
+    await app.type('hello');
+    app.press('RETURN');
+    await app.waitFor(() => telegram.history(group).at(-1).text === 'hello');
+
+    app.press('ESCAPE');
+    await app.waitForFocused('hello');
+    app.press('ESCAPE');
+    await app.waitForFocused('release out');
+    app.press('ESCAPE');
+    await app.waitForText('No chat open');
+    // The comment moved the group to the top of the list.
+    app.press('k');
+    app.press('RETURN');
+
+    await app.waitForFrame((frame) => frame.includes('Forwarded from') && frame.includes('│ hello '));
   });
 });

@@ -13,7 +13,7 @@
     ui.messagePrompt.swap(null);
     ui.chat.close();
   } else {
-    ui.messagePrompt.swap(Place.recipient(place));
+    ui.messagePrompt.swap(place);
     if (left.kind === 'thread') ui.chat.selectMessage(Message.key(left.post));
     // What arrived while it was covered is read now.
     actions.readOpenChat();

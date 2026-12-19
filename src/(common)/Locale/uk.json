@@ -147,6 +147,7 @@
   "Could not save the chat emoji.": "Не вдалося зберегти емодзі чату.",
   "Could not send the file.": "Не вдалося надіслати файл.",
   "Could not send the message.": "Не вдалося надіслати повідомлення.",
+  "Only members of the discussion group can comment.": "Коментувати можуть лише учасники групи обговорення.",
   "Something went wrong.": "Щось пішло не так.",
   "Sign in to Telegram": "Вхід у Telegram",
   "Telegram → Settings → Devices → Link Desktop Device": "Telegram → Налаштування → Пристрої → Під’єднати пристрій",

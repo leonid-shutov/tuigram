@@ -147,6 +147,7 @@
   "Could not save the chat emoji.": "Chat emojisini saqlab bo‘lmadi.",
   "Could not send the file.": "Faylni yuborib bo‘lmadi.",
   "Could not send the message.": "Xabarni yuborib bo‘lmadi.",
+  "Only members of the discussion group can comment.": "Faqat muhokama guruhi a’zolari izoh qoldira oladi.",
   "Something went wrong.": "Nimadir xato ketdi.",
   "Sign in to Telegram": "Telegramga kirish",
   "Telegram → Settings → Devices → Link Desktop Device": "Telegram → Sozlamalar → Qurilmalar → Kompyuterni ulash",

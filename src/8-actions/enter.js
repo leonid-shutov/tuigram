@@ -7,7 +7,7 @@ const FAILURES = {
 
 /** @type {Actions['enter']} */
 async (place, inboxUnread) => {
-  ui.messagePrompt.swap(Place.recipient(place));
+  ui.messagePrompt.swap(place);
   // Ahead of the store, so a cached place renders against a cleared selection.
   ui.chat.open();
   store.chat.open(place, inboxUnread);

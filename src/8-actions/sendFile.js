@@ -17,15 +17,22 @@ async (filePath, replyTo = null) => {
   store.chat.append(place, pending);
   ui.chat.selectLast();
 
-  const sent = await Result.fromPromise(messenger.sendFile(chatId, filePath, { replyTo: replyTo ?? undefined }));
+  const answering = replyTo ?? Place.threadIdOf(place);
+  const sent = await Result.fromPromise(messenger.sendFile(chatId, filePath, { replyTo: answering ?? undefined }));
   if (!sent.ok) {
     store.chat.drop(place, pending.id);
-    ui.errors.report(Locale.t('Could not send the file.'), sent.error);
+    const failure = messenger.isMembersOnly(sent.error)
+      ? 'Only members of the discussion group can comment.'
+      : 'Could not send the file.';
+    ui.errors.report(Locale.t(failure), sent.error);
   } else {
     const message = sent.unwrap();
     store.chat.confirm(place, pending.id, message);
+    // A comment belongs to its group's own timeline too, when that is cached.
+    store.chat.land(message);
     actions.loadReplies([message]);
 
-    store.dialogs.receive(message);
+    // A discussion group the account hasn't joined has no row to show it in.
+    if (store.dialogs.find(chatId) !== null) store.dialogs.receive(message);
   }
 };

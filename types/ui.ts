@@ -144,7 +144,8 @@ declare global {
     /** Draw the scrollbar on the right border of a bubble whose text the height cap cut off, with its
      * hint on the bottom border where it fits beside the comment count. */
     const drawScrollbar: (view: BubbleView, buffer: _opentui.OptimizedBuffer) => void;
-    /** A comment count as a bubble's bottom border shows it: ` 💬 12 `. */
+    /** A comment count as a bubble's bottom border shows it: ` 💬 12 `. No comments yet is a bare
+     * ` 💬 `, which says the post takes them without a `0` under every quiet post. */
     const commentsLabel: (count: number) => string;
     /** Draw the comment count on the left of a bubble's bottom border, muted. */
     const drawComments: (view: BubbleView, buffer: _opentui.OptimizedBuffer) => void;
@@ -322,10 +323,10 @@ declare global {
     reply(messageId: number, quote: Omit<NonNullable<Message['replyTo']>, 'id'>): void;
     /** Leave reply mode, returning the id it replied to, or null outside it. */
     takeReply(): number | null;
-    /** Write to the chat `entering` from now on, `null` for nowhere: the box's text is put away as the
-     * draft of the chat being left, and `entering`'s comes back. A reply or an edit belongs to the
-     * chat being left, so it is dropped first. */
-    swap(entering: number | null): void;
+    /** Write in the place `entering` from now on, `null` for none: the box's text is put away as the
+     * draft of the place being left, and `entering`'s comes back. A reply or an edit belongs to the
+     * place being left, so it is dropped first. */
+    swap(entering: Place | null): void;
     /** Leave reply mode, else edit mode, else the box. */
     exit(): void;
   };
@@ -340,11 +341,12 @@ declare global {
       draft: string;
       /** Leave edit mode and restore the draft, without reporting any intent. */
       clearEdit(): void;
-      /** Each chat's unsent text, by chat id; `null` for the box with no chat open. Only text that
-       * isn't empty is kept. */
-      drafts: Map<number | null, string>;
-      /** The chat the box writes to, whose draft is in it; `null` while there is nowhere to write. */
-      recipient: number | null;
+      /** Each place's unsent text, by `Place.key`; `null` for the box with nowhere to write. Only
+       * text that isn't empty is kept. */
+      drafts: Map<string | null, string>;
+      /** The key of the place the box writes in, whose draft is in it; `null` while there is nowhere
+       * to write. */
+      draftKey: string | null;
       /** Leave edit and reply mode. */
       reset(): void;
       /** The line over the input: the message being answered or edited; `null` hides it. */

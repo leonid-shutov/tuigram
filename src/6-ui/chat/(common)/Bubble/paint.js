@@ -31,9 +31,8 @@ const QUOTE_CELLS = 41;
   text.visible = message.text !== '';
   reactions.visible = message.reactions.length > 0;
   if (reactions.visible) reactions.content = Reactions.paint(message.reactions);
-  // No count for a post with no comments yet: a `💬 0` under every quiet post would be noise.
   const comments = message.comments;
-  view.commentsLabel = comments !== null && comments > 0 ? Bubble.commentsLabel(comments) : null;
+  view.commentsLabel = comments === null ? null : Bubble.commentsLabel(comments);
   // Wide enough for what its borders carry: the sender on top, the comment count at the bottom.
   const commentsWidth = view.commentsLabel === null ? 0 : Cells.width(view.commentsLabel) + 4;
   box.minWidth = Math.max(view.titleWidth, commentsWidth);

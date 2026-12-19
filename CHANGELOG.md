@@ -4,9 +4,12 @@
 
 ### Added
 
-- A channel post shows how many comments it has, as `💬 12` on its bottom border.
+- A channel post shows how many comments it has, as `💬 12` on its bottom border; a bare `💬` means
+  it takes comments but has none yet.
 - `t` on a channel post opens its comments, at the first one you haven't read, and marks them read.
-  `Esc` goes back to the post, in its channel or in News. Writing a comment is not supported yet.
+  `Esc` goes back to the post, in its channel or in News.
+- Comments can be written there too: `Enter` comments on the post, `r` answers a comment, and each
+  thread keeps its own draft. Your own comments can be edited and deleted.
 
 ### Fixed
 

@@ -22,7 +22,7 @@ async (messageId, text) => {
   const message = { ...edited.unwrap(), media, replyTo, reactions, partIds };
   store.chat.replace(chatId, message);
 
-  if (store.dialogs.find(chatId) === null) Crash.hard(new Error(`dialog ${chatId} is not in the store`));
-  // The list previews each dialog's last message, so only an edit of that one changes the dialog.
+  // The list previews each dialog's last message, so only an edit of that one changes the dialog. A
+  // discussion group the account hasn't joined has no dialog, and previews nothing.
   if (store.dialogs.previews(chatId, messageId)) store.dialogs.setLast(chatId, message);
 };

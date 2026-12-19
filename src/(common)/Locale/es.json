@@ -147,6 +147,7 @@
   "Could not save the chat emoji.": "No se pudo guardar el emoji del chat.",
   "Could not send the file.": "No se pudo enviar el archivo.",
   "Could not send the message.": "No se pudo enviar el mensaje.",
+  "Only members of the discussion group can comment.": "Solo los miembros del grupo de discusión pueden comentar.",
   "Something went wrong.": "Algo salió mal.",
   "Sign in to Telegram": "Iniciar sesión en Telegram",
   "Telegram → Settings → Devices → Link Desktop Device": "Telegram → Ajustes → Dispositivos → Vincular dispositivo de escritorio",

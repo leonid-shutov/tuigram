@@ -272,8 +272,12 @@ declare global {
     function isListed(place: _Place): place is _ListedPlace;
     /** Whether the place is the thread that starts from the message `id`, in the thread's chat. */
     function startsFrom(place: _Place, id: number): boolean;
-    /** The chat a message written in the place goes to; null where nothing can be written. */
+    /** The chat a message written in the place goes to, a thread's discussion group; null where
+     * nothing can be written. */
     function recipient(place: _Place): number | null;
+    /** The message anything written in the place answers unless it answers another: a thread's
+     * first, the group's copy of the post; null for a chat or a stream. */
+    function threadIdOf(place: _Place): number | null;
   }
 
   type Stream = _Stream;
@@ -616,6 +620,9 @@ declare global {
     isFloodWait(error: unknown): boolean;
     /** Whether an error is Telegram refusing something only Premium accounts get, as News. */
     isPremiumRequired(error: unknown): boolean;
+    /** Whether an error is Telegram refusing a message from a non-member, in a group that only takes
+     * its members' messages. */
+    isMembersOnly(error: unknown): boolean;
     /** The messages behind `ids`, in their order; null for one that is gone. Albums stay unfolded. */
     getMessages(chatId: number, ids: number[]): Promise<(Message | null)[]>;
     /** Path to the larger thumbnail (800px box, falling back to 320px) behind a file id, on

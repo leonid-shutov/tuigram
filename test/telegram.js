@@ -149,6 +149,22 @@ const createTelegram = async ({ premium = false } = {}) => {
       ({ replyTo }) => replyTo !== undefined && (replyTo.replyToTopId ?? replyTo.replyToMsgId) === rootId,
     );
 
+  // The account's message in a group. Telegram puts an answer to a comment in the comment's thread
+  // on its own, and a group that takes only its members' messages refuses anyone else's.
+  const writeInGroup = (chatId, text, replyTo) => {
+    const group = channels.get(chatId);
+    if (group.left && group.joinToSend) throw new tl.RpcError(403, 'CHAT_GUEST_SEND_FORBIDDEN');
+    const message = addMessage(chatId, text, { out: true, replyTo: replyTo?.replyToMsgId ?? null });
+    message.post = undefined;
+    message.fromId = peerUser(SELF_ID);
+    const answered = historyOf(chatId).find(({ id }) => id === message.replyTo?.replyToMsgId);
+    if (answered?.replyTo !== undefined) {
+      message.replyTo.replyToTopId = answered.replyTo.replyToTopId ?? answered.replyTo.replyToMsgId;
+    }
+    const update = { _: 'updateNewChannelMessage', message, pts: client.getNextPts(chatId), ptsCount: 1 };
+    return client.createStubUpdates({ updates: [update], peers: [chatId, SELF_ID] });
+  };
+
   // A document on the account's own data centre, so mtcute fetches it over the main connection.
   // A `name` of null sends it with no file name, as a camera's video comes.
   const fileMedia = ({ name, mimeType, bytes }) => {
@@ -246,6 +262,7 @@ const createTelegram = async ({ premium = false } = {}) => {
     // In a private chat Telegram confirms a sent message with this short update, which mtcute
     // rebuilds the message from.
     'messages.sendMessage': ({ peer, message, replyTo }) => {
+      if (peer._ === 'inputPeerChannel') return writeInGroup(getMarkedPeerId(peer), message, replyTo);
       const sent = addMessage(peer.userId, message, { out: true, replyTo: replyTo?.replyToMsgId ?? null });
       return {
         _: 'updateShortSentMessage',
@@ -257,11 +274,14 @@ const createTelegram = async ({ premium = false } = {}) => {
       };
     },
     'messages.editMessage': ({ peer, id, message: text }) => {
-      const edited = historyOf(peer.userId).find((message) => message.id === id);
+      const chatId = getMarkedPeerId(peer);
+      const edited = historyOf(chatId).find((message) => message.id === id);
       edited.message = text;
       edited.editDate = client.getNextDate();
-      const update = { _: 'updateEditMessage', message: edited, pts: client.getNextPts(), ptsCount: 1 };
-      return client.createStubUpdates({ updates: [update], peers: [peer.userId, SELF_ID] });
+      const update = channels.has(chatId)
+        ? { _: 'updateEditChannelMessage', message: edited, pts: client.getNextPts(chatId), ptsCount: 1 }
+        : { _: 'updateEditMessage', message: edited, pts: client.getNextPts(), ptsCount: 1 };
+      return client.createStubUpdates({ updates: [update], peers: [chatId, SELF_ID] });
     },
     // No chat in the request: in private chats a message id is unique to the account. `revoke`
     // deletes it for the other side too.
@@ -277,6 +297,19 @@ const createTelegram = async ({ premium = false } = {}) => {
         deletions.set(userId, [...log, ...gone.map((message) => ({ message, forEveryone: Boolean(revoke) }))]);
       }
       return { _: 'messages.affectedMessages', pts: client.getNextPts(0, ids.length), ptsCount: ids.length };
+    },
+    // A supergroup's or a channel's messages go for everyone, on the chat's own update sequence.
+    'channels.deleteMessages': ({ channel, id: ids }) => {
+      const chatId = getMarkedPeerId(channel);
+      const history = historyOf(chatId);
+      const gone = history.filter((message) => ids.includes(message.id));
+      chats.set(
+        chatId,
+        history.filter((message) => !ids.includes(message.id)),
+      );
+      const log = deletions.get(chatId) ?? [];
+      deletions.set(chatId, [...log, ...gone.map((message) => ({ message, forEveryone: true }))]);
+      return { _: 'messages.affectedMessages', pts: client.getNextPts(chatId, ids.length), ptsCount: ids.length };
     },
     // Telegram answers with a new message in the target chat for each one forwarded, carrying the
     // original's sender and date, unless `dropAuthor` asks for a plain copy.
@@ -400,10 +433,11 @@ const createTelegram = async ({ premium = false } = {}) => {
     },
 
     // A supergroup the account hasn't joined, as a channel's discussion group usually is: so it is
-    // not among the chats. Resolves to its id as the app knows it.
-    group: async ({ title }) => {
+    // not among the chats; `joined`, it is. With `joinToSend`, only its members may write in it.
+    // Resolves to its id as the app knows it.
+    group: async ({ title, joined = false, joinToSend = false }) => {
       const group = { ...tlChannel({ id: nextChannelId++, title, date: client.getNextDate() }) };
-      Object.assign(group, { broadcast: undefined, megagroup: true, left: true });
+      Object.assign(group, { broadcast: undefined, megagroup: true, left: !joined || undefined, joinToSend });
       const chatId = getMarkedPeerId(group.id, 'channel');
       channels.set(chatId, group);
       await client.registerPeers(group);
@@ -470,12 +504,16 @@ const createTelegram = async ({ premium = false } = {}) => {
     // the text of the message it replies to, and whose message it is a forward of.
     history: (userId) => {
       const history = historyOf(userId);
+      const nameOf = (peer) =>
+        peer._ === 'peerChannel'
+          ? channels.get(getMarkedPeerId(peer.channelId, 'channel')).title
+          : users.get(peer.userId).firstName;
       const textOf = (id) => history.find((message) => message.id === id)?.message ?? null;
       return history.map(({ message, out, replyTo, fwdFrom }) => ({
         text: message,
         out,
         replyTo: replyTo === undefined ? null : textOf(replyTo.replyToMsgId),
-        forwardedFrom: fwdFrom === undefined ? null : users.get(fwdFrom.fromId.userId).firstName,
+        forwardedFrom: fwdFrom === undefined ? null : nameOf(fwdFrom.fromId),
       }));
     },
 

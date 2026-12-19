@@ -88,9 +88,9 @@ describe('comments under a post', () => {
     assert.match(bottomOf(await app.frame(), 'ok'), /╰─ 💬 5 ─/);
   });
 
-  it('shows no count under a post with none, or one that takes no comments', async () => {
+  it('shows a bare 💬 under a post with none yet, and nothing under one that takes no comments', async () => {
     const frame = await app.frame();
-    assert.doesNotMatch(bottomOf(frame, 'nobody wrote yet'), /💬/);
+    assert.match(bottomOf(frame, 'nobody wrote yet'), /╰─ 💬 ─/);
     assert.doesNotMatch(bottomOf(frame, 'comments off'), /💬/);
   });
 

@@ -147,6 +147,7 @@
   "Could not save the chat emoji.": "Чат эмодзисін сақтау мүмкін болмады.",
   "Could not send the file.": "Файлды жіберу мүмкін болмады.",
   "Could not send the message.": "Хабарламаны жіберу мүмкін болмады.",
+  "Only members of the discussion group can comment.": "Пікірді тек талқылау тобының мүшелері ғана жаза алады.",
   "Something went wrong.": "Бірдеңе дұрыс болмады.",
   "Sign in to Telegram": "Telegram-ға кіру",
   "Telegram → Settings → Devices → Link Desktop Device": "Telegram → Баптаулар → Құрылғылар → Компьютерді қосу",
