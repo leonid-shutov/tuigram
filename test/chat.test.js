@@ -123,7 +123,7 @@ describe('chat', () => {
       // Far enough up that the next page is fetched.
       for (let presses = 0; presses < 15; presses++) app.press('k');
       await app.waitForFocused(tall(45));
-      await app.waitFor(() => app.sandbox.store.chat.opened?.messages.length === 60);
+      await app.waitFor(() => app.sandbox.store.chat.messagesOf({ kind: 'chat', chatId: ann }).length === 60);
 
       const rows = (await app.frame()).split('\n');
       assert.match(rows[1], /│ ╭─+╮/, rows.join('\n'));
@@ -153,8 +153,8 @@ describe('chat', () => {
       const before = rowOf(await app.frame(), 'message 34');
 
       telegram.editRemotely(ann, text(33), `${text(33)}\nfourth line\nfifth line\nsixth line`);
-      const { chat } = app.sandbox.store;
-      await app.waitFor(() => chat.opened?.messages.some((message) => message.text.endsWith('sixth line')));
+      const messages = () => app.sandbox.store.chat.messagesOf({ kind: 'chat', chatId: ann });
+      await app.waitFor(() => messages().some((message) => message.text.endsWith('sixth line')));
 
       assert.strictEqual(rowOf(await app.frame(), 'message 34'), before);
     });

@@ -1,2 +1,5 @@
 /** @type {() => ChatStoreSelf['openChatId']} */
-() => (self.place === null || self.place.kind !== 'chat' ? null : self.place.chatId);
+() => {
+  const { place } = self;
+  return place !== null && place.kind === 'chat' ? place.chatId : null;
+};

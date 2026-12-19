@@ -3,7 +3,7 @@
 Mutation(
   self,
   /** @type {ChatStoreSelf['holdInboxUnread']} */
-  (chatId, inboxUnread) => {
-    if (self.isOpen(chatId) && self.inboxUnread === null) self.inboxUnread = inboxUnread;
+  (inboxUnread) => {
+    if (self.visit !== null) self.visit.inboxUnread ??= inboxUnread;
   },
 );

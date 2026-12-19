@@ -1,7 +1,7 @@
-/** @type {ChatMutator<ChatStoreSelf['drop']>} */
-const drop = (chat, tempId) => {
-  const index = chat.messages.findIndex(({ id }) => id === tempId);
-  if (index !== -1) chat.messages.splice(index, 1);
+/** @type {TimelineMutator<ChatStoreSelf['drop']>} */
+const drop = (timeline, tempId) => {
+  const index = timeline.messages.findIndex(({ id }) => id === tempId);
+  if (index !== -1) timeline.messages.splice(index, 1);
 };
 
-ChatMutation(drop);
+TimelineMutation(drop);

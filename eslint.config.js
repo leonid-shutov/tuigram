@@ -71,7 +71,7 @@ module.exports = [
 
         // store common
         Mutation: true,
-        ChatMutation: true,
+        TimelineMutation: true,
         DialogMutation: true,
 
         // ui common

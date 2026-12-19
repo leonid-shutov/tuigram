@@ -1,11 +1,12 @@
 /** @type {Commands} */
 ({
-  // With no chat open there is nowhere to send to, and the text stays in the box.
+  // With nowhere to send to, the text stays in the box.
   'prompt.send': {
     title: 'Send',
     priority: 'obvious',
     run: () => {
-      if (store.chat.openChatId !== null) ui.messagePrompt.send();
+      const place = store.chat.place;
+      if (place !== null && Place.isWritable(place)) ui.messagePrompt.send();
     },
   },
   'prompt.exit': {
@@ -19,7 +20,8 @@
     hint: 'Attach',
     priority: 'essential',
     run: () => {
-      if (store.chat.openChatId !== null) navigation.select('filePicker');
+      const place = store.chat.place;
+      if (place !== null && Place.isWritable(place)) navigation.select('filePicker');
     },
   },
 });

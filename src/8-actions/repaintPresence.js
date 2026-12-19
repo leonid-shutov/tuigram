@@ -3,14 +3,17 @@
 // messages, and stays nameless until one of theirs is cached.
 /** @type {Actions['repaintPresence']} */
 () => {
-  const chatId = store.chat.openChatId;
-  if (chatId === null) return void ui.chat.paintPresence(null, []);
-  const isUser = store.dialogs.find(chatId)?.isUser === true;
-  const messages = store.chat.opened?.messages ?? [];
+  const place = store.chat.place;
+  if (place === null || place.kind !== 'chat') return void ui.chat.paintPresence(null, []);
+  const chatId = place.chatId;
+  const dialog = store.dialogs.find(chatId);
+  const isUser = dialog !== null && dialog.isUser;
+  const messages = store.chat.messagesOf(place);
   /** @param {number} userId */
   const nameOf = (userId) => {
     if (isUser) return null;
-    return messages.findLast(({ sender }) => sender.id === userId)?.sender.displayName ?? null;
+    const last = messages.findLast(({ sender }) => sender.id === userId);
+    return last === undefined ? null : last.sender.displayName;
   };
   const typists = store.peers.typingIn(chatId).map(({ userId, status }) => ({ name: nameOf(userId), status }));
   return void ui.chat.paintPresence(isUser ? store.peers.presenceOf(chatId) : null, typists);

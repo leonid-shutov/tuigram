@@ -1,5 +1,5 @@
 import * as _opentui from '@opentui/core';
-import { Message, Place, Presence, Stream } from './domain';
+import { InboxUnread, Message, Place, Presence, Stream } from './domain';
 
 declare global {
   type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker';
@@ -31,22 +31,23 @@ declare global {
     /** Place the folders again when the archive gains its first chat or loses its last, so the
      * archive is a folder exactly while it has one. Runs on every dialogs change; cheap otherwise. */
     followArchive(): void;
-    /** Fill a cached chat, open or not, with its first page: its newest messages, the ones it
-     * opens with, reaching back to its unread divider when Telegram gives that many at once. */
-    loadFirstPage(chatId: number): Promise<void>;
-    /** Fill a stream, just emptied by opening it, with its newest page of posts. */
-    loadFirstPosts(stream: Stream): Promise<void>;
+    /** Fill a cached place, open or not, with its first page: its newest messages, the ones it opens
+     * with, reaching back past its `unread` ones when Telegram gives that many at once. */
+    loadFirstPage(place: Place, unread: number): Promise<void>;
+    /** Put a fetched page, newest first, on top of the place's timeline, and load what its messages
+     * show: thumbnails and the messages they answer. */
+    landPage(place: Place, page: Message[]): void;
+    /** Show a place in the chat pane, with `inboxUnread` as its divider: its first page fetched unless
+     * cached, the cursor on the first unread message or else the newest, and what it shows read.
+     * Every way into a place ends here; the chat list's cursor and the focus are the caller's. */
+    enter(place: Place, inboxUnread: InboxUnread | null): Promise<void>;
     /** Ask Telegram whether the account has News, and offer it if so. */
     checkNews(): Promise<void>;
     /** Cache the chats at the top of the chat list, as many as the cache holds, and fill them one
      * at a time, so opening one is instant. Stops at a flood wait. */
     preloadChats(): Promise<void>;
-    /** Fetch what's above the open chat or stream: its next page of older messages or posts. */
+    /** Fetch the open place's next page of older messages, under a spinner; reports a failure. */
     loadOlder(): Promise<void>;
-    /** Fetch a cached chat's next page of older history, under a spinner; reports a failure. */
-    loadOlderPage(chatId: number): Promise<void>;
-    /** Fetch a stream's next page of older posts, under a spinner; reports a failure. */
-    loadOlderPosts(stream: Stream): Promise<void>;
     /** Fetch a message's 320px thumbnail, if it has one, and push it into its bubble. */
     loadThumb(message: Message): void;
     /** Resolve the sender and text of what each message replies to, and push them into its bubble.

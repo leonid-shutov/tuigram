@@ -204,8 +204,8 @@ declare global {
     const isAfter: (message: Message, id: number) => boolean;
     /** Where the run of new messages starts in `messages`, the divider above it: at the first message
      * from someone else past `after`, the read mark as the chat came into view; `messages.length` for
-     * none, as for a null `after`. */
-    const inboxUnreadFrom: (messages: readonly (Message | PendingMessage)[], after: number | null) => number;
+     * none. */
+    const inboxUnreadFrom: (messages: readonly (Message | PendingMessage)[], after: number) => number;
     /** How many Telegram messages from someone else in `messages` are past `after`, each part of an
      * album counted, as Telegram counts unread. */
     const inboxUnreadCount: (messages: readonly (Message | PendingMessage)[], after: number) => number;
@@ -255,7 +255,16 @@ declare global {
 
   type Place = _Place;
   namespace Place {
+    /** What tells a place apart from any other, as a Map's key. */
+    function key(place: _Place): string;
     function equals(a: _Place, b: _Place): boolean;
+    /** Whether a message that just arrived belongs at the place's newest end. */
+    function takes(place: _Place, message: Message): boolean;
+    /** Whether the place takes what is written in it, the account's rights aside: a channel only read
+     * is writable here, and Telegram refuses the message. */
+    function isWritable(place: _Place): boolean;
+    /** The chat a message written in the place goes to; null where nothing can be written. */
+    function recipient(place: _Place): number | null;
   }
 
   type Stream = _Stream;
@@ -590,14 +599,9 @@ declare global {
   type MessengerModule = {
     tg: TelegramClient;
     dispatcher: Dispatcher;
-    /** A page of history, newest first: the newest messages, or those below `before` (an album from
-     * below its oldest part). Sized by `config.history` unless `limit` says (Telegram gives at most
-     * 100). Empty once nothing older is left. */
-    getPage(chatId: number, options?: { before?: Message | null; limit?: number }): Promise<Message[]>;
-    /** A page of Telegram's feed, newest first: the newest posts of every channel the account follows
-     * or moved to News, or those below `before`. Sized as `getPage` is. Empty once nothing older is
-     * left. */
-    getFeedPage(options?: { before?: Message | null; limit?: number }): Promise<Message[]>;
+    /** A page of a place's messages, newest first: the newest ones, or those below `before` (an album
+     * from below its oldest part). Telegram gives at most 100. Empty once nothing older is left. */
+    getPage(place: _Place, options: { limit: number; before?: Message }): Promise<Message[]>;
     /** Whether an error is a flood wait mtcute did not sleep through: one that holds every call of
      * its method until it runs out. */
     isFloodWait(error: unknown): boolean;
@@ -650,6 +654,10 @@ declare global {
   /** The mtcute→domain conversions, private to this section — everywhere else only ever sees the
    * already-converted `Message`/`Dialog`/`Presence`/`Media` that `MessengerModule`'s methods return. */
   type MessengerSelf = MessengerModule & {
+    /** `getPage` for a chat. */
+    getHistoryPage(chatId: number, before: Message | null, limit: number): Promise<Message[]>;
+    /** `getPage` for News: the posts of every channel the account follows or moved to News. */
+    getFeedPage(before: Message | null, limit: number): Promise<Message[]>;
     toMessage(message: MtCuteMessage): Message;
     /** One message from every Telegram message of an album: the captioned part's id and text,
      * every part's medium. */

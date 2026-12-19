@@ -1,5 +1,5 @@
 /** @type {ChatStoreSelf['trim']} */
-(chat) => {
-  const firstPageSize = config.history.firstPageSize;
-  if (chat.messages.length > firstPageSize) chat.messages = chat.messages.slice(-firstPageSize);
+(timeline) => {
+  const { firstPageSize } = config.history;
+  if (timeline.messages.length > firstPageSize) timeline.messages = timeline.messages.slice(-firstPageSize);
 };

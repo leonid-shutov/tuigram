@@ -17,12 +17,12 @@ declare global {
 
   /**
    * A store's change event: every mutator emits `change` once it returns, by way of `Mutation`,
-   * so `on('change')` hears about every change made through the store. The mutator's arguments
-   * ride along to `emit`, for a store that tells changes apart by them.
+   * so `on('change')` hears about every change made through the store, though not what changed: a
+   * listener reads that back from the state (docs/decisions/0002-coarse-store-events.md).
    */
   type StoreEvents = {
     emitter: import('node:events').EventEmitter;
-    emit(event: 'change', ...args: unknown[]): void;
+    emit(event: 'change'): void;
     on(event: 'change', handler: () => void): void;
   };
 
@@ -33,20 +33,20 @@ declare global {
   const Mutation: <F extends (...args: any[]) => unknown>(store: Pick<StoreEvents, 'emit'>, mutate: F) => F;
 
   /**
-   * A chat store mutator as written: handed the cached chat instead of its id. `ChatMutation`
-   * turns it back into the mutator callers see, `(chatId, ...args)`.
+   * A chat store mutator of one timeline as written: handed the timeline instead of its place.
+   * `TimelineMutation` turns it back into the mutator callers see, `(place, ...args)`.
    */
-  type ChatMutator<F> = F extends (chatId: number, ...args: infer A) => infer R
-    ? (chat: CachedTimeline, ...args: A) => Exclude<R, null>
+  type TimelineMutator<F> = F extends (place: Place, ...args: infer A) => infer R
+    ? (timeline: Timeline, ...args: A) => Exclude<R, null>
     : never;
 
   /**
-   * Wrap a chat store mutator (visible only under src/5-store/chat): look its chat up by id, do
+   * Wrap a mutator of one timeline (visible only under src/5-store/chat): look it up by its place, do
    * nothing and answer null when it isn't cached, and emit `change` as `Mutation` does.
    */
-  const ChatMutation: <A extends any[], R>(
-    mutate: (chat: CachedTimeline, ...args: A) => R,
-  ) => (chatId: number, ...args: A) => R | null;
+  const TimelineMutation: <A extends any[], R>(
+    mutate: (timeline: Timeline, ...args: A) => R,
+  ) => (place: Place, ...args: A) => R | null;
 
   /**
    * A dialogs store mutator as written: handed the dialog instead of its chat's id. `DialogMutation`
@@ -140,125 +140,116 @@ declare global {
     readonly list: readonly Folder[];
   };
 
-  /** A chat or a stream as store.chat caches it: its messages, oldest first and whole at the newest
-   * end (see src/5-store/chat/2-chat.js). A chat's outbox read mark is its dialog's; its partner's
-   * presence is store.peers'. */
-  type CachedTimeline = { messages: ChatMessage[] };
+  /** A place as store.chat caches it: its messages, oldest first and whole at the newest end (see
+   * src/5-store/chat/2-chat.js). A chat's outbox read mark is its dialog's; its partner's presence is
+   * store.peers'. */
+  type Timeline = { place: Place; messages: ChatMessage[] };
 
-  /** A stream as store.chat caches it: copies of its chats' messages, the server's only, oldest
-   * first. */
-  type CachedStream = { messages: Message[] };
+  /** A place being shown. `inboxUnread` is its unread divider: where its unread messages began when it
+   * came into view, held for the whole visit however they get read meanwhile; null for no divider. */
+  type Visit = { place: Place; inboxUnread: InboxUnread | null };
 
   /**
-   * The chat store as its own files see it through `self`: everything, writable. It caches a
-   * chat per recently opened or preloaded one; every mutator names its chat first, does nothing when that
-   * chat isn't cached, and emits `change` only when it is the open one.
+   * The chat store as its own files see it through `self`: everything, writable. It caches a timeline
+   * per recently opened or preloaded place. What concerns a timeline names its place, and does nothing
+   * when that isn't cached; what concerns a message names its chat and id, and reaches every timeline
+   * that has it.
    */
-  type ChatStoreSelf = Omit<StoreEvents, 'emit'> & {
+  type ChatStoreSelf = StoreEvents & {
     /** What the chat pane shows, and the app's single source of truth for it; null for nothing. */
-    place: Place | null;
+    visit: Visit | null;
+    /** The cached timelines by `Place.key`, in order of caching: the first is the next to evict. */
+    timelines: Map<string, Timeline>;
+    /** The open place; null when nothing is open. */
+    readonly place: Place | null;
+    /** The open place's unread divider; null for none. */
+    readonly inboxUnread: InboxUnread | null;
     /** The open chat's id: null when nothing is open, or something other than a chat. */
     readonly openChatId: number | null;
-    /** The open chat's unread divider: where its unread messages began when it came into view,
-     * held for the whole visit however they get read meanwhile; null for no divider. */
-    inboxUnread: InboxUnread | null;
-    /** The cached chats, in order of caching: the first is the next to evict. */
-    chats: Map<number, CachedTimeline>;
-    /** Each stream's posts, empty until its first page lands; never evicted. */
-    streams: Record<Stream, CachedStream>;
-    /** What `place` shows, as cached; null while nothing is open. */
-    readonly opened: CachedTimeline | null;
-    /** Emit `change` when what changed, a chat's id or a stream, is what the pane shows; while a
-     * stream is open, for any change: a chat's posts may be among the stream's. */
-    emit(event: 'change', changed: number | Stream | undefined): void;
-    /** The cached chat behind `chatId`, or null when it isn't cached. */
-    getById(chatId: number): CachedTimeline | null;
-    /** Where the chat's messages can be cached: its own cache, when it has one, and every stream. */
-    holdersOf(chatId: number): CachedTimeline[];
-    /** Drop a cached chat's oldest messages beyond `config.history.firstPageSize`. */
-    trim(chat: CachedTimeline): void;
-    /** Drop the chats cached longest ago beyond `config.history.maxCachedChats`, never the open one. */
+    /** The open place's timeline; null when nothing is open. */
+    readonly opened: Timeline | null;
+    timelineOf(place: Place): Timeline | null;
+    /** Drop a timeline's oldest messages beyond `config.history.firstPageSize`. */
+    trim(timeline: Timeline): void;
+    /** Drop the timelines cached longest ago beyond `config.history.maxCachedChats`, never the open one. */
     evict(): void;
-    append(chatId: number, message: ChatMessage): void;
-    /** Swap a pending message for the server's copy, or drop it when that copy is already cached. */
-    confirm(chatId: number, tempId: number, message: Message): void;
-    /** Take a message back out of the chat — the store half of undoing a failed send. */
-    drop(chatId: number, tempId: number): void;
-    /** Whether `target`, a chat's id or a stream, is what the pane shows; never for a pending
-     * message's chat, which has none. */
-    isOpen(target: number | Stream | undefined): boolean;
-    /** Whether `message` is cached in its chat's own cache; a copy in a stream doesn't count, since
-     * the chat itself hasn't seen it. */
-    isInChat(message: Message): boolean;
-    /** The server's copy of a message, wherever it's held: its chat's cache or a stream. Null when
-     * none has it, or it is still pending. */
-    findConfirmed(chatId: number, messageId: number): Message | null;
-    /** Whether `message` is cached in the open chat or stream. */
+    /** End the visit: a chat left is trimmed, and a stream dropped. No-op with nothing open. */
+    leave(): void;
+    isOpen(place: Place): boolean;
+    /** Whether `message` is already where it belongs when it arrives (see `Place.takes`). A post a
+     * stream was fetched with doesn't count, since its chat hasn't seen it. */
+    isHeld(message: Message): boolean;
+    /** Whether `message` is in the open place's timeline. */
     isInOpened(message: Message): boolean;
+    /** The server's copy of a message, wherever it's held. Null when no timeline has it, or it is still
+     * pending. */
+    findConfirmed(chatId: number, messageId: number): Message | null;
     /** Like `findConfirmed`, but by any of the message's `partIds`: the album an update names one
      * picture of. */
     findPart(chatId: number, partId: number): Message | null;
-    /** The newest confirmed message the chat has, or `null` when it has none. */
-    lastConfirmed(chatId: number): Message | null;
-    /** The oldest confirmed message the chat has — what older history pages below, and what a
-     * page lands under — or `null` when it has none. */
-    oldestConfirmed(chatId: number): Message | null;
-    /** The stream's oldest post, what older pages land under, or `null` while it has none. */
-    oldestPost(stream: Stream): Message | null;
-    /** Whether the chat is cached and nothing from the server has landed in it, so it needs its
-     * first page: it was just cached, or holds only our pending sends. */
-    needsFirstPage(chatId: number): boolean;
-    /** The cached chats that have the server's copy of any of `messageIds`. */
+    /** The chats the server's copy of any of `messageIds` is held from. */
     holding(messageIds: number[]): number[];
-    /** Cache `chatId`, empty until something lands in it, and move it to the back of the eviction line. */
-    cache(chatId: number): void;
-    /** Make `chatId` the open chat, cached from now on, with `inboxUnread` as its divider. */
-    open(chatId: number, inboxUnread: InboxUnread | null): void;
-    /** Make `stream` what the pane shows, emptied for its first page to land in, with no divider. */
-    openStream(stream: Stream): void;
-    /** Leave the open chat with none in its place, its divider gone with the visit. No-op with none open. */
+    /** The messages held of the place, oldest first; none when it isn't cached. */
+    messagesOf(place: Place): ChatMessage[];
+    /** The place's oldest confirmed message — what older pages land above — or null when it has none. */
+    oldest(place: Place): Message | null;
+    /** The place's newest confirmed message, or null when it has none. */
+    newest(place: Place): Message | null;
+    /** Whether the place is cached and nothing from the server has landed in it, so it needs its first
+     * page: it was just cached, or holds only our pending sends. */
+    needsFirstPage(place: Place): boolean;
+    /** Cache `place`, empty until something lands in it, and move it to the back of the eviction line. */
+    cache(place: Place): void;
+    /** Leave the open place for `place`, cached from now on, with `inboxUnread` as its divider. */
+    open(place: Place, inboxUnread: InboxUnread | null): void;
+    /** Leave the open place with none instead. No-op with nothing open. */
     close(): void;
-    /** The open chat came back into view with `inboxUnread` unread: it becomes the divider unless
-     * one is held already, which stays. No-op for a chat that isn't open. */
-    holdInboxUnread(chatId: number, inboxUnread: InboxUnread | null): void;
-    /** Drop the open chat's divider, as when we write to it. No-op for a chat that isn't open. */
-    dismissInboxUnread(chatId: number): void;
-    /** Lay a page, oldest first, under the chat's oldest confirmed message: only what is older than
-     * it lands. Answers what landed, or null when the chat isn't cached. */
-    prepend(chatId: number, older: Message[]): Message[] | null;
-    /** Lay a page of posts, oldest first, under the stream's: only those it doesn't have yet land.
-     * Answers what landed. */
-    prependPosts(stream: Stream, older: Message[]): Message[];
-    /** Swap a cached message for the server's copy, in its chat and in every stream that has it;
-     * throws when none has it. The copy replaces the message cached under `id`, which is its own
-     * unless an album's caption moved to another part. */
+    /** The open place came back into view with `inboxUnread` unread: it becomes the divider unless one
+     * is held already, which stays. */
+    holdInboxUnread(inboxUnread: InboxUnread | null): void;
+    /** Drop the open place's divider, as when we write to it. */
+    dismissInboxUnread(): void;
+    /** Put a message of ours, still pending, at the place's newest end. */
+    append(place: Place, message: ChatMessage): void;
+    /** Put a message that arrived in every timeline it belongs to and that doesn't have it yet. */
+    land(message: Message): void;
+    /** Swap a pending message for the server's copy, or drop it when that copy is already there. */
+    confirm(place: Place, tempId: number, message: Message): void;
+    /** Take a pending message back out — the store half of undoing a failed send. */
+    drop(place: Place, tempId: number): void;
+    /** Lay a page, oldest first, on top of the place's timeline: what comes before the first message
+     * already there. Answers what landed, or null when the place isn't cached. */
+    prepend(place: Place, older: Message[]): Message[] | null;
+    /** Swap a held message for the server's copy, wherever it's held; throws when nothing has it. The
+     * copy replaces the message held under `id`, which is its own unless an album's caption moved to
+     * another part. */
     replace(chatId: number, message: Message, id?: number): void;
-    /** Take deleted messages out of the chat; a reply to one then reads as a deleted original. */
+    /** Take deleted messages out, wherever they're held; a reply to one then reads as a deleted original. */
     remove(chatId: number, ids: number[]): void;
   };
 
   /**
-   * The chat store as the rest of the app sees it: read-only but for its mutators, so a cached
-   * message can only be swapped through one (see src/5-store/chat/2-chat.js), and every mutator
-   * emits `change` for the open chat.
+   * The chat store as the rest of the app sees it: read-only but for its mutators, so a held message
+   * can only be swapped through one (see src/5-store/chat/2-chat.js), and every mutator emits `change`.
    */
   type ChatStore = Omit<
     ChatStoreSelf,
+    | 'visit'
+    | 'timelines'
     | 'place'
     | 'inboxUnread'
-    | 'chats'
-    | 'streams'
     | 'opened'
     | 'emitter'
     | 'emit'
-    | 'getById'
-    | 'holdersOf'
+    | 'timelineOf'
     | 'trim'
     | 'evict'
+    | 'leave'
+    | 'messagesOf'
   > & {
+    messagesOf(place: Place): readonly Readonly<ChatMessage>[];
     readonly place: Readonly<Place> | null;
     readonly inboxUnread: Readonly<InboxUnread> | null;
-    readonly opened: { readonly messages: readonly Readonly<ChatMessage>[] } | null;
   };
 
   /**

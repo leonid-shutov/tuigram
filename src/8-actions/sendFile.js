@@ -1,6 +1,8 @@
 /** @type {Actions['sendFile']} */
 async (filePath, replyTo = null) => {
-  const chatId = store.chat.openChatId;
+  const place = store.chat.place;
+  if (place === null) return;
+  const chatId = Place.recipient(place);
   if (chatId === null) return;
 
   const fileName = node.path.basename(filePath);
@@ -11,17 +13,17 @@ async (filePath, replyTo = null) => {
     quoted,
   );
   // Writing to the chat answers what was new in it, as in Telegram's own clients.
-  store.chat.dismissInboxUnread(chatId);
-  store.chat.append(chatId, pending);
+  store.chat.dismissInboxUnread();
+  store.chat.append(place, pending);
   ui.chat.selectLast();
 
   const sent = await Result.fromPromise(messenger.sendFile(chatId, filePath, { replyTo: replyTo ?? undefined }));
   if (!sent.ok) {
-    store.chat.drop(chatId, pending.id);
+    store.chat.drop(place, pending.id);
     ui.errors.report(Locale.t('Could not send the file.'), sent.error);
   } else {
     const message = sent.unwrap();
-    store.chat.confirm(chatId, pending.id, message);
+    store.chat.confirm(place, pending.id, message);
     actions.loadReplies([message]);
 
     store.dialogs.receive(message);

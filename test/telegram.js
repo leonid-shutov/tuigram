@@ -394,6 +394,23 @@ const createTelegram = async ({ premium = false } = {}) => {
       client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [chatId] }));
     },
 
+    // The channel's post with this text is deleted elsewhere, for everyone.
+    deletePostRemotely: (channelId, text) => {
+      const { id } = historyOf(channelId).find((message) => message.message === text);
+      chats.set(
+        channelId,
+        historyOf(channelId).filter((message) => message.id !== id),
+      );
+      const update = {
+        _: 'updateDeleteChannelMessages',
+        channelId: channels.get(channelId).id,
+        messages: [id],
+        pts: client.getNextPts(channelId),
+        ptsCount: 1,
+      };
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [channelId] }));
+    },
+
     // The message with this text is edited to `newText` elsewhere: its sender changed it on their device.
     editRemotely: (userId, text, newText) => {
       const edited = historyOf(userId).find((message) => message.message === text);

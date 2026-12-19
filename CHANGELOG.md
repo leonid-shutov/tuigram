@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- A post deleted while News is open disappears from it, as it does from its channel.
+
 ## [1.10.0] - 2026-12-13
 
 ### Added

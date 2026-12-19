@@ -308,9 +308,10 @@ declare global {
     reply(messageId: number, quote: Omit<NonNullable<Message['replyTo']>, 'id'>): void;
     /** Leave reply mode, returning the id it replied to, or null outside it. */
     takeReply(): number | null;
-    /** Put the box's text away as `leaving`'s draft and bring back `entering`'s, `null` standing for
-     * no chat open. A reply or an edit belongs to the chat being left, so it is dropped first. */
-    swap(leaving: number | null, entering: number | null): void;
+    /** Write to the chat `entering` from now on, `null` for nowhere: the box's text is put away as the
+     * draft of the chat being left, and `entering`'s comes back. A reply or an edit belongs to the
+     * chat being left, so it is dropped first. */
+    swap(entering: number | null): void;
     /** Leave reply mode, else edit mode, else the box. */
     exit(): void;
   };
@@ -328,6 +329,8 @@ declare global {
       /** Each chat's unsent text, by chat id; `null` for the box with no chat open. Only text that
        * isn't empty is kept. */
       drafts: Map<number | null, string>;
+      /** The chat the box writes to, whose draft is in it; `null` while there is nowhere to write. */
+      recipient: number | null;
       /** Leave edit and reply mode. */
       reset(): void;
       /** The line over the input: the message being answered or edited; `null` hides it. */

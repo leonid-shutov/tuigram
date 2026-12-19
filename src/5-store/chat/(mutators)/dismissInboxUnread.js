@@ -1,7 +1,7 @@
 Mutation(
   self,
   /** @type {ChatStoreSelf['dismissInboxUnread']} */
-  (chatId) => {
-    if (self.isOpen(chatId)) self.inboxUnread = null;
+  () => {
+    if (self.visit !== null) self.visit.inboxUnread = null;
   },
 );

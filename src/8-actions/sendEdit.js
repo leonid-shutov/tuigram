@@ -1,6 +1,8 @@
 /** @type {Actions['sendEdit']} */
 async (messageId, text) => {
-  const chatId = store.chat.openChatId;
+  const place = store.chat.place;
+  if (place === null) return;
+  const chatId = Place.recipient(place);
   if (chatId === null) return;
   const current = store.chat.findConfirmed(chatId, messageId);
   if (current === null || current.text === text) return;

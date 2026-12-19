@@ -106,6 +106,17 @@ describe('the News feed', () => {
     assert.doesNotMatch(await app.frame(), /Reply to message/);
   });
 
+  it('drops a post deleted while it is open', async () => {
+    const { city } = await bootWithChannels();
+    app.press('n');
+    await app.waitForText('bridge closed tonight');
+
+    telegram.deletePostRemotely(city, 'bridge closed tonight');
+
+    await app.waitForFrame((frame) => !frame.includes('bridge closed tonight'));
+    assert.match(await app.frame(), /📰 News[\s\S]*new release out/);
+  });
+
   // The post quoted is in the feed too, and the quote is drawn from it.
   it('shows what a post replies to', async () => {
     const { tech } = await bootWithChannels();

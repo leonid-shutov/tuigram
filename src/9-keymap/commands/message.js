@@ -1,3 +1,10 @@
+// Replying and editing go through the message box, so only a message of the chat it writes to takes them.
+/** @param {ChatMessage} message */
+const isWrittenTo = ({ chatId }) => {
+  const place = store.chat.place;
+  return place !== null && Place.recipient(place) === chatId;
+};
+
 /** @type {MessageCommands} */
 ({
   'message.open': {
@@ -30,7 +37,7 @@
     title: 'Reply to message',
     hint: 'Reply',
     priority: 'essential',
-    appliesTo: (message) => Message.isConfirmed(message) && store.chat.isOpen(message.chatId),
+    appliesTo: (message) => Message.isConfirmed(message) && isWrittenTo(message),
     run: () => actions.replySelected(),
   },
   'message.forward': {
@@ -44,7 +51,7 @@
     title: 'Edit message',
     hint: 'Edit',
     priority: 'essential',
-    appliesTo: (message) => Message.isEditable(message) && store.chat.isOpen(message.chatId),
+    appliesTo: (message) => Message.isEditable(message) && isWrittenTo(message),
     run: () => actions.editSelected(),
   },
   'message.delete': {
