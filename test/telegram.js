@@ -106,12 +106,13 @@ const createTelegram = async ({ premium = false } = {}) => {
   // `forwardedFrom` is the original's header, when it is a forwarded copy.
   // `media` is a raw TL `MessageMedia`, such as the document `fileMedia` makes.
   // `entities` are raw TL `MessageEntity`s, such as `{ _: 'messageEntityUrl', offset, length }`.
+  // `comments` is how many comments a post has, for a channel with a discussion group.
   // A channel numbers its posts on its own, from 1, while private chats share one count, as on
   // Telegram: so two channels' posts can share an id.
   const addMessage = (
     chatId,
     text,
-    { out = false, replyTo = null, forwardedFrom = null, media = null, entities = null } = {},
+    { out = false, replyTo = null, forwardedFrom = null, media = null, entities = null, comments = null } = {},
   ) => {
     const isChannel = channels.has(chatId);
     const message = {
@@ -128,6 +129,8 @@ const createTelegram = async ({ premium = false } = {}) => {
       fwdFrom: forwardedFrom ?? undefined,
       media: media ?? undefined,
       entities: entities ?? undefined,
+      replies:
+        comments === null ? undefined : { _: 'messageReplies', comments: true, replies: comments, repliesPts: 0 },
     };
     arrivals += 1;
     arrival.set(message, arrivals);
@@ -405,6 +408,19 @@ const createTelegram = async ({ premium = false } = {}) => {
         _: 'updateDeleteChannelMessages',
         channelId: channels.get(channelId).id,
         messages: [id],
+        pts: client.getNextPts(channelId),
+        ptsCount: 1,
+      };
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [channelId] }));
+    },
+
+    // The channel's post with this text has `count` comments now, and Telegram says so with an edit.
+    countCommentsRemotely: (channelId, text, count) => {
+      const edited = historyOf(channelId).find((message) => message.message === text);
+      edited.replies = { _: 'messageReplies', comments: true, replies: count, repliesPts: 0 };
+      const update = {
+        _: 'updateEditChannelMessage',
+        message: edited,
         pts: client.getNextPts(channelId),
         ptsCount: 1,
       };

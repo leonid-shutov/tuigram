@@ -87,6 +87,10 @@ export type Message = {
   /** Every reaction on it, in Telegram's order (most counted first); empty when there are none.
    * An album's are its reacted part's. */
   reactions: Reaction[];
+  /** How many comments a channel post has, in the channel's discussion group; null for a message that
+   * takes none: anything but a post, or a post of a channel with no discussion group. An album's are
+   * its commented part's. */
+  comments: number | null;
   /** Every Telegram message behind it: the one id, every part of an album, none while pending.
    * A reaction or an edit may name any of them. */
   partIds: number[];

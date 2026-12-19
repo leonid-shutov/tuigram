@@ -13,7 +13,8 @@ const cachedPart = (chatId, partIds) =>
   partIds.map((id) => store.chat.findPart(chatId, id)).find((found) => found !== null) ?? null;
 
 // An edit carries the message's whole current state, reactions included — and in a private chat a
-// reaction arrives as nothing but a hidden edit, with the text and media unchanged.
+// reaction arrives as nothing but a hidden edit, with the text and media unchanged. An edit of an
+// album's other part carries no comment count, so the cached one stays.
 /** @type {Actions['messageEdited']} */
 (message, partIds) => {
   const cached = cachedPart(message.chatId, partIds);
@@ -25,8 +26,14 @@ const cachedPart = (chatId, partIds) =>
       media: keepMedia ? cached.media : message.media,
       replyTo: cached.replyTo,
       reactions: Message.mergeReactions(cached.reactions, message.reactions),
+      comments: message.comments ?? cached.comments,
     };
-    if (Message.sameText(cached, message) && keepMedia && Message.sameReactions(cached, edited)) return;
+    const isSame =
+      Message.sameText(cached, message) &&
+      keepMedia &&
+      Message.sameReactions(cached, edited) &&
+      cached.comments === edited.comments;
+    if (isSame) return;
     store.chat.replace(message.chatId, edited, cached.id);
     if (!keepMedia) actions.loadThumb(edited);
   }

@@ -32,5 +32,6 @@ const toReplyTo = (message) => {
   date: message.date,
   deleteScopes: self.deleteScopesOf(message),
   reactions: self.toReactions(message.reactions),
+  comments: message.replies !== null && message.replies.hasComments ? message.replies.count : null,
   partIds: [message.id],
 });

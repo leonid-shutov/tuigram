@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- A channel post shows how many comments it has, as `💬 12` on its bottom border.
+
 ### Fixed
 
 - A post deleted while News is open disappears from it, as it does from its channel.

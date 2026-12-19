@@ -29,7 +29,9 @@ const thumbOf = ({ height, scrollHeight, scrollY, maxScrollY }) => {
     if (box.focused) buffer.drawText(onThumb ? THUMB : TRACK, x, y, onThumb ? THUMB_FG : TRACK_FG, BG);
     else if (onThumb) buffer.drawText(THUMB, x, y, box.borderColor, BG);
   }
-  if (box.focused && HINT.length + 3 <= box.width) {
+  // Clear of the comment count on the left, with a cell between them.
+  const taken = view.commentsLabel === null ? 0 : Cells.width(view.commentsLabel) + 3;
+  if (box.focused && HINT.length + 3 + taken <= box.width) {
     buffer.drawText(HINT, x - 1 - HINT.length, box.screenY + box.height - 1, TRACK_FG, BG);
   }
 };

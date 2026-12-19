@@ -140,8 +140,13 @@ declare global {
     const update: (view: BubbleView, message: ChatMessage) => void;
     /** Flip an album by `step` media, wrapping around. No-op with fewer than two. */
     const flipAlbum: (view: BubbleView, step: number) => void;
-    /** Draw the scrollbar on the right border of a bubble whose text the height cap cut off. */
+    /** Draw the scrollbar on the right border of a bubble whose text the height cap cut off, with its
+     * hint on the bottom border where it fits beside the comment count. */
     const drawScrollbar: (view: BubbleView, buffer: _opentui.OptimizedBuffer) => void;
+    /** A comment count as a bubble's bottom border shows it: ` 💬 12 `. */
+    const commentsLabel: (count: number) => string;
+    /** Draw the comment count on the left of a bubble's bottom border, muted. */
+    const drawComments: (view: BubbleView, buffer: _opentui.OptimizedBuffer) => void;
     /** Cells our bubbles in the outbox-unread run keep clear on their right for its bar. */
     const GUTTER: number;
     /** Bubble size in cells, or null when the medium has no drawable image. */
@@ -182,6 +187,10 @@ declare global {
     text: _opentui.TextRenderable;
     /** One line of reactions under the text; hidden when there are none. */
     reactions: _opentui.TextRenderable;
+    /** The cells the sender's name on the top border needs, frame included; 0 with no name. */
+    titleWidth: number;
+    /** What the bottom border shows of the post's comments, as `paint` last decided; null for nothing. */
+    commentsLabel: string | null;
     /** The message this bubble draws, thumbnails included. */
     message: ChatMessage;
     /** Index into `message.media` of the medium on screen. */

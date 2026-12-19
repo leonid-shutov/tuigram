@@ -14,5 +14,6 @@
   date: new Date(),
   deleteScopes: [],
   reactions: [],
+  comments: null,
   partIds: [],
 });

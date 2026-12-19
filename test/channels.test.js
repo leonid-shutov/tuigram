@@ -56,6 +56,51 @@ describe('channels', () => {
   });
 });
 
+describe('comments under a post', () => {
+  let tech;
+
+  beforeEach(async () => {
+    telegram = await createTelegram();
+    tech = await telegram.channel({ title: 'Tech News' });
+    telegram.post(tech, 'busy thread', { comments: 12 });
+    telegram.post(tech, 'very busy thread', { comments: 1234 });
+    telegram.post(tech, 'nobody wrote yet', { comments: 0 });
+    telegram.post(tech, 'comments off');
+    telegram.post(tech, 'ok', { comments: 5 });
+    app = await boot({ telegram, height: 40 });
+    await app.openFirstChat({ selected: 'busy thread' });
+  });
+
+  // The row of the bubble's bottom border under the post with this text.
+  const bottomOf = (frame, text) => {
+    const rows = frame.split('\n');
+    const top = rows.findIndex((row) => row.includes(`│ ${text} `));
+    return rows.find((row, i) => i > top && row.includes('╰')) ?? '';
+  };
+
+  it('counts them on the bottom border, shortened past three digits', async () => {
+    const frame = await app.frame();
+    assert.match(bottomOf(frame, 'busy thread'), /╰─ 💬 12 ─/);
+    assert.match(bottomOf(frame, 'very busy thread'), /╰─ 💬 1\.2K ─/);
+  });
+
+  it('widens a short post to fit its count', async () => {
+    assert.match(bottomOf(await app.frame(), 'ok'), /╰─ 💬 5 ─/);
+  });
+
+  it('shows no count under a post with none, or one that takes no comments', async () => {
+    const frame = await app.frame();
+    assert.doesNotMatch(bottomOf(frame, 'nobody wrote yet'), /💬/);
+    assert.doesNotMatch(bottomOf(frame, 'comments off'), /💬/);
+  });
+
+  it('follows the count when Telegram reports a new one', async () => {
+    telegram.countCommentsRemotely(tech, 'nobody wrote yet', 1);
+
+    await app.waitForFrame((frame) => /╰─ 💬 1 ─/.test(bottomOf(frame, 'nobody wrote yet')));
+  });
+});
+
 describe('a channel moved to News', () => {
   it('stays out of the chat list when it posts', async () => {
     telegram = await createTelegram({ premium: true });

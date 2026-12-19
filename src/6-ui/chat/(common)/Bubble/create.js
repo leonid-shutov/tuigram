@@ -80,7 +80,6 @@ const nameIn = (message, place) => {
       title: ` ${name} `,
       titleAlignment: 'left',
       titleColor: Sender.color(String(sender.id)),
-      minWidth: name.length + 6,
     }),
   });
 
@@ -92,9 +91,26 @@ const nameIn = (message, place) => {
   // sits over the bubble takes its rows out of the bubble's share, so they always fit together.
   const slot = Box({ flexDirection: 'column', gap: 1, maxHeight: '100%', flexShrink: 0, children: [box] });
 
+  const titleWidth = name === null ? 0 : name.length + 6;
   /** @type {BubbleView} */
-  const view = { slot, box, reply, counter, picture, label, text, reactions, message, mediumIndex: 0 };
-  box.renderAfter = (buffer) => Bubble.drawScrollbar(view, buffer);
+  const view = {
+    slot,
+    box,
+    reply,
+    counter,
+    picture,
+    label,
+    text,
+    reactions,
+    titleWidth,
+    commentsLabel: null,
+    message,
+    mediumIndex: 0,
+  };
+  box.renderAfter = (buffer) => {
+    Bubble.drawComments(view, buffer);
+    Bubble.drawScrollbar(view, buffer);
+  };
   // The wheel scrolls the text through `chat.scrollDown`, the selected message's only.
   Mouse.ignoreWheel(text);
   Bubble.paint(view);
