@@ -8,10 +8,12 @@
 const MAX_WIDTH = 100;
 
 // Who a message is from, when where it's drawn doesn't say already: in a stream of many chats, its
-// chat; in a group, its sender; in a private chat or a channel, the pane's title says it.
+// chat; in a group, its sender; in a private chat or a channel, the pane's title says it, as it does
+// for the post comments start from.
 /** @param {ChatMessage} message @param {import('../../../../../types/domain').Place} place */
 const nameIn = (message, place) => {
   if (place.kind === 'stream') return message.chatName ?? null;
+  if (Place.startsFrom(place, message.id)) return null;
   if (message.isGroup && !message.sender.isSelf) return message.sender.displayName;
   return null;
 };
@@ -40,8 +42,11 @@ const nameIn = (message, place) => {
   const fullName = nameIn(message, place);
   const name = fullName === null ? null : fullName.slice(0, 24);
 
+  // The post comments start from is the discussion group's copy of it, forwarded from the channel
+  // the pane's title names already.
   const forwardText =
     forwardedFrom &&
+    !Place.startsFrom(place, message.id) &&
     Text({
       content: new tui.StyledText([
         tui.fg(config.theme.muted)(tui.italic('↪ Forwarded from ')),
@@ -104,6 +109,7 @@ const nameIn = (message, place) => {
     reactions,
     titleWidth,
     commentsLabel: null,
+    place,
     message,
     mediumIndex: 0,
   };

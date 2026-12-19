@@ -139,6 +139,16 @@ const createTelegram = async ({ premium = false } = {}) => {
     return message;
   };
 
+  // Each channel post with comments, linked to its copy in the discussion group the thread starts
+  // from, and every thread read mark the app sent.
+  const threads = [];
+  const threadReads = [];
+  // A thread is the root's direct answers, and the answers to those, which name the root as their top.
+  const repliesIn = (groupId, rootId) =>
+    historyOf(groupId).filter(
+      ({ replyTo }) => replyTo !== undefined && (replyTo.replyToTopId ?? replyTo.replyToMsgId) === rootId,
+    );
+
   // A document on the account's own data centre, so mtcute fetches it over the main connection.
   // A `name` of null sends it with no file name, as a camera's video comes.
   const fileMedia = ({ name, mimeType, bytes }) => {
@@ -225,6 +235,7 @@ const createTelegram = async ({ premium = false } = {}) => {
     'feed.getFeed': ({ offsetPosition, limit }) => {
       if (!premium) throw new tl.RpcError(403, 'PREMIUM_ACCOUNT_REQUIRED');
       const posts = allChannels()
+        .filter(({ broadcast }) => broadcast)
         .flatMap((channel) => historyOf(getMarkedPeerId(channel.id, 'channel')))
         .toSorted((a, b) => arrival.get(b) - arrival.get(a));
       const isAtOffset = (post) =>
@@ -300,6 +311,49 @@ const createTelegram = async ({ premium = false } = {}) => {
       markRead(getMarkedPeerId(channel), maxId);
       return true;
     },
+    // The copy of the post the thread starts from, and the reader's place in it: Telegram counts
+    // all of a thread never read as unread, and gives it no read mark.
+    'messages.getDiscussionMessage': ({ peer, msgId }) => {
+      const thread = threads.find(({ channelId, postId }) => channelId === getMarkedPeerId(peer) && postId === msgId);
+      if (thread === undefined) throw new tl.RpcError(400, 'MSG_ID_INVALID');
+      const root = historyOf(thread.groupId).find(({ id }) => id === thread.rootId);
+      return {
+        _: 'messages.discussionMessage',
+        messages: [root],
+        unreadCount: repliesIn(thread.groupId, thread.rootId).length,
+        chats: allChannels(),
+        users: allUsers(),
+      };
+    },
+    // Newest first, without the root, as Telegram answers.
+    'messages.getReplies': ({ peer, msgId, offsetId, limit }) => {
+      const replies = repliesIn(getMarkedPeerId(peer), msgId);
+      const below = offsetId === 0 ? replies : replies.filter(({ id }) => id < offsetId);
+      return {
+        _: 'messages.channelMessages',
+        pts: 1,
+        count: replies.length,
+        messages: below.toReversed().slice(0, limit),
+        topics: [],
+        chats: allChannels(),
+        users: allUsers(),
+      };
+    },
+    'messages.readDiscussion': ({ msgId, readMaxId }) => {
+      threadReads.push({ rootId: msgId, upTo: readMaxId });
+      return true;
+    },
+    'channels.getMessages': ({ channel, id }) => {
+      const history = historyOf(getMarkedPeerId(channel));
+      return {
+        _: 'messages.messages',
+        messages: id.map(
+          (input) => history.find((message) => message.id === input.id) ?? { _: 'messageEmpty', id: input.id },
+        ),
+        chats: allChannels(),
+        users: allUsers(),
+      };
+    },
   };
   // Replaces the stub's own `call`, under which a method with no answer hangs instead of failing.
   client.call = async (request) => {
@@ -344,6 +398,49 @@ const createTelegram = async ({ premium = false } = {}) => {
       await client.registerPeers(channel);
       return chatId;
     },
+
+    // A supergroup the account hasn't joined, as a channel's discussion group usually is: so it is
+    // not among the chats. Resolves to its id as the app knows it.
+    group: async ({ title }) => {
+      const group = { ...tlChannel({ id: nextChannelId++, title, date: client.getNextDate() }) };
+      Object.assign(group, { broadcast: undefined, megagroup: true, left: true });
+      const chatId = getMarkedPeerId(group.id, 'channel');
+      channels.set(chatId, group);
+      await client.registerPeers(group);
+      return chatId;
+    },
+
+    // The channel's newest post gets comments in the group, under a copy of it there. Resolves to
+    // that copy's id: the thread's root.
+    discuss: (channelId, groupId) => {
+      const post = lastOf(channelId);
+      const root = addMessage(groupId, post.message, {
+        forwardedFrom: { _: 'messageFwdHeader', fromId: peerOf(channelId), date: post.date, channelPost: post.id },
+      });
+      // Not a post: the group's own message, sent in the channel's name.
+      root.post = undefined;
+      root.fromId = peerOf(channelId);
+      post.replies = { _: 'messageReplies', comments: true, replies: 0, repliesPts: 0 };
+      threads.push({ channelId, postId: post.id, groupId, rootId: root.id });
+      return root.id;
+    },
+
+    // A comment by the user in the thread from `rootId`, or with `answering` an answer to another
+    // comment there. The post counts it. Resolves to the comment's id.
+    comment: (groupId, rootId, userId, text, answering = rootId) => {
+      const message = addMessage(groupId, text);
+      message.post = undefined;
+      message.fromId = peerUser(userId);
+      message.replyTo = { _: 'messageReplyHeader', replyToMsgId: answering };
+      if (answering !== rootId) message.replyTo.replyToTopId = rootId;
+      for (const { channelId, postId } of threads.filter((thread) => thread.rootId === rootId)) {
+        historyOf(channelId).find(({ id }) => id === postId).replies.replies += 1;
+      }
+      return message.id;
+    },
+
+    // Every thread read mark the app sent, in order: `{ rootId, upTo }`.
+    threadReads,
 
     // A post already in the channel, with the options `message` takes. No update is sent.
     post: (channelId, text, options) => void addMessage(channelId, text, options),

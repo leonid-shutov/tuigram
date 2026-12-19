@@ -8,6 +8,7 @@ import {
   TypingStatus,
   InboxUnread,
   Place,
+  ListedPlace,
   Stream,
 } from './domain';
 
@@ -156,8 +157,16 @@ declare global {
    * that has it.
    */
   type ChatStoreSelf = StoreEvents & {
-    /** What the chat pane shows, and the app's single source of truth for it; null for nothing. */
-    visit: Visit | null;
+    /** What the chat pane has shown, oldest first: the last is on screen, the ones under it are what
+     * Esc goes back to. The app's single source of truth for what is open. */
+    visits: Visit[];
+    /** The visit on screen; null when nothing is open. */
+    readonly visit: Visit | null;
+    /** The base of the stack: the place the visits started from, under any comments opened over it,
+     * and the one the chat list shows as open. Null when nothing is open. */
+    readonly base: ListedPlace | null;
+    /** Whether the place is on screen, or under it for Esc to go back to. */
+    isVisited(place: Place): boolean;
     /** The cached timelines by `Place.key`, in order of caching: the first is the next to evict. */
     timelines: Map<string, Timeline>;
     /** The open place; null when nothing is open. */
@@ -171,9 +180,10 @@ declare global {
     timelineOf(place: Place): Timeline | null;
     /** Drop a timeline's oldest messages beyond `config.history.firstPageSize`. */
     trim(timeline: Timeline): void;
-    /** Drop the timelines cached longest ago beyond `config.history.maxCachedChats`, never the open one. */
+    /** Drop the timelines cached longest ago beyond `config.history.maxCachedChats`, never a visited one. */
     evict(): void;
-    /** End the visit: a chat left is trimmed, and a stream dropped. No-op with nothing open. */
+    /** End the visit on screen, uncovering the one under it: a chat left is trimmed, anything else
+     * dropped. No-op with nothing open. */
     leave(): void;
     isOpen(place: Place): boolean;
     /** Whether `message` is already where it belongs when it arrives (see `Place.takes`). A post a
@@ -200,9 +210,10 @@ declare global {
     needsFirstPage(place: Place): boolean;
     /** Cache `place`, empty until something lands in it, and move it to the back of the eviction line. */
     cache(place: Place): void;
-    /** Leave the open place for `place`, cached from now on, with `inboxUnread` as its divider. */
+    /** Show `place`, cached from now on, with `inboxUnread` as its divider: a thread over what is
+     * open, anything else instead of every visit. */
     open(place: Place, inboxUnread: InboxUnread | null): void;
-    /** Leave the open place with none instead. No-op with nothing open. */
+    /** Leave the place on screen for the one under it, or for none. No-op with nothing open. */
     close(): void;
     /** The open place came back into view with `inboxUnread` unread: it becomes the divider unless one
      * is held already, which stays. */
@@ -234,7 +245,9 @@ declare global {
    */
   type ChatStore = Omit<
     ChatStoreSelf,
+    | 'visits'
     | 'visit'
+    | 'isVisited'
     | 'timelines'
     | 'place'
     | 'inboxUnread'

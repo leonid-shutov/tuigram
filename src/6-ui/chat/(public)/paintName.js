@@ -1,8 +1,9 @@
 /** @param {import('../../../../types/domain').Place} place */
-const glyphOf = (place) =>
-  place.kind === 'stream'
-    ? Emoji.ofStream(place.stream)
-    : Emoji.of(place.chatId, config.emojis.get(place.chatId) ?? null);
+const glyphOf = (place) => {
+  if (place.kind === 'stream') return Emoji.ofStream(place.stream);
+  if (place.kind === 'thread') return '💬';
+  return Emoji.of(place.chatId, config.emojis.get(place.chatId) ?? null);
+};
 
 // Same glyph and config flag as dialogs/(public)/render.js.
 /** @type {ChatSection['paintName']} */

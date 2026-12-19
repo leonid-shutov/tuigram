@@ -13,6 +13,14 @@ const toReplyTo = (message) => {
   return { id: info.id, sender, preview: info.quoteText === '' ? null : info.quoteText, deleted: false };
 };
 
+/** @param {import('@mtcute/node').Message} message */
+const toThreadId = (message) => {
+  const info = message.replyToMessage;
+  if (info === null) return null;
+  // A comment on the post answers the root itself; an answer to a comment names the root as its top.
+  return info.threadId ?? info.id;
+};
+
 /** @type {MessengerSelf['toMessage']} */
 (message) => ({
   id: message.id,
@@ -29,6 +37,7 @@ const toReplyTo = (message) => {
   isGroup: message.chat.type === 'chat' && message.chat.isGroup,
   forwardedFrom: message.forward === null ? null : toPeer(message.forward.sender),
   replyTo: toReplyTo(message),
+  threadId: toThreadId(message),
   date: message.date,
   deleteScopes: self.deleteScopesOf(message),
   reactions: self.toReactions(message.reactions),

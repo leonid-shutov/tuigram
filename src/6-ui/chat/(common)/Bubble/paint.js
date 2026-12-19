@@ -10,9 +10,14 @@ const QUOTE_CELLS = 41;
 
 /** @type {typeof Bubble.paint} */
 (view) => {
-  const { box, message, mediumIndex, picture, reply, label, counter, text, reactions } = view;
-  reply.visible = message.replyTo !== null;
-  if (message.replyTo !== null) reply.content = Quote.paint(Quote.from(message.replyTo), QUOTE_CELLS);
+  const { box, message, place, mediumIndex, picture, reply, label, counter, text, reactions } = view;
+  const replyTo = message.replyTo;
+  // Every comment answers the post the thread starts from: only an answer to another comment
+  // says what it answers.
+  const answersRoot = replyTo !== null && replyTo.id !== null && Place.startsFrom(place, replyTo.id);
+  const quoted = answersRoot ? null : replyTo;
+  reply.visible = quoted !== null;
+  if (quoted !== null) reply.content = Quote.paint(Quote.from(quoted), QUOTE_CELLS);
   const { media } = message;
   const medium = media[mediumIndex] ?? null;
   const drawn = picture !== null && Media.isImage(medium);

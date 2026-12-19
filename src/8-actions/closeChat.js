@@ -1,9 +1,22 @@
+// Back to the visit under the one on screen: from a post's comments to the post, where it was left.
+// With none under it, the pane closes.
 /** @type {Actions['closeChat']} */
 () => {
-  if (store.chat.place === null) return;
-  navigation.select('dialogs');
-  ui.messagePrompt.swap(null);
-  ui.chat.close();
+  const left = store.chat.place;
+  if (left === null) return;
+  // Ahead of the store, as in `enter`, so what is uncovered renders against a cleared selection.
+  ui.chat.open();
   store.chat.close();
+  const place = store.chat.place;
+  if (place === null) {
+    navigation.select('dialogs');
+    ui.messagePrompt.swap(null);
+    ui.chat.close();
+  } else {
+    ui.messagePrompt.swap(Place.recipient(place));
+    if (left.kind === 'thread') ui.chat.selectMessage(Message.key(left.post));
+    // What arrived while it was covered is read now.
+    actions.readOpenChat();
+  }
   actions.repaintHints();
 };

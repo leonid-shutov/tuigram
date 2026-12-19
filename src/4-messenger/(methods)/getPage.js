@@ -1,3 +1,6 @@
 /** @type {MessengerModule['getPage']} */
-(place, { limit, before = null }) =>
-  place.kind === 'chat' ? self.getHistoryPage(place.chatId, before, limit) : self.getFeedPage(before, limit);
+(place, { limit, before = null }) => {
+  if (place.kind === 'chat') return self.getHistoryPage(place.chatId, before, limit);
+  if (place.kind === 'stream') return self.getFeedPage(before, limit);
+  return self.getThreadPage(place, before, limit);
+};

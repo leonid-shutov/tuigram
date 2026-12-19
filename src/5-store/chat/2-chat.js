@@ -1,6 +1,8 @@
 // A timeline is a window of messages, oldest first, kept by the key of the place it belongs to: a
-// chat, or a stream of posts from many. `visit` is the app's one record of what the chat pane shows.
-// The store stays synchronous, and every await stays in 8-actions.
+// chat, a stream of posts from many, or a post's comments. `visits` is the app's one record of what
+// the chat pane shows: the last visit, over the ones Esc goes back to. The comments under a post open
+// over the place the post is in; anything else starts the stack over. The store stays synchronous,
+// and every await stays in 8-actions.
 //
 // The same message can be in several timelines, a post in its channel's and in a stream's, so what
 // changes a message (`replace`, `remove`) reaches all of them: no place shows an older copy than
@@ -10,7 +12,7 @@
 // rules hold: a held message is never mutated, only swapped for a new copy, and held messages never
 // change order — the window only grows at either end, loses entries, or swaps one in place.
 //
-// A visit's `inboxUnread` is its divider. It belongs to the visit, not to the chat: taken when the
-// chat comes into view and held until it is left, however its messages get read meanwhile, here or on
-// another device.
-({ visit: null, timelines: new Map() });
+// A visit's `inboxUnread` is its divider. It belongs to the visit, not to the place: taken when the
+// place comes into view and held until it is left, however its messages get read meanwhile, here or
+// on another device.
+({ visits: [], timelines: new Map() });

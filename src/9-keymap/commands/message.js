@@ -20,6 +20,13 @@ const isWrittenTo = ({ chatId }) => {
     appliesTo: (message) => !message.pending && message.media.some(Media.isFile),
     run: () => actions.saveSelected(),
   },
+  'message.comments': {
+    title: 'Open comments',
+    hint: 'Comments',
+    priority: 'essential',
+    appliesTo: (message) => Message.isConfirmed(message) && message.comments !== null,
+    run: () => actions.openComments(),
+  },
   'message.copy': {
     title: 'Copy message text',
     hint: 'Copy',

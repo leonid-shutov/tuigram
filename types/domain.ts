@@ -80,6 +80,9 @@ export type Message = {
     preview: string | null;
     deleted: boolean;
   } | null;
+  /** The message its thread starts from, when it answers one: in a discussion group, the copy of the
+   * post it comments on. Null for a message that answers nothing. */
+  threadId: number | null;
   /** When it was sent; a pending message's is when we sent it. */
   date: Date;
   /** What the delete picker offers, as the official clients decide it; empty when it can't be deleted. */
@@ -140,8 +143,20 @@ export type Dialog = {
 /** A stream of posts from many channels, shown in the chat pane like a chat: Telegram's News feed. */
 export type Stream = 'news';
 
-/** What the chat pane shows: a chat, or a stream of posts from many chats. */
-export type Place = { kind: 'chat'; chatId: number } | { kind: 'stream'; stream: Stream };
+/** What the chat pane shows: a chat, a stream of posts from many chats, or the comments under a post. */
+export type Place = { kind: 'chat'; chatId: number } | { kind: 'stream'; stream: Stream } | Thread;
+
+/** A place with a row of its own in the chat list: anything but a thread, which opens over one. */
+export type ListedPlace = Exclude<Place, Thread>;
+
+/** A channel post's comments as Telegram places them: the thread from `threadId` in the discussion
+ * group `chatId`, read up to `inboxReadUpTo` with `unreadCount` left, as a dialog's are. */
+export type Discussion = { chatId: number; threadId: number; inboxReadUpTo: number; unreadCount: number };
+
+/** The comments under a channel post: a thread in the channel's discussion group (`chatId`), which
+ * starts from the group's copy of the post. `threadId` is that copy's id, as the thread's messages
+ * name it in their own `threadId`. `post` is the post itself, in its channel. */
+export type Thread = { kind: 'thread'; chatId: number; threadId: number; post: { chatId: number; id: number } };
 
 /** Where a chat's unread messages began when it came into view, and how many Telegram counted:
  * what the unread divider marks. Messages from others past `after` are the unread ones. */
@@ -208,7 +223,7 @@ export type Presence = {
  * `marker` is the unread count or dot that starts `name`, repainted in its own colour ('' when
  * none): the theme's `unread`, or `muted` (the preview line's colour) for a muted chat.
  */
-export type DialogOption = { place: Place; name: string; description: string; marker: string; isMuted: boolean };
+export type DialogOption = { place: ListedPlace; name: string; description: string; marker: string; isMuted: boolean };
 
 export type LinkedDialogsHandle = {
   readonly size: number;

@@ -80,6 +80,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'message.delete': 'd',
     'message.reply': 'r',
     'message.forward': 'f',
+    'message.comments': 't',
   }),
 
   prompt: group({

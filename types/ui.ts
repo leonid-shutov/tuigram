@@ -9,6 +9,7 @@ import {
   Media as _Media,
   Message,
   Place,
+  ListedPlace,
   Presence,
   Typist,
 } from './domain';
@@ -71,7 +72,7 @@ declare global {
   type DialogsSection = Section & {
     list: _opentui.SelectRenderable;
     component: PanelRenderable;
-    on(event: 'open', handler: (place: Place) => void): void;
+    on(event: 'open', handler: (place: ListedPlace) => void): void;
     /** Move the cursor, in rows. */
     moveDown(count?: number): void;
     moveUp(count?: number): void;
@@ -83,9 +84,9 @@ declare global {
     open(): void;
     /** List `streams`, then `dialogs`. */
     render(streams: Stream[], dialogs: Dialog[]): void;
-    select(place: Place): void;
+    select(place: ListedPlace): void;
     /** The highlighted row's place; null while the list is empty. */
-    readonly selectedPlace: Place | null;
+    readonly selectedPlace: ListedPlace | null;
     /** Widen (or, negative, narrow) the pane by `delta` cells within the screen's bounds; false when already at the limit. */
     resize(delta: number): boolean;
     /** Name the shown folder in the top border. */
@@ -191,6 +192,8 @@ declare global {
     titleWidth: number;
     /** What the bottom border shows of the post's comments, as `paint` last decided; null for nothing. */
     commentsLabel: string | null;
+    /** Where the bubble is drawn, which decides what it leaves unsaid. */
+    place: Place;
     /** The message this bubble draws, thumbnails included. */
     message: ChatMessage;
     /** Index into `message.media` of the medium on screen. */
@@ -237,6 +240,8 @@ declare global {
      * blank for neither. */
     paintPresence(presence: Presence | null, typists: Typist[]): void;
     selectLast(): void;
+    /** Put the cursor on the message with this `Message.key`, or on the newest when it isn't there. */
+    selectMessage(key: string): void;
     /** Where a chat opens: the cursor on the first unread message with the divider at the top of
      * the section, or, with nothing unread, on the newest. */
     resume(): void;

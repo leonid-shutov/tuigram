@@ -11,6 +11,7 @@
   isGroup: false,
   forwardedFrom: null,
   replyTo,
+  threadId: null,
   date: new Date(),
   deleteScopes: [],
   reactions: [],

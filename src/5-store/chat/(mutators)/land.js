@@ -1,5 +1,5 @@
 // A message that arrived lands in every timeline it belongs to and that doesn't have it yet. A
-// closed timeline grows only here, so this is where it is kept in bounds.
+// timeline out of view grows only here, so this is where it is kept in bounds.
 Mutation(
   self,
   /** @type {ChatStoreSelf['land']} */
@@ -9,7 +9,7 @@ Mutation(
       const { place, messages } = timeline;
       if (!Place.takes(place, message) || messages.some((held) => Message.key(held) === key)) continue;
       messages.push(message);
-      if (!self.isOpen(place)) self.trim(timeline);
+      if (!self.isVisited(place)) self.trim(timeline);
     }
   },
 );

@@ -1,2 +1,6 @@
 /** @type {typeof Place.key} */
-(place) => (place.kind === 'chat' ? `chat:${place.chatId}` : `stream:${place.stream}`);
+(place) => {
+  if (place.kind === 'chat') return `chat:${place.chatId}`;
+  if (place.kind === 'stream') return `stream:${place.stream}`;
+  return `thread:${place.chatId}:${place.threadId}`;
+};

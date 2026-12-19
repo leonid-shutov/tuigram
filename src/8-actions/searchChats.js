@@ -1,4 +1,4 @@
-/** @param {Dialog} dialog @returns {PickerItem<Place>} */
+/** @param {Dialog} dialog @returns {PickerItem<ListedPlace>} */
 const toChatItem = (dialog) => ({ ...Dialog.toPickerItem(dialog), value: { kind: 'chat', chatId: dialog.chatId } });
 
 /** @type {Actions['searchChats']} */

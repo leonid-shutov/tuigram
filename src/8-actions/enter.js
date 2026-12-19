@@ -1,3 +1,10 @@
+/** @type {Record<Place['kind'], Locale.TextLabel>} */
+const FAILURES = {
+  chat: 'Could not load the chat.',
+  stream: 'Could not load the news.',
+  thread: 'Could not load the comments.',
+};
+
 /** @type {Actions['enter']} */
 async (place, inboxUnread) => {
   ui.messagePrompt.swap(Place.recipient(place));
@@ -12,10 +19,7 @@ async (place, inboxUnread) => {
     const unread = inboxUnread === null ? 0 : inboxUnread.count;
     const loaded = await Result.fromPromise(actions.loadFirstPage(place, unread));
     spinner.stop();
-    if (!loaded.ok) {
-      const failure = place.kind === 'stream' ? 'Could not load the news.' : 'Could not load the chat.';
-      return void ui.errors.report(Locale.t(failure), loaded.error);
-    }
+    if (!loaded.ok) return void ui.errors.report(Locale.t(FAILURES[place.kind]), loaded.error);
   } else {
     for (const message of store.chat.messagesOf(place)) {
       if (Message.isConfirmed(message)) actions.loadThumb(message);

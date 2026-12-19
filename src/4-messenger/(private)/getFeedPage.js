@@ -1,4 +1,4 @@
-const { Long, Message: MtCuteMessage, PeersIndex, parseMarkedPeerId } = npm['@mtcute/node'];
+const { Long, parseMarkedPeerId } = npm['@mtcute/node'];
 
 // Telegram's feed: the posts of every channel the account follows or moved to News, in one list,
 // newest first. mtcute has no method for it yet, so this is the raw call, its messages built the
@@ -27,9 +27,5 @@ async (before, limit) => {
   });
   // Only an answer to a `hash` is "not modified", and none is sent.
   if (feed._ === 'feed.feedMessagesNotModified') return [];
-  const peers = PeersIndex.from(feed);
-  const messages = feed.messages
-    .filter((message) => message._ !== 'messageEmpty')
-    .map((message) => new MtCuteMessage(message, peers));
-  return self.foldAlbums(messages, feed.messages.length < limit);
+  return self.toPage(feed, limit);
 };

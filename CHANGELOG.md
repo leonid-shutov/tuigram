@@ -5,6 +5,8 @@
 ### Added
 
 - A channel post shows how many comments it has, as `💬 12` on its bottom border.
+- `t` on a channel post opens its comments, at the first one you haven't read, and marks them read.
+  `Esc` goes back to the post, in its channel or in News. Writing a comment is not supported yet.
 
 ### Fixed
 

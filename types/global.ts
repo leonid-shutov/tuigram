@@ -26,6 +26,9 @@ import {
   InboxUnread,
   Place as _Place,
   Stream as _Stream,
+  Thread,
+  Discussion,
+  ListedPlace as _ListedPlace,
 } from './domain';
 import { KeyedList as _KeyedList, LinkedList as _LinkedList } from './collections';
 import {
@@ -254,15 +257,21 @@ declare global {
   }
 
   type Place = _Place;
+  type ListedPlace = _ListedPlace;
   namespace Place {
     /** What tells a place apart from any other, as a Map's key. */
     function key(place: _Place): string;
     function equals(a: _Place, b: _Place): boolean;
-    /** Whether a message that just arrived belongs at the place's newest end. */
+    /** Whether a message that just arrived belongs at the place's newest end: one of its chat's, or of
+     * its thread's. */
     function takes(place: _Place, message: Message): boolean;
     /** Whether the place takes what is written in it, the account's rights aside: a channel only read
      * is writable here, and Telegram refuses the message. */
     function isWritable(place: _Place): boolean;
+    /** Whether the place has a row of its own in the chat list. */
+    function isListed(place: _Place): place is _ListedPlace;
+    /** Whether the place is the thread that starts from the message `id`, in the thread's chat. */
+    function startsFrom(place: _Place, id: number): boolean;
     /** The chat a message written in the place goes to; null where nothing can be written. */
     function recipient(place: _Place): number | null;
   }
@@ -273,7 +282,7 @@ declare global {
     const TITLES: Record<_Stream, Locale.TextLabel>;
     /** What a stream is called, in the interface language. */
     function title(stream: _Stream): string;
-    function toPickerItem(stream: _Stream): PickerItem<_Place>;
+    function toPickerItem(stream: _Stream): PickerItem<_ListedPlace>;
   }
 
   namespace Emoji {
@@ -638,6 +647,10 @@ declare global {
     /** A message's reactions changed, outside a private chat (there they come as an edit). */
     onReactions(handler: (event: ReactionsEvent) => void): void;
     readHistory(chatId: number): Promise<unknown>;
+    /** Tell Telegram the thread from `threadId` in the chat is read up to the message `upTo`. */
+    readThread(chatId: number, threadId: number, upTo: number): Promise<void>;
+    /** Where a post's comments are, and how far they are read; null when the post has none to open. */
+    getDiscussion(post: Message): Promise<Discussion | null>;
     /** Send a text, as a reply to `replyTo` when given. */
     sendMessage(chatId: number, text: string, replyTo?: number): Promise<Message>;
     /** Forward `message` from `fromChatId` to `toChatId`, every part of an album; resolves to the copy. */
@@ -654,6 +667,13 @@ declare global {
   /** The mtcute→domain conversions, private to this section — everywhere else only ever sees the
    * already-converted `Message`/`Dialog`/`Presence`/`Media` that `MessengerModule`'s methods return. */
   type MessengerSelf = MessengerModule & {
+    /** A raw answer's messages, newest first; fewer than `limit` makes the page the last one. */
+    toPage(
+      answer: { messages: tl.TypeMessage[]; users: tl.TypeUser[]; chats: tl.TypeChat[] },
+      limit: number,
+    ): Message[];
+    /** `getPage` for a post's comments, the post itself under the oldest page. */
+    getThreadPage(thread: Thread, before: Message | null, limit: number): Promise<Message[]>;
     /** `getPage` for a chat. */
     getHistoryPage(chatId: number, before: Message | null, limit: number): Promise<Message[]>;
     /** `getPage` for News: the posts of every channel the account follows or moved to News. */

@@ -1,5 +1,5 @@
 import * as _opentui from '@opentui/core';
-import { InboxUnread, Message, Place, Presence, Stream } from './domain';
+import { InboxUnread, ListedPlace, Message, Place, Presence, Stream } from './domain';
 
 declare global {
   type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker';
@@ -37,6 +37,9 @@ declare global {
     /** Put a fetched page, newest first, on top of the place's timeline, and load what its messages
      * show: thumbnails and the messages they answer. */
     landPage(place: Place, page: Message[]): void;
+    /** Show the selected post's comments over the place it is in, once Telegram says where they are;
+     * reports a failure. No-op on a message with no comments to open. */
+    openComments(): Promise<void>;
     /** Show a place in the chat pane, with `inboxUnread` as its divider: its first page fetched unless
      * cached, the cursor on the first unread message or else the newest, and what it shows read.
      * Every way into a place ends here; the chat list's cursor and the focus are the caller's. */
@@ -98,7 +101,7 @@ declare global {
     /** Show a stream in the chat pane and focus it, from its newest post, fetched afresh. */
     openStream(stream: Stream): Promise<void>;
     /** Open what a row of the chat list stands for: a chat, or a stream. */
-    openPlace(place: Place): Promise<void>;
+    openPlace(place: ListedPlace): Promise<void>;
     /** Open the picker over every chat, archived ones too; a pick opens that chat, switching the
      * list to "All chats" or the archive first when the folder on screen has no row for it. */
     searchChats(): void;
