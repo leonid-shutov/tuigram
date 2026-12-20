@@ -25,7 +25,7 @@ const QUOTE_CELLS = 41;
     picture.visible = drawn;
     if (drawn) picture.source = medium.thumb ?? medium.preview ?? undefined;
   }
-  put(label, medium === null || (drawn && medium.type === 'photo') ? '' : Media.label(medium));
+  put(label, view.voice ?? (medium === null || (drawn && medium.type === 'photo') ? '' : Media.label(medium)));
   put(counter, media.length > 1 ? `‹ ${mediumIndex + 1}/${media.length} ›` : '');
   text.content = Entities.paint(message.text, message.entities);
   text.visible = message.text !== '';

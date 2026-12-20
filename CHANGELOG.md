@@ -12,9 +12,10 @@
   thread keeps its own draft. Your own comments can be edited and deleted.
 - New comments show up in an open thread, even in a discussion group you haven't joined, and the
   post's count is fresh when you go back to it.
-- Voice messages play inside tuigram: `Enter` starts one, with its position on the chat's bottom
-  border, and `Enter` on it again pauses it or goes on. It stops when you leave the chat. Where
-  there is no sound device, it opens in your system's player as before.
+- Voice messages play inside tuigram: `Enter` starts one, with a progress bar and its position in
+  its bubble, and `Enter` on it again pauses it or goes on; `h` / `l` skip 5 seconds back or
+  forward. It stops when you leave the chat. Where there is no sound device, it opens in your
+  system's player as before.
 
 ### Fixed
 

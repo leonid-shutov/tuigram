@@ -84,13 +84,17 @@ declare global {
     cacheMedia(media: FileMedia): Promise<string>;
     /** Download a medium and open it in the system's viewer. */
     openMedia(media: FileMedia): Promise<void>;
-    /** Play a voice message in the app, its position on the chat's border; on the one playing,
-     * pause it or go on. It is opened in the system's player instead when it can't play here. */
-    playVoice(media: FileMedia): Promise<void>;
+    /** Play the voice message of the message `key` names (`Message.key`) in the app, its position
+     * in its bubble; on the one playing, pause it or go on. It is opened in the system's player
+     * instead when it can't play here. */
+    playVoice(key: string, media: FileMedia): Promise<void>;
+    /** Move the voice message playing `seconds` on, or back when negative. False, doing nothing,
+     * unless it is the selected message: the key is then the album's. */
+    seekVoice(seconds: number): boolean;
     /** End the voice message playing, or on its way. `enter` and `closeChat` call it: a voice
      * message plays only in the place it was started in. */
     stopVoice(): void;
-    /** The voice message's position, or nothing, on the chat's border. */
+    /** The position of the voice message playing, in its bubble. */
     repaintPlayer(): void;
     /** Save the focused message's file (an album's medium on screen) into the Downloads folder,
      * under the sender's file name, never over a file already there. */

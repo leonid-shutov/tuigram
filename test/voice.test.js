@@ -11,6 +11,12 @@ const { boot, handed } = require('./app.js');
 const VOICE = path.join(__dirname, 'fixtures', 'voice.ogg');
 const FRAMES = 2 * 48000;
 
+// The bubble's line while it plays, `seconds` into the two: a bar of 12 cells, then the clock.
+const playing = (seconds, icon = '▌▌') => {
+  const filled = Math.round((seconds / 2) * 12);
+  return `🎤 ${icon} ${'━'.repeat(filled)}${'─'.repeat(12 - filled)} 0:0${Math.floor(seconds)} / 0:02`;
+};
+
 describe('voice messages', () => {
   let telegram;
   let app;
@@ -35,12 +41,12 @@ describe('voice messages', () => {
     await app.openFirstChat({ selected: '🎤 Voice 0:02' });
   };
 
-  it('plays one with Enter in the app, its position on the border', async () => {
+  it('plays one with Enter in the app, its position in its bubble', async () => {
     await bootWith();
 
     app.press('RETURN');
 
-    await app.waitForText('▶ 0:00 / 0:02');
+    await app.waitForText(playing(0));
     const [stream] = app.sound.streams;
     assert.deepStrictEqual(
       { frames: stream.frames, sampleRate: stream.sampleRate, channels: stream.channels },
@@ -49,56 +55,93 @@ describe('voice messages', () => {
     assert.deepStrictEqual(app.spawned, []);
 
     app.sound.play(1);
-    await app.waitForText('▶ 0:01 / 0:02');
+    await app.waitForText(playing(1));
   });
 
   it('pauses it with Enter, and goes on from there with Enter again', async () => {
     await bootWith();
     app.press('RETURN');
-    await app.waitForText('▶ 0:00 / 0:02');
+    await app.waitForText(playing(0));
     app.sound.play(1.5);
 
     app.press('RETURN');
-    await app.waitForText('⏸ 0:01 / 0:02');
+    await app.waitForText(playing(1.5, '▶\uFE0E '));
     assert.strictEqual(app.sound.playing(), null);
 
     app.press('RETURN');
-    await app.waitForText('▶ 0:01 / 0:02');
+    await app.waitForText(playing(1.5));
     assert.strictEqual(app.sound.playing().frames, FRAMES / 4);
   });
 
-  it('leaves the border once it has played to the end', async () => {
+  it('shows its label again once it has played to the end', async () => {
     await bootWith();
     app.press('RETURN');
-    await app.waitForText('▶ 0:00 / 0:02');
+    await app.waitForText(playing(0));
 
     app.sound.play();
 
-    await app.waitForFrame((frame) => !frame.includes('/ 0:02'));
+    await app.waitForText('🎤 Voice 0:02');
+  });
+
+  it('skips back with h, to the start at the most', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(playing(0));
+    app.sound.play(1.5);
+
+    app.press('h');
+
+    await app.waitForText(playing(0));
+    assert.strictEqual(app.sound.playing().frames, FRAMES);
+  });
+
+  it('skips forward with l, and past the end ends it', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(playing(0));
+
+    app.press('l');
+
+    await app.waitForText('🎤 Voice 0:02');
+    assert.strictEqual(app.sound.playing(), null);
+  });
+
+  it('leaves l to the message selected when that is not the one playing', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(playing(0));
+    app.press('k');
+    await app.waitForFocused('listen to this');
+
+    app.press('l');
+
+    await app.frame();
+    assert.strictEqual(app.sound.streams.length, 1);
+    assert.notStrictEqual(app.sound.playing(), null);
   });
 
   it('stops when the chat is closed', async () => {
     await bootWith();
     app.press('RETURN');
-    await app.waitForText('▶ 0:00 / 0:02');
+    await app.waitForText(playing(0));
 
     app.press('ESCAPE');
 
-    await app.waitForFrame((frame) => !frame.includes('▶'));
+    await app.waitForFrame((frame) => !frame.includes('▌▌'));
     assert.strictEqual(app.sound.playing(), null);
   });
 
   it('stops when another chat is opened', async () => {
     await bootWith();
     app.press('RETURN');
-    await app.waitForText('▶ 0:00 / 0:02');
+    await app.waitForText(playing(0));
 
     app.press('1');
     app.press('j');
     app.press('RETURN');
 
     await app.waitForFocused('call me');
-    await app.waitForFrame((frame) => !frame.includes('▶'));
+    await app.waitForFrame((frame) => !frame.includes('▌▌'));
     assert.strictEqual(app.sound.playing(), null);
   });
 

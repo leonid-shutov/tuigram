@@ -1,10 +1,10 @@
-// The position on the chat's border moves this often while it plays.
+// The position in the bubble moves this often while it plays.
 const POSITION_TICK_MS = 500;
 
 /** @type {Actions['playVoice']} */
-async (media) => {
+async (key, media) => {
   const current = store.player.voice;
-  if (current !== null && current.key === media.fileKey) {
+  if (current !== null && current.key === key) {
     // Still on its way: the Enter that sent for it is all it takes.
     if (current.track === null) return;
     if (current.track.paused) await current.track.resume();
@@ -13,7 +13,7 @@ async (media) => {
   }
   actions.stopVoice();
   /** @type {PlayedVoice} */
-  const voice = { key: media.fileKey, track: null };
+  const voice = { key, track: null };
   store.player.voice = voice;
   const cached = await Result.fromPromise(actions.cacheMedia(media));
   if (store.player.voice !== voice) return;

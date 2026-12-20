@@ -1,3 +1,5 @@
+const SEEK_SECONDS = 5;
+
 /** @type {Commands} */
 ({
   'chat.down': {
@@ -15,6 +17,16 @@
     run: () => ui.chat.first(),
   },
   'chat.last': { title: 'Newest message', hint: 'Newest', run: () => ui.chat.selectLast() },
+  'chat.seekForward': {
+    title: 'Skip voice message 5 s forward',
+    hint: false,
+    run: () => actions.seekVoice(SEEK_SECONDS),
+  },
+  'chat.seekBack': {
+    title: 'Skip voice message 5 s back',
+    hint: false,
+    run: () => actions.seekVoice(-SEEK_SECONDS),
+  },
   'chat.albumNext': {
     title: 'Next picture in album',
     hint: 'Next pic',

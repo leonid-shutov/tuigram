@@ -19,8 +19,8 @@ const startEngine = () => {
   }
 };
 
-// opentui's streams can neither pause nor seek: a pause ends the stream, and going on starts a new
-// one from there. A paused track holds nothing, so stopping one is just pausing it.
+// opentui's streams can neither pause nor seek: a pause or a seek ends the stream, and a new one
+// starts from there. A paused track holds nothing, so stopping one is just pausing it.
 /** @type {typeof Speaker.play} */
 async ({ samples, sampleRate }, onEnd) => {
   // The samples played before the current stream began, and that stream: null while paused.
@@ -32,12 +32,23 @@ async ({ samples, sampleRate }, onEnd) => {
   const played = () =>
     stream === null ? offset : Math.min(samples.length, offset + Number(stream.getStats().framesPlayed));
 
-  const pause = () => {
+  // Ends the stream but keeps the sound device, for a seek to start the next one on.
+  const halt = () => {
     if (stream === null) return;
     offset = played();
     stream.dispose();
     stream = null;
+  };
+
+  const pause = () => {
+    halt();
     engine?.stop();
+  };
+
+  const end = () => {
+    pause();
+    offset = samples.length;
+    onEnd();
   };
 
   const resume = async () => {
@@ -52,10 +63,7 @@ async ({ samples, sampleRate }, onEnd) => {
       })();
       const current = await audio.playStream(body, { format: 'pcm', sampleFormat: 'f32le', sampleRate, channels: 1 });
       const finish = () => {
-        if (stream !== current) return;
-        pause();
-        offset = samples.length;
-        onEnd();
+        if (stream === current) end();
       };
       current.on('ended', finish);
       current.on('error', (error) => {
@@ -66,6 +74,17 @@ async ({ samples, sampleRate }, onEnd) => {
     } finally {
       starting = false;
     }
+  };
+
+  // While a stream is starting, it already took its samples from the old offset.
+  /** @param {number} seconds */
+  const seek = async (seconds) => {
+    if (starting) return;
+    const playing = stream !== null;
+    halt();
+    offset = Math.min(Math.max(Math.round(seconds * sampleRate), 0), samples.length);
+    if (offset === samples.length) return void end();
+    if (playing) await resume();
   };
 
   await resume();
@@ -79,5 +98,6 @@ async ({ samples, sampleRate }, onEnd) => {
     },
     pause,
     resume,
+    seek,
   };
 };

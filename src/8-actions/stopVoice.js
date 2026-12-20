@@ -4,5 +4,5 @@
   if (voice === null) return;
   store.player.voice = null;
   voice.track?.pause();
-  actions.repaintPlayer();
+  ui.chat.paintVoice(voice.key, null);
 };

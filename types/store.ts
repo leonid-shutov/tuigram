@@ -293,8 +293,8 @@ declare global {
   /** The peers store as the rest of the app sees it: read-only but for its mutators. */
   type PeersStore = Omit<PeersStoreSelf, 'presence' | 'timers' | 'typing' | 'lapse' | 'emitter' | 'emit'>;
 
-  /** A voice message being played, by its file's key, and its track once it is downloaded and
-   * decoded. */
+  /** A voice message being played, by its message's `Message.key`, and its track once it is
+   * downloaded and decoded. */
   type PlayedVoice = { key: string; track: Track | null };
 
   /** The voice message playing or paused, or on its way. */

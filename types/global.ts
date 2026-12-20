@@ -418,6 +418,8 @@ declare global {
     /** Lets the sound device go too: a paused track holds nothing, so stopping one is pausing it. */
     pause(): void;
     resume(): Promise<void>;
+    /** To `seconds` in, playing on if it was; past the end it ends, as if played to there. */
+    seek(seconds: number): Promise<void>;
   };
 
   namespace Voice {

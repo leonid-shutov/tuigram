@@ -66,6 +66,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'chat.up': ['k', 'up', '<wheelup>'],
     'chat.first': 'gg',
     'chat.last': 'shift+g',
+    'chat.seekForward': ['l', 'right'],
+    'chat.seekBack': ['h', 'left'],
     'chat.albumNext': ['l', 'right'],
     'chat.albumPrevious': ['h', 'left'],
     'chat.actions': ['space', '<rightclick>'],

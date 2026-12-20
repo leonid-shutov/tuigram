@@ -201,6 +201,8 @@ declare global {
     message: ChatMessage;
     /** Index into `message.media` of the medium on screen. */
     mediumIndex: number;
+    /** What the label says while the bubble's voice message plays; null for the label itself. */
+    voice: string | null;
   };
 
   /** Where the chat's two runs start, as indices into the messages `render` is given (their length
@@ -251,8 +253,9 @@ declare global {
     /** Show `status` at the bottom border's left until `clearStatus`. */
     setStatus(status: string): void;
     clearStatus(): void;
-    /** The voice message playing, after the status; empty for none. */
-    paintPlayer(text: string): void;
+    /** What the bubble of the message `key` names (`Message.key`) shows over its label while its
+     * voice message plays; null puts the label back. */
+    paintVoice(key: string, text: string | null): void;
     /** Show a transient word over the status for `ms`; the status comes back after. */
     flashStatus(status: string, ms?: number): void;
     /** Spin over the status while the open chat loads, after a short delay, until the returned

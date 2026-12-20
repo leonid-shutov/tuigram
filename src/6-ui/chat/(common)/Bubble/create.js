@@ -112,6 +112,7 @@ const nameIn = (message, place) => {
     place,
     message,
     mediumIndex: 0,
+    voice: null,
   };
   box.renderAfter = (buffer) => {
     Bubble.drawComments(view, buffer);
