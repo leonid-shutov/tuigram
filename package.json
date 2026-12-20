@@ -63,10 +63,10 @@
   "devDependencies": {
     "@mtcute/test": "^0.32.9",
     "@mtcute/web": "^0.32.9",
-    "@types/node": "^26.6.11",
-    "eslint": "^10.16.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
     "eslint-config-metarhia": "^10.0.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "typescript": "^7.0.2"
   }
 }
