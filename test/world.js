@@ -19,14 +19,57 @@ const failedRequest = (url) => {
   return request;
 };
 
+// A sound device that plays nothing: it keeps each stream, read to the end, and plays it only as
+// far as a test says. With no device, the engine fails to start, as opentui's does.
+const createSound = (device) => {
+  const streams = [];
+  let started = false;
+  const engine = {
+    isStarted: () => started,
+    start: () => {
+      if (!device) throw new Error('no sound device in this test');
+      started = true;
+      return true;
+    },
+    stop: () => {
+      started = false;
+      return true;
+    },
+    playStream: async (body, { sampleRate, channels }) => {
+      const stream = new EventEmitter();
+      const record = { sampleRate, channels, frames: 0, played: 0, disposed: false, stream };
+      for await (const chunk of body) record.frames += chunk.byteLength / Float32Array.BYTES_PER_ELEMENT / channels;
+      stream.getStats = () => ({ framesPlayed: BigInt(record.played) });
+      stream.dispose = () => {
+        record.disposed = true;
+      };
+      streams.push(record);
+      return stream;
+    },
+  };
+  const playing = () => streams.findLast((record) => !record.disposed) ?? null;
+  return {
+    engine,
+    streams,
+    playing,
+    // As far as `seconds` into the stream playing, or to its end, which it then reports.
+    play: (seconds = Infinity) => {
+      const record = playing();
+      record.played = Math.min(record.frames, Math.round(seconds * record.sampleRate));
+      if (record.played === record.frames) record.stream.emit('ended');
+    },
+  };
+};
+
 /** The test version of bin/world.js: nothing spawned or fetched leaves the process. */
-const createTestWorld = async ({ telegram, width, height }) => {
+const createTestWorld = async ({ telegram, width, height, soundDevice = true }) => {
   const { createTestRenderer } = await import('@opentui/core/testing');
   // The test renderer's setup (frame capture, mock keys), once the app has asked for it.
   const terminal = { setup: null };
   const spawned = [];
   const fetched = [];
   const copied = [];
+  const sound = createSound(soundDevice);
 
   const world = {
     terminal: {
@@ -51,6 +94,7 @@ const createTestWorld = async ({ telegram, width, height }) => {
         }
       },
     },
+    audio: { create: () => sound.engine },
     spawn: (cmd, args, options) => {
       // Copied out of the sandbox's realm (docs/TESTING.md, Gotchas).
       const record = { cmd, args: [...args] };
@@ -68,7 +112,7 @@ const createTestWorld = async ({ telegram, width, height }) => {
     },
   };
 
-  return { world, terminal, spawned, fetched, copied };
+  return { world, terminal, spawned, fetched, copied, sound };
 };
 
 module.exports = { createTestWorld };

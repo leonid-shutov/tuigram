@@ -181,10 +181,12 @@ const createTelegram = async ({ premium = false } = {}) => {
 
   // A document on the account's own data centre, so mtcute fetches it over the main connection.
   // A `name` of null sends it with no file name, as a camera's video comes.
-  const fileMedia = ({ name, mimeType, bytes }) => {
+  // `attributes` are any more the document carries, such as the audio one a voice message has.
+  const fileMedia = ({ name, mimeType, bytes, attributes: extra = [] }) => {
     const id = nextFileId++;
     files.set(id, bytes);
-    const attributes = name === null ? [] : [{ _: 'documentAttributeFilename', fileName: name }];
+    const named = name === null ? [] : [{ _: 'documentAttributeFilename', fileName: name }];
+    const attributes = [...named, ...extra];
     return {
       _: 'messageMediaDocument',
       document: {
@@ -464,6 +466,13 @@ const createTelegram = async ({ premium = false } = {}) => {
 
     // A file in the chat, with `text` as its caption: `{ name, mimeType, bytes }`, `bytes` a Buffer.
     file: (userId, text, file, options) => void addMessage(userId, text, { ...options, media: fileMedia(file) }),
+
+    // A voice message, recorded as Ogg Opus: `bytes` a Buffer, `duration` in seconds.
+    voice: (userId, { bytes, duration }, options) => {
+      const attributes = [{ _: 'documentAttributeAudio', voice: true, duration }];
+      const media = fileMedia({ name: null, mimeType: 'audio/ogg', bytes, attributes });
+      addMessage(userId, '', { ...options, media });
+    },
 
     // A broadcast channel the account follows, among its chats or, with `news`, moved to News.
     // Resolves to its id as the app knows it.

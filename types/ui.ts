@@ -28,6 +28,8 @@ declare global {
     splash: _opentui.TextRenderable;
     /** True in a terminal known to draw `◖` / `◗` as round ends; read at paint time. */
     drawsHalfDiscs: boolean;
+    /** Draw every cell on the next frame, over whatever else wrote to the terminal meanwhile. */
+    repaint(): void;
   };
 
   type ScreenSelf = ScreenModule & {
@@ -249,6 +251,8 @@ declare global {
     /** Show `status` at the bottom border's left until `clearStatus`. */
     setStatus(status: string): void;
     clearStatus(): void;
+    /** The voice message playing, after the status; empty for none. */
+    paintPlayer(text: string): void;
     /** Show a transient word over the status for `ms`; the status comes back after. */
     flashStatus(status: string, ms?: number): void;
     /** Spin over the status while the open chat loads, after a short delay, until the returned

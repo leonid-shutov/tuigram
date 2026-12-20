@@ -12,6 +12,7 @@ const createWorld = async () => {
   return {
     terminal: { createRenderer: (config) => tui.createCliRenderer(config) },
     telegram: { Client: TelegramClient },
+    audio: { create: () => tui.Audio.create({ autoStart: false }) },
     spawn,
     https: { get: https.get },
   };

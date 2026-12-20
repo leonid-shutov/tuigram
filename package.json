@@ -55,7 +55,9 @@
     "@opentui/core": "^0.9.12",
     "@opentui/keymap": "^0.9.12",
     "@opentui/qrcode": "^0.9.12",
+    "codec-parser": "^2.5.0",
     "metautil": "6.0.0-alpha.0",
+    "opus-decoder": "^0.7.12",
     "string-width": "^9.0.0"
   },
   "devDependencies": {

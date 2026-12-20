@@ -81,6 +81,8 @@ declare global {
     '@opentui/keymap': typeof import('@opentui/keymap');
     metautil: typeof import('metautil');
     'string-width': typeof import('string-width').default;
+    'opus-decoder': typeof import('opus-decoder');
+    'codec-parser': typeof import('codec-parser').default;
   };
   /** The subset of `config` that reload.js recomputes in place; see [[config.reload]] below. */
   type ConfigSelf = {
@@ -315,6 +317,8 @@ declare global {
     const fileName: (media: FileMedia, date?: Date | null) => string;
     /** One-line label for a medium with no caption of its own — 📷 Photo, 🎬 GIF, etc. */
     const label: (media: Media) => string;
+    /** A length of time as a clock shows it: 0:07, 12:30. */
+    const time: (seconds: number) => string;
   }
 
   const LinkedDialogs: { from: (dialogs: Dialog[]) => import('./domain').LinkedDialogsHandle };
@@ -402,6 +406,31 @@ declare global {
     const touch: (path: string) => Promise<boolean>;
   }
 
+  /** Mono sound, as opentui plays it. */
+  type Pcm = { samples: Float32Array; sampleRate: number };
+
+  /** A sound playing, or paused, on the one sound device. */
+  type Track = {
+    readonly duration: number;
+    /** Seconds into the sound. */
+    readonly position: number;
+    readonly paused: boolean;
+    /** Lets the sound device go too: a paused track holds nothing, so stopping one is pausing it. */
+    pause(): void;
+    resume(): Promise<void>;
+  };
+
+  namespace Voice {
+    /** A voice message's Ogg Opus file as mono PCM. Rejects when it holds no Opus audio. */
+    const decode: (file: string) => Promise<Pcm>;
+  }
+
+  namespace Speaker {
+    /** Starts playing `pcm`, and calls `onEnd` once it has played to the end. Rejects when there
+     * is no sound device, and keeps rejecting after the first time. */
+    const play: (pcm: Pcm, onEnd: () => void) => Promise<Track>;
+  }
+
   /** Shared by `OS/notify.js` and `OS/open.js`: fire a child off and stop caring about it. */
   const spawnDetached: (tag: string, cmd: string, args: string[], env?: Record<string, string> | null) => void;
 
@@ -455,6 +484,7 @@ declare global {
     telegram: { Client: typeof TelegramClient };
     spawn: typeof _child_process.spawn;
     https: { get: typeof _https.get };
+    audio: { create: () => _opentui.Audio };
   };
 
   /** A generic never-rejecting HTTPS GET, with no knowledge of what it's fetching — used by

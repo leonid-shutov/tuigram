@@ -53,6 +53,8 @@ module.exports = [
         Fetch: true,
         Engines: true,
         Cache: true,
+        Voice: true,
+        Speaker: true,
 
         // Update common
         Update: true,

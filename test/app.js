@@ -26,7 +26,7 @@ const inherit = (proto, props) =>
   Object.create(proto, Object.fromEntries(Object.entries(props).map(([key, value]) => [key, { value }])));
 
 /** The whole app in a test world (docs/TESTING.md). */
-const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null }) => {
+const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null, soundDevice = true }) => {
   const home = await fsp.mkdtemp(path.join(os.tmpdir(), 'tuigram-test-'));
   const removeHome = () => fsp.rm(home, { recursive: true, force: true, maxRetries: 5 });
   if (config !== null) {
@@ -34,7 +34,12 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     await fsp.mkdir(configDir, { recursive: true });
     await fsp.writeFile(path.join(configDir, 'config.json'), JSON.stringify(config));
   }
-  const { world, terminal, spawned, fetched, copied } = await createTestWorld({ telegram, width, height });
+  const { world, terminal, spawned, fetched, copied, sound } = await createTestWorld({
+    telegram,
+    width,
+    height,
+    soundDevice,
+  });
 
   const logs = [];
   const log = (...args) => void logs.push(format(...args));
@@ -131,6 +136,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     spawned,
     fetched,
     copied,
+    sound,
     logs,
     sandbox: context,
     frame,
