@@ -26,6 +26,7 @@ screen.wrapper.add(
       ui.picker.component,
       ui.choice.component,
       ui.filePicker.component,
+      ui.viewer.component,
       ui.errors.component,
     ],
   }),

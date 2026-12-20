@@ -888,7 +888,17 @@ declare global {
   type KeymapModule = {
     engine: KeymapEngine;
     commands: Record<
-      'app' | 'news' | 'dialogs' | 'folders' | 'openChat' | 'chat' | 'prompt' | 'picker' | 'choice' | 'filePicker',
+      | 'app'
+      | 'news'
+      | 'dialogs'
+      | 'folders'
+      | 'openChat'
+      | 'chat'
+      | 'prompt'
+      | 'picker'
+      | 'choice'
+      | 'filePicker'
+      | 'viewer',
       Commands
     > & {
       message: MessageCommands;
@@ -908,7 +918,8 @@ declare global {
       | 'picker'
       | 'choice'
       | 'filePickerBrowse'
-      | 'filePickerFilter',
+      | 'filePickerFilter'
+      | 'viewer',
       readonly KeymapBinding[]
     >;
     /** What `section` can reach — its own groups and the app's — in declared order. */
@@ -999,6 +1010,7 @@ declare global {
       PickerSelf &
       ChoiceSelf &
       FilePickerSelf &
+      ViewerSection &
       HintsSelf &
       ErrorsSelf &
       UpdateSelf &

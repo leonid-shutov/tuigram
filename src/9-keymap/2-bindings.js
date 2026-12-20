@@ -112,6 +112,12 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'choice.close': ['escape', '<clickoutside>'],
   }),
 
+  viewer: group({
+    'viewer.albumNext': ['l', 'right'],
+    'viewer.albumPrevious': ['h', 'left'],
+    'viewer.close': ['escape', '<clickoutside>'],
+  }),
+
   // The picker is modal, netrw-style: these navigate, and `/` opens the filter. The filter layer
   // below deliberately claims almost nothing, so every printable key falls through to the
   // renderable and lands in the filter.

@@ -5,6 +5,7 @@
   // An album opens the medium on screen.
   const medium = ui.chat.selectedMedium;
   if (medium !== null && !message.pending && Media.isOpenable(medium)) {
+    if (medium.type === 'photo' && config.imageProtocol !== 'off') return void actions.openViewer();
     const kind = Media.playable(medium);
     if (kind !== null) return void actions.play(Message.key(message), medium, kind);
     return void actions.openMedia(medium);

@@ -176,6 +176,12 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
       app.press('RETURN');
       await app.waitForFocused(selected);
     },
+    // An element of the screen by its id, as opentui's tree has it: for what the frame can't
+    // show in characters, such as which picture an image draws.
+    element: async (id) => {
+      await terminal.setup.renderOnce();
+      return terminal.setup.renderer.root.findDescendantById(id) ?? null;
+    },
     // The selected chat's row in the chat list, its first line as shown: unread count, emoji, name.
     selectedChat: async () => {
       await terminal.setup.renderOnce();

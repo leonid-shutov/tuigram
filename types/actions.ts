@@ -2,7 +2,7 @@ import * as _opentui from '@opentui/core';
 import { InboxUnread, ListedPlace, Message, Place, Presence, Stream } from './domain';
 
 declare global {
-  type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker';
+  type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker' | 'viewer';
 
   // ── 7-navigation ──────────────────────────────────────────────────────────────────────
   type Navigation = {
@@ -102,6 +102,11 @@ declare global {
     /** Enter on the focused message: its medium; else its text when that is nothing but an http(s)
      * link; else a link in it, confirmed first, or picked from a list when there are several. */
     openSelected(): void;
+    /** Show the focused message's photo (an album's medium on screen) over the app: its thumbnail
+     * at once, the photo itself once downloaded. */
+    openViewer(): Promise<void>;
+    /** Show the album's picture `step` away in the viewer, and in the bubble under it. */
+    flipViewer(step: number): void;
     /** Ask before opening `link`: where it goes, then open it or copy it. */
     confirmLink(link: { label: string; url: string }): void;
     /** Show a chat and focus it; one not open yet opens on its first unread message, under the

@@ -1,4 +1,4 @@
-/** @type {[SectionName, string][]} */
+/** @type {['dialogs' | 'chat' | 'messagePrompt', string][]} */
 const PANES = [
   ['dialogs', 'app.focusDialogs'],
   ['chat', 'app.focusChat'],

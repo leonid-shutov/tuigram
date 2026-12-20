@@ -88,6 +88,13 @@ void keymap.engine.registerLayer({
 });
 
 void keymap.engine.registerLayer({
+  target: ui.viewer.component,
+  targetMode: 'focus-within',
+  commands: named(commands.viewer),
+  bindings: bindings.viewer,
+});
+
+void keymap.engine.registerLayer({
   target: ui.filePicker.component,
   targetMode: 'focus-within',
   enabled: () => !ui.filePicker.filtering,

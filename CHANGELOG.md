@@ -21,6 +21,10 @@
 - Video messages play inside tuigram too, in their bubble, with the same player and keys. With no
   sound device, they play without sound.
 - GIFs play in their bubble the same way, once through, with `Enter`.
+- `Enter` on a photo opens it large, in a card over the dimmed app; `h` / `l` flip an album there,
+  and `Esc` goes back to the chat. It shows the
+  chat's thumbnail at once and the full photo once it is in. With pictures off, photos open in your
+  system's viewer as before.
 - In kitty, pictures and video frames go to the terminal through temporary files, so a playing
   video takes about a third of the CPU it did.
 

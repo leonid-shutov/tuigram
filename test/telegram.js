@@ -112,7 +112,15 @@ const createTelegram = async ({ premium = false } = {}) => {
   const addMessage = (
     chatId,
     text,
-    { out = false, replyTo = null, forwardedFrom = null, media = null, entities = null, comments = null } = {},
+    {
+      out = false,
+      replyTo = null,
+      forwardedFrom = null,
+      media = null,
+      entities = null,
+      comments = null,
+      groupedId = null,
+    } = {},
   ) => {
     const isChannel = channels.has(chatId);
     const message = {
@@ -129,6 +137,7 @@ const createTelegram = async ({ premium = false } = {}) => {
       fwdFrom: forwardedFrom ?? undefined,
       media: media ?? undefined,
       entities: entities ?? undefined,
+      groupedId: groupedId === null ? undefined : Long.fromNumber(groupedId),
       replies:
         comments === null ? undefined : { _: 'messageReplies', comments: true, replies: comments, repliesPts: 0 },
     };
@@ -371,7 +380,8 @@ const createTelegram = async ({ premium = false } = {}) => {
     },
     // A document's bytes, `limit` at a time from `offset`; a short part tells mtcute it has them all.
     'upload.getFile': ({ location, offset, limit }) => {
-      const bytes = files.get(location.id.toNumber());
+      const id = location.id.toNumber();
+      const bytes = files.get(location._ === 'inputPhotoFileLocation' ? `${id}:${location.thumbSize}` : id);
       const from = Number(offset);
       return {
         _: 'upload.file',
@@ -480,6 +490,28 @@ const createTelegram = async ({ premium = false } = {}) => {
       const attributes = [{ _: 'documentAttributeVideo', roundMessage: true, duration, w: size, h: size }];
       const media = fileMedia({ name: null, mimeType: 'video/mp4', bytes, attributes });
       addMessage(userId, '', { ...options, media });
+    },
+
+    // A photo: `bytes` the JPEG itself, `thumb` the smaller one the chat shows, both Buffers.
+    // Photos sharing a `groupedId` make an album.
+    photo: (userId, { bytes, thumb, width, height, caption = '', groupedId = null }, options) => {
+      const id = nextFileId++;
+      files.set(`${id}:x`, thumb);
+      files.set(`${id}:y`, bytes);
+      const sizes = [
+        { _: 'photoSize', type: 'x', w: width / 2, h: height / 2, size: thumb.length },
+        { _: 'photoSize', type: 'y', w: width, h: height, size: bytes.length },
+      ];
+      const photo = {
+        _: 'photo',
+        id: Long.fromNumber(id),
+        accessHash: Long.fromNumber(id),
+        fileReference: new Uint8Array(0),
+        date: client.getNextDate(),
+        sizes,
+        dcId: client.dcId ?? 2,
+      };
+      addMessage(userId, caption, { ...options, groupedId, media: { _: 'messageMediaPhoto', photo } });
     },
 
     // A GIF as Telegram sends one: a silent MP4, `bytes` a Buffer, `duration` in seconds. `legacy`,

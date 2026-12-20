@@ -151,6 +151,8 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
   rather have the monkey)
 - Inline photo and video thumbnails — the stripped thumbnail travels inside the message and draws
   instantly, then an 800px version downloads in the background; albums flip with `h` / `l`
+- `Enter` on a photo opens it large, over the dimmed app; `h` / `l` flip an album there too, and
+  `Esc` goes back
 - Rich previews for ~18 media types, in the chat list and in the message pane
 - Voice messages, video messages, GIFs and MP3/FLAC audio play in the app, with a progress bar in
   their bubble; `h` / `l` skip 5 seconds

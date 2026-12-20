@@ -1,5 +1,5 @@
 /** @type {SectionName[]} */
-const SECTIONS = ['dialogs', 'chat', 'messagePrompt', 'picker', 'choice', 'filePicker'];
+const SECTIONS = ['dialogs', 'chat', 'messagePrompt', 'picker', 'choice', 'filePicker', 'viewer'];
 
 /** @type {Navigation['selectContaining']} */
 (renderable) => {

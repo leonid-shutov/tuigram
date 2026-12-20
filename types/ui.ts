@@ -446,6 +446,19 @@ declare global {
 
   type ChoiceSelf = ChoiceSection & Emitting & { choosing: ChoiceRequest<any> | null };
 
+  // ── 6-ui/viewer ───────────────────────────────────────────────────────────────────────
+  /** A photo in a card over the dimmed app, its place in the album below. */
+  type ViewerSection = Omit<Section, 'setLabel'> & {
+    image: _opentui.ImageRenderable;
+    /** The photo's border, shaped like the photo. */
+    card: _opentui.BoxRenderable;
+    /** The shade over the app, the card in its middle. */
+    component: _opentui.BoxRenderable;
+    /** Draw `medium` of `message`, from `source`, the file or bytes of its picture; with no source
+     * yet, an empty card. */
+    show(message: ChatMessage, medium: ImageMedia, source: string | Uint8Array | null): void;
+  };
+
   // ── 6-ui/filePicker ───────────────────────────────────────────────────────────────────
   type FilePickerSection = Section & {
     list: FilePickerRenderable;
@@ -544,6 +557,7 @@ declare global {
     const picker: PickerSection;
     const choice: ChoiceSection;
     const filePicker: FilePickerSection;
+    const viewer: ViewerSection;
     const hints: HintsSection;
     const errors: ErrorsSection;
     const updateNotification: UpdateSection;

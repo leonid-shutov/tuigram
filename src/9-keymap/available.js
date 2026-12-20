@@ -6,6 +6,7 @@ const GROUPS = {
   picker: ['picker'],
   choice: ['choice'],
   filePicker: ['filePicker'],
+  viewer: ['viewer'],
 };
 
 /** @param {import('@opentui/keymap').KeySequencePart} part */
