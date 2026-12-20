@@ -3,6 +3,8 @@ const POSITION_TICK_MS = 500;
 
 /** @param {string} key @param {Playable} kind @param {string} file @param {() => void} onEnd */
 const start = async (key, kind, file, onEnd) => {
+  // A GIF has no sound: it needs no sound device, and plays where there is none.
+  if (kind === 'gif') return ui.chat.playVideo(key, file, false, onEnd);
   if (kind === 'round') return ui.chat.playVideo(key, file, Speaker.hasDevice(), onEnd);
   const sound = kind === 'opus' ? await Sound.opus(file) : await Sound.frames(file, kind);
   return Speaker.play(sound, onEnd);

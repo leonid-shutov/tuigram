@@ -1,5 +1,4 @@
-// A video message plays over its thumbnail, in the picture's place and size. opentui draws its
-// frames in block glyphs, at the cell grid's resolution, not as a picture.
+// A video message or a GIF plays over its thumbnail, in the picture's place and size.
 /** @type {ChatSection['playVideo']} */
 (key, file, audio, onEnd) => {
   const view = self.views.get(key);

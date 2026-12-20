@@ -482,6 +482,18 @@ const createTelegram = async ({ premium = false } = {}) => {
       addMessage(userId, '', { ...options, media });
     },
 
+    // A GIF as Telegram sends one: a silent MP4, `bytes` a Buffer, `duration` in seconds. `legacy`,
+    // a GIF file itself, as old clients sent them.
+    gif: (userId, { bytes, duration, width, height, legacy = false }, options) => {
+      const size = legacy
+        ? { _: 'documentAttributeImageSize', w: width, h: height }
+        : { _: 'documentAttributeVideo', nosound: true, duration, w: width, h: height };
+      const attributes = [size, { _: 'documentAttributeAnimated' }];
+      const name = legacy ? 'animation.gif' : 'animation.mp4';
+      const media = fileMedia({ name, mimeType: legacy ? 'image/gif' : 'video/mp4', bytes, attributes });
+      addMessage(userId, '', { ...options, media });
+    },
+
     // An audio file, such as a song: `bytes` a Buffer, `duration` in seconds.
     audio: (userId, { bytes, duration, mimeType, name, title = null, performer = null }, options) => {
       const attributes = [{ _: 'documentAttributeAudio', voice: false, duration, title, performer }];

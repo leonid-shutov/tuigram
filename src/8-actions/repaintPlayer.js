@@ -15,9 +15,11 @@ const PAUSE = '▌▌';
   const bar = '━'.repeat(filled) + '─'.repeat(BAR_CELLS - filled);
   const time = `${Media.time(track.position)} / ${Media.time(track.duration)}`;
   const line = `${track.paused ? PLAY : PAUSE} ${bar} ${time}`;
-  // A song's label names it, so the player goes under it; a voice or video message's is only its
-  // length, which the line says better.
+  // A song's label names it, so the player goes under it; a voice or video message's or a GIF's is
+  // only its length, which the line says better.
   const media = playing.media;
   if (media.type === 'audio') return void ui.chat.paintPlayer(playing.key, `${Media.label(media)}\n${line}`);
-  ui.chat.paintPlayer(playing.key, `${media.type === 'voice' ? '🎤' : '🎥'} ${line}`);
+  if (media.type === 'voice') return void ui.chat.paintPlayer(playing.key, `🎤 ${line}`);
+  const icon = media.type === 'video' && media.isAnimation ? '🎬' : '🎥';
+  ui.chat.paintPlayer(playing.key, `${icon} ${line}`);
 };

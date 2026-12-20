@@ -16,13 +16,16 @@
   its bubble, and `Enter` on it again pauses it or goes on; `h` / `l` skip 5 seconds back or
   forward. It stops when you leave the chat. Where there is no sound device, it opens in your
   system's player as before.
+- Audio files in MP3 or FLAC play inside tuigram too, the same way, with the player under the
+  song's name. Others, such as M4A, still open in your system's player.
+- Video messages play inside tuigram too, in their bubble, with the same player and keys. With no
+  sound device, they play without sound.
+- GIFs play in their bubble the same way, once through, with `Enter`.
+- In kitty, pictures and video frames go to the terminal through temporary files, so a playing
+  video takes about a third of the CPU it did.
 
 ### Fixed
 
-- Audio files in MP3 or FLAC play inside tuigram too, the same way, with the player under the
-  song's name. Others, such as M4A, still open in your system's player.
-- Video messages play inside tuigram too, in their bubble, drawn in block characters, with the
-  same player and keys. With no sound device, they play without sound.
 - A post deleted while News is open disappears from it, as it does from its channel.
 
 ## [1.10.0] - 2026-12-13

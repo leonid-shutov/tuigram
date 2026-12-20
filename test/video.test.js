@@ -117,3 +117,56 @@ describe('video messages', () => {
     assert.deepStrictEqual(app.spawned, []);
   });
 });
+
+// One second of a test pattern, 64 by 48 pixels, H.264 with no sound: a GIF as Telegram sends one.
+const GIF = path.join(__dirname, 'fixtures', 'gif.mp4');
+
+describe('GIFs', () => {
+  let telegram;
+  let app;
+
+  afterEach(async () => {
+    await app?.stop();
+    assert.deepStrictEqual(telegram.unanswered, []);
+  });
+
+  const bootWith = async ({ legacy = false, ...options } = {}) => {
+    telegram = await createTelegram();
+    const ann = await telegram.user({ firstName: 'Ann' });
+    telegram.message(ann, 'look at this');
+    telegram.gif(ann, { bytes: await fsp.readFile(GIF), duration: 1, width: 64, height: 48, legacy });
+    telegram.read(ann);
+    app = await boot({ telegram, ...options });
+    await app.openFirstChat({ selected: '🎬 GIF' });
+  };
+
+  it('plays one with Enter in its bubble, without sound, even with no sound device', async () => {
+    await bootWith({ soundDevice: false });
+
+    app.press('RETURN');
+
+    await app.waitForText('🎬 ▌▌ ');
+    const [{ audio, video }] = app.videos;
+    assert.strictEqual(audio, false);
+    assert.ok(video.playing);
+    assert.deepStrictEqual(app.spawned, []);
+  });
+
+  it('gives its place back to the picture once it has played to the end', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText('🎬 ▌▌ ');
+
+    await app.waitFor(() => app.videos[0].video.isDestroyed);
+    await app.waitForFrame((frame) => !frame.includes('🎬 ▌▌') && !frame.includes('🎬 ▶'));
+  });
+
+  it('opens a GIF file itself in the system viewer', async () => {
+    await bootWith({ legacy: true });
+
+    app.press('RETURN');
+
+    await app.waitFor(() => app.spawned.length === 1);
+    assert.deepStrictEqual(app.videos, []);
+  });
+});
