@@ -21,6 +21,8 @@
 
 - Audio files in MP3 or FLAC play inside tuigram too, the same way, with the player under the
   song's name. Others, such as M4A, still open in your system's player.
+- Video messages play inside tuigram too, in their bubble, drawn in block characters, with the
+  same player and keys. With no sound device, they play without sound.
 - A post deleted while News is open disappears from it, as it does from its channel.
 
 ## [1.10.0] - 2026-12-13

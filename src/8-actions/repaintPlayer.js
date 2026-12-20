@@ -8,14 +8,16 @@ const PAUSE = '▌▌';
 
 /** @type {Actions['repaintPlayer']} */
 () => {
-  const sound = store.player.sound;
-  if (sound === null || sound.track === null) return;
-  const track = sound.track;
+  const playing = store.player.playing;
+  if (playing === null || playing.track === null) return;
+  const track = playing.track;
   const filled = track.duration > 0 ? Math.round((track.position / track.duration) * BAR_CELLS) : 0;
   const bar = '━'.repeat(filled) + '─'.repeat(BAR_CELLS - filled);
   const time = `${Media.time(track.position)} / ${Media.time(track.duration)}`;
   const line = `${track.paused ? PLAY : PAUSE} ${bar} ${time}`;
-  // A voice message's label is only its length, which the line says better; a song's names it.
-  const media = sound.media;
-  ui.chat.paintPlayer(sound.key, media.type === 'voice' ? `🎤 ${line}` : `${Media.label(media)}\n${line}`);
+  // A song's label names it, so the player goes under it; a voice or video message's is only its
+  // length, which the line says better.
+  const media = playing.media;
+  if (media.type === 'audio') return void ui.chat.paintPlayer(playing.key, `${Media.label(media)}\n${line}`);
+  ui.chat.paintPlayer(playing.key, `${media.type === 'voice' ? '🎤' : '🎥'} ${line}`);
 };

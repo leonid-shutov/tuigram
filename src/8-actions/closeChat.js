@@ -4,8 +4,8 @@
 () => {
   const left = store.chat.place;
   if (left === null) return;
-  // A sound plays only in the place it was started in, as in `enter`.
-  actions.stopSound();
+  // A sound or video message plays only in the place it was started in, as in `enter`.
+  actions.stopPlaying();
   // Ahead of the store, as in `enter`, so what is uncovered renders against a cleared selection.
   ui.chat.open();
   store.chat.close();

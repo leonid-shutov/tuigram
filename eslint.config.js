@@ -80,6 +80,7 @@ module.exports = [
         theme: true,
         Component: true,
         Box: true,
+        Video: true,
         Text: true,
         QRCode: true,
         FilePicker: true,

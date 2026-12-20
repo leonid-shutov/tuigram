@@ -320,7 +320,7 @@ declare global {
     /** A length of time as a clock shows it: 0:07, 12:30. */
     const time: (seconds: number) => string;
     /** How the app plays `media` itself; null for what it leaves to the system's player. */
-    const soundFormat: (media: FileMedia) => SoundFormat | null;
+    const playable: (media: FileMedia) => Playable | null;
   }
 
   const LinkedDialogs: { from: (dialogs: Dialog[]) => import('./domain').LinkedDialogsHandle };
@@ -408,8 +408,9 @@ declare global {
     const touch: (path: string) => Promise<boolean>;
   }
 
-  /** What the app plays itself: a voice message's Ogg Opus, or an audio file's MP3 or FLAC. */
-  type SoundFormat = 'opus' | 'mp3' | 'flac';
+  /** What the app plays itself: a voice message's Ogg Opus, an audio file's MP3 or FLAC, or a
+   * round video message. */
+  type Playable = 'opus' | 'mp3' | 'flac' | 'round';
 
   /** A sound opentui can play from any point: `from` gives what to stream to start at `seconds`,
    * and where that really starts, as near before it as the sound allows. */
@@ -433,6 +434,8 @@ declare global {
     resume(): Promise<void>;
     /** To `seconds` in, playing on if it was; past the end it ends, as if played to there. */
     seek(seconds: number): Promise<void>;
+    /** For good: what it holds goes. */
+    stop(): void;
   };
 
   namespace Sound {
@@ -445,6 +448,11 @@ declare global {
   }
 
   namespace Speaker {
+    /** The app's one sound engine. `start` throws when there is no sound device, and keeps
+     * throwing after the first time, ALSA's complaints repainted over. */
+    const engine: { start(): _opentui.Audio; stop(): void };
+    /** Whether there is a sound device, for what opens one itself, such as a video. */
+    const hasDevice: () => boolean;
     /** Starts playing `sound`, and calls `onEnd` once it has played to the end. Rejects when there
      * is no sound device, and keeps rejecting after the first time. */
     const play: (sound: Sound, onEnd: () => void) => Promise<Track>;
@@ -504,6 +512,7 @@ declare global {
     spawn: typeof _child_process.spawn;
     https: { get: typeof _https.get };
     audio: { create: () => _opentui.Audio };
+    video: { Renderable: typeof _opentui.VideoRenderable };
   };
 
   /** A generic never-rejecting HTTPS GET, with no knowledge of what it's fetching — used by

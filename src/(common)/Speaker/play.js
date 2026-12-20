@@ -1,24 +1,3 @@
-// One engine for the app, made on the first sound and started only while a sound plays: a started
-// engine holds the sound device. Where there is no device, starting fails, with ALSA's complaints
-// written straight over the screen; the failure is kept, so that happens once.
-/** @type {import('@opentui/core').Audio | null} */
-let engine = null;
-/** @type {unknown} */
-let failure = null;
-
-const startEngine = () => {
-  if (failure !== null) throw failure;
-  try {
-    engine ??= world.audio.create();
-    if (!engine.start()) throw new Error('the sound device did not start');
-    return engine;
-  } catch (error) {
-    failure = error;
-    screen.repaint();
-    throw error;
-  }
-};
-
 // opentui's streams can neither pause nor seek: a pause or a seek ends the stream, and a new one
 // starts from there. A paused track holds nothing, so stopping one is just pausing it.
 /** @type {typeof Speaker.play} */
@@ -46,7 +25,7 @@ async (sound, onEnd) => {
 
   const pause = () => {
     halt();
-    engine?.stop();
+    Speaker.engine.stop();
   };
 
   const end = () => {
@@ -59,7 +38,7 @@ async (sound, onEnd) => {
     if (stream !== null || starting) return;
     starting = true;
     try {
-      const audio = startEngine();
+      const audio = Speaker.engine.start();
       // All that is left, in one piece: opentui writes it out as fast as the device takes it.
       const part = sound.from(start);
       start = part.seconds;
@@ -104,5 +83,6 @@ async (sound, onEnd) => {
     pause,
     resume,
     seek,
+    stop: pause,
   };
 };

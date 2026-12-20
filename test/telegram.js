@@ -474,6 +474,14 @@ const createTelegram = async ({ premium = false } = {}) => {
       addMessage(userId, '', { ...options, media });
     },
 
+    // A round video message, as Telegram records one: an MP4 `bytes`, `size` pixels square,
+    // `duration` in seconds.
+    roundVideo: (userId, { bytes, duration, size }, options) => {
+      const attributes = [{ _: 'documentAttributeVideo', roundMessage: true, duration, w: size, h: size }];
+      const media = fileMedia({ name: null, mimeType: 'video/mp4', bytes, attributes });
+      addMessage(userId, '', { ...options, media });
+    },
+
     // An audio file, such as a song: `bytes` a Buffer, `duration` in seconds.
     audio: (userId, { bytes, duration, mimeType, name, title = null, performer = null }, options) => {
       const attributes = [{ _: 'documentAttributeAudio', voice: false, duration, title, performer }];

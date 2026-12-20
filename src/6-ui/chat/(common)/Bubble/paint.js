@@ -22,7 +22,8 @@ const QUOTE_CELLS = 41;
   const medium = media[mediumIndex] ?? null;
   const drawn = picture !== null && Media.isImage(medium);
   if (picture !== null) {
-    picture.visible = drawn;
+    // A video playing has the picture's place.
+    picture.visible = drawn && view.video === null;
     if (drawn) picture.source = medium.thumb ?? medium.preview ?? undefined;
   }
   put(label, view.player ?? (medium === null || (drawn && medium.type === 'photo') ? '' : Media.label(medium)));

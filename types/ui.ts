@@ -201,8 +201,10 @@ declare global {
     message: ChatMessage;
     /** Index into `message.media` of the medium on screen. */
     mediumIndex: number;
-    /** What the label says while the bubble's sound plays; null for the label itself. */
+    /** What the label says while the bubble's sound or video plays; null for the label itself. */
     player: string | null;
+    /** The video message playing over the picture, in its place. */
+    video: _opentui.VideoRenderable | null;
   };
 
   /** Where the chat's two runs start, as indices into the messages `render` is given (their length
@@ -256,6 +258,10 @@ declare global {
     /** What the bubble of the message `key` names (`Message.key`) shows over its label while its
      * sound plays; null puts the label back. */
     paintPlayer(key: string, text: string | null): void;
+    /** Play the video message `file` over the picture of the bubble of the message `key` names,
+     * with its sound when `audio`; `onEnd` once it has played to the end. Rejects when the bubble
+     * has no picture, or the video can't be opened. */
+    playVideo(key: string, file: string, audio: boolean, onEnd: () => void): Promise<Track>;
     /** Show a transient word over the status for `ms`; the status comes back after. */
     flashStatus(status: string, ms?: number): void;
     /** Spin over the status while the open chat loads, after a short delay, until the returned

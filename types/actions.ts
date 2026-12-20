@@ -84,17 +84,17 @@ declare global {
     cacheMedia(media: FileMedia): Promise<string>;
     /** Download a medium and open it in the system's viewer. */
     openMedia(media: FileMedia): Promise<void>;
-    /** Play the sound of the message `key` names (`Message.key`) in the app, its position in its
-     * bubble; on the one playing, pause it or go on. It is opened in the system's player instead
-     * when it can't play here. */
-    playSound(key: string, media: FileMedia, format: SoundFormat): Promise<void>;
-    /** Move the sound playing `seconds` on, or back when negative. False, doing nothing, unless it
+    /** Play the sound or video message of the message `key` names (`Message.key`) in the app, its
+     * position in its bubble; on the one playing, pause it or go on. It is opened in the system's
+     * player instead when it can't play here. */
+    play(key: string, media: FileMedia, kind: Playable): Promise<void>;
+    /** Move what is playing `seconds` on, or back when negative. False, doing nothing, unless it
      * is the selected message's: the key is then the album's. */
-    seekSound(seconds: number): boolean;
-    /** End the sound playing, or on its way. `enter` and `closeChat` call it: a sound plays only
-     * in the place it was started in. */
-    stopSound(): void;
-    /** The position of the sound playing, in its bubble. */
+    seekPlaying(seconds: number): boolean;
+    /** End what is playing, or on its way. `enter` and `closeChat` call it: it plays only in the
+     * place it was started in. */
+    stopPlaying(): void;
+    /** The position of what is playing, in its bubble. */
     repaintPlayer(): void;
     /** Save the focused message's file (an album's medium on screen) into the Downloads folder,
      * under the sender's file name, never over a file already there. */

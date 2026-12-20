@@ -91,6 +91,16 @@ const createTestWorld = async ({ telegram, width, height, soundDevice = true }) 
   const fetched = [];
   const copied = [];
   const sound = createSound(soundDevice);
+  // Real videos, decoded and drawn, but never with sound: a test opens no sound device. Each keeps
+  // whether the app asked for its sound.
+  const { VideoRenderable } = await import('@opentui/core');
+  const videos = [];
+  class TestVideo extends VideoRenderable {
+    constructor(ctx, options) {
+      super(ctx, { ...options, audio: false });
+      videos.push({ audio: options.audio, video: this });
+    }
+  }
 
   const world = {
     terminal: {
@@ -116,6 +126,7 @@ const createTestWorld = async ({ telegram, width, height, soundDevice = true }) 
       },
     },
     audio: { create: () => sound.engine },
+    video: { Renderable: TestVideo },
     spawn: (cmd, args, options) => {
       // Copied out of the sandbox's realm (docs/TESTING.md, Gotchas).
       const record = { cmd, args: [...args] };
@@ -133,7 +144,7 @@ const createTestWorld = async ({ telegram, width, height, soundDevice = true }) 
     },
   };
 
-  return { world, terminal, spawned, fetched, copied, sound };
+  return { world, terminal, spawned, fetched, copied, sound, videos };
 };
 
 module.exports = { createTestWorld };

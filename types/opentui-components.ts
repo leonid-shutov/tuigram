@@ -146,6 +146,7 @@ declare global {
 
   const Box: ComponentFactory<_opentui.BoxOptions, _opentui.BoxRenderable>;
   const Image: ComponentFactory<_opentui.ImageRenderableOptions, _opentui.ImageRenderable>;
+  const Video: ComponentFactory<_opentui.VideoRenderableOptions, _opentui.VideoRenderable>;
   const Input: ComponentFactory<_opentui.InputRenderableOptions, _opentui.InputRenderable>;
   const Select: ComponentFactory<_opentui.SelectRenderableOptions, _opentui.SelectRenderable> & {
     /**

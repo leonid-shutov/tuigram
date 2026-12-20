@@ -113,6 +113,7 @@ const nameIn = (message, place) => {
     message,
     mediumIndex: 0,
     player: null,
+    video: null,
   };
   box.renderAfter = (buffer) => {
     Bubble.drawComments(view, buffer);

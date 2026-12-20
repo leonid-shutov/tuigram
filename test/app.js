@@ -34,7 +34,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     await fsp.mkdir(configDir, { recursive: true });
     await fsp.writeFile(path.join(configDir, 'config.json'), JSON.stringify(config));
   }
-  const { world, terminal, spawned, fetched, copied, sound } = await createTestWorld({
+  const { world, terminal, spawned, fetched, copied, sound, videos } = await createTestWorld({
     telegram,
     width,
     height,
@@ -137,6 +137,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     fetched,
     copied,
     sound,
+    videos,
     logs,
     sandbox: context,
     frame,

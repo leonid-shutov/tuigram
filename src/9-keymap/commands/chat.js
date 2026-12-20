@@ -20,12 +20,12 @@ const SEEK_SECONDS = 5;
   'chat.seekForward': {
     title: 'Skip 5 s forward',
     hint: false,
-    run: () => actions.seekSound(SEEK_SECONDS),
+    run: () => actions.seekPlaying(SEEK_SECONDS),
   },
   'chat.seekBack': {
     title: 'Skip 5 s back',
     hint: false,
-    run: () => actions.seekSound(-SEEK_SECONDS),
+    run: () => actions.seekPlaying(-SEEK_SECONDS),
   },
   'chat.albumNext': {
     title: 'Next picture in album',
