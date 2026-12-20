@@ -92,6 +92,7 @@ module.exports = [
         Media: true,
         Emoji: true,
         Quote: true,
+        Clip: true,
         Entities: true,
         Sender: true,
         Option: true,

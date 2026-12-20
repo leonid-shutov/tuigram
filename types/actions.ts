@@ -107,6 +107,8 @@ declare global {
     openViewer(): Promise<void>;
     /** Show the album's picture `step` away in the viewer, and in the bubble under it. */
     flipViewer(step: number): void;
+    /** Back to the chat, its video stopped. */
+    closeViewer(): void;
     /** Ask before opening `link`: where it goes, then open it or copy it. */
     confirmLink(link: { label: string; url: string }): void;
     /** Show a chat and focus it; one not open yet opens on its first unread message, under the

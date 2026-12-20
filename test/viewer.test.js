@@ -12,6 +12,11 @@ const { boot } = require('./app.js');
 const PHOTO = path.join(__dirname, 'fixtures', 'photo.jpg');
 const THUMB = path.join(__dirname, 'fixtures', 'thumb.jpg');
 
+/** @param {Awaited<ReturnType<typeof boot>>} app */
+const viewerShows = async (app) => (await app.element('viewer'))?.visible === true;
+/** @param {Awaited<ReturnType<typeof boot>>} app */
+const viewerHidden = async (app) => (await app.element('viewer'))?.visible === false;
+
 describe('the photo viewer', () => {
   let telegram;
   let app;
@@ -47,15 +52,13 @@ describe('the photo viewer', () => {
     if (image === null || typeof image.source !== 'string') return null;
     return fsp.readFile(image.source);
   };
-  const isOpen = async () => (await app.element('viewer'))?.visible === true;
-  const isClosed = async () => (await app.element('viewer'))?.visible === false;
 
   it('opens a photo with Enter over the app', async () => {
     await bootWith();
 
     app.press('RETURN');
 
-    await app.waitFor(isOpen);
+    await app.waitFor(() => viewerShows(app));
     await app.waitFor(async () => (await shown())?.equals(photo));
     assert.deepStrictEqual(app.spawned, []);
   });
@@ -63,11 +66,11 @@ describe('the photo viewer', () => {
   it('closes with Esc, back on the photo in the chat', async () => {
     await bootWith();
     app.press('RETURN');
-    await app.waitFor(isOpen);
+    await app.waitFor(() => viewerShows(app));
 
     app.press('ESCAPE');
 
-    await app.waitFor(isClosed);
+    await app.waitFor(() => viewerHidden(app));
     assert.strictEqual(await app.focused(), 'my cat');
   });
 
@@ -80,11 +83,11 @@ describe('the photo viewer', () => {
     await app.waitForText('Close');
     app.press('ESCAPE');
 
-    await app.waitFor(isOpen);
+    await app.waitFor(() => viewerShows(app));
     assert.ok((await shown())?.equals(photo));
 
     app.press('ESCAPE');
-    await app.waitFor(isClosed);
+    await app.waitFor(() => viewerHidden(app));
     assert.strictEqual(await app.focused(), 'my cat');
   });
 
@@ -98,7 +101,7 @@ describe('the photo viewer', () => {
 
     // Esc then h at once would read as alt+h.
     app.press('ESCAPE');
-    await app.waitFor(isClosed);
+    await app.waitFor(() => viewerHidden(app));
     await app.waitForText('‹ 2/2 ›');
     app.press('h');
     await app.waitForText('‹ 1/2 ›');
@@ -110,6 +113,116 @@ describe('the photo viewer', () => {
     app.press('RETURN');
 
     await app.waitFor(() => app.spawned.length === 1);
-    assert.ok(await isClosed());
+    assert.ok(await viewerHidden(app));
+  });
+});
+
+// Two seconds of a test pattern, 64 pixels square, H.264 with AAC.
+const VIDEO = path.join(__dirname, 'fixtures', 'round.mp4');
+
+describe('videos in the viewer', () => {
+  let telegram;
+  let app;
+
+  afterEach(async () => {
+    await app?.stop();
+    assert.deepStrictEqual(telegram.unanswered, []);
+  });
+
+  const bootWith = async ({ mimeType, ...options } = {}) => {
+    telegram = await createTelegram();
+    const ann = await telegram.user({ firstName: 'Ann' });
+    telegram.message(ann, 'look at this');
+    telegram.video(ann, { bytes: await fsp.readFile(VIDEO), duration: 2, width: 64, height: 64, mimeType });
+    telegram.read(ann);
+    app = await boot({ telegram, width: 100, height: 40, ...options });
+    await app.openFirstChat({ selected: '🎬 Video 0:02' });
+  };
+
+  // The player in the viewer's bottom border, not the one in the bubble under it.
+  const PLAYING = '─ ▌▌ ━';
+  const PAUSED = '─ ▶\uFE0E  ━';
+
+  it('plays one with Enter in the viewer, with its sound, its player below it', async () => {
+    await bootWith();
+
+    app.press('RETURN');
+
+    await app.waitForText(PLAYING);
+    assert.ok(await viewerShows(app));
+    const [{ audio, video }] = app.videos;
+    assert.strictEqual(audio, true);
+    assert.ok(video.playing);
+    assert.deepStrictEqual(app.spawned, []);
+  });
+
+  it('pauses it with Enter or space, and goes on with either', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(PLAYING);
+
+    app.press('RETURN');
+    await app.waitForText(PAUSED);
+    assert.ok(app.videos[0].video.paused);
+
+    app.press(' ');
+    await app.waitForText(PLAYING);
+    assert.ok(app.videos[0].video.playing);
+  });
+
+  it('stops it when the viewer closes', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(PLAYING);
+
+    app.press('ESCAPE');
+
+    await app.waitFor(() => app.videos[0].video.isDestroyed);
+    assert.ok(await viewerHidden(app));
+  });
+
+  it('plays on behind the list of keys, and stops when the viewer then closes', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(PLAYING);
+
+    app.press('k', { meta: true });
+    await app.waitForText('Close');
+    assert.ok(app.videos[0].video.playing);
+    app.press('ESCAPE');
+    await app.waitForText(PLAYING);
+
+    app.press('ESCAPE');
+    await app.waitFor(() => app.videos[0].video.isDestroyed);
+  });
+
+  it('ends when l skips past its end, the viewer still open', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(PLAYING);
+
+    app.press('l');
+
+    await app.waitFor(() => app.videos[0].video.isDestroyed);
+    await app.waitForFrame((frame) => !frame.includes(PLAYING));
+    assert.ok(await viewerShows(app));
+  });
+
+  it('opens it in the system player with pictures off', async () => {
+    await bootWith({ config: { imageProtocol: 'off' } });
+
+    app.press('RETURN');
+
+    await app.waitFor(() => app.spawned.length === 1);
+    assert.deepStrictEqual(app.videos, []);
+  });
+
+  it('opens a video that is not MP4 in the system player', async () => {
+    await bootWith({ mimeType: 'video/quicktime' });
+
+    app.press('RETURN');
+
+    await app.waitFor(() => app.spawned.length === 1);
+    assert.ok(await viewerHidden(app));
   });
 });

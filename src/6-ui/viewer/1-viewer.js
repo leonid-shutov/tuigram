@@ -1,0 +1,1 @@
+({ albumPlace: '', player: '', video: null });

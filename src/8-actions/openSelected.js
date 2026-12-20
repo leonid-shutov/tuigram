@@ -5,8 +5,11 @@
   // An album opens the medium on screen.
   const medium = ui.chat.selectedMedium;
   if (medium !== null && !message.pending && Media.isOpenable(medium)) {
-    if (medium.type === 'photo' && config.imageProtocol !== 'off') return void actions.openViewer();
     const kind = Media.playable(medium);
+    // Photos and videos open large; with pictures off there is nothing to show them in.
+    if (medium.type === 'photo' || kind === 'video') {
+      return void (config.imageProtocol === 'off' ? actions.openMedia(medium) : actions.openViewer());
+    }
     if (kind !== null) return void actions.play(Message.key(message), medium, kind);
     return void actions.openMedia(medium);
   }

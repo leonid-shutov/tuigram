@@ -514,6 +514,13 @@ const createTelegram = async ({ premium = false } = {}) => {
       addMessage(userId, caption, { ...options, groupedId, media: { _: 'messageMediaPhoto', photo } });
     },
 
+    // A video, not a video message: an MP4 `bytes`, `width` by `height` pixels, `duration` in seconds.
+    video: (userId, { bytes, duration, width, height, mimeType = 'video/mp4' }, options) => {
+      const attributes = [{ _: 'documentAttributeVideo', duration, w: width, h: height }];
+      const media = fileMedia({ name: 'video.mp4', mimeType, bytes, attributes });
+      addMessage(userId, '', { ...options, media });
+    },
+
     // A GIF as Telegram sends one: a silent MP4, `bytes` a Buffer, `duration` in seconds. `legacy`,
     // a GIF file itself, as old clients sent them.
     gif: (userId, { bytes, duration, width, height, legacy = false }, options) => {

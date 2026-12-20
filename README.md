@@ -99,7 +99,7 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `J` / `K` / `Shift+↑` / `Shift+↓` | scroll a message too tall for the pane (its border reads "shift+↓/↑ scroll")           |
 | `gg` / `G`                        | jump to the first / last chat, or oldest / newest message                              |
 | `h` / `l` / `←` / `→`             | previous / next folder in the chat list; previous / next picture in an album           |
-| `h` / `l` / `←` / `→`             | on the voice message, song, video message or GIF playing: 5 seconds back / forward     |
+| `h` / `l` / `←` / `→`             | on whatever plays, in a bubble or in the viewer: 5 seconds back / forward              |
 | `H` / `L`                         | narrow / widen the chat list                                                           |
 | `f`                               | in the chat list: pick a folder from a searchable list                                 |
 | `e`                               | in the chat list: pick the chat's emoji from a searchable list                         |
@@ -151,8 +151,8 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
   rather have the monkey)
 - Inline photo and video thumbnails — the stripped thumbnail travels inside the message and draws
   instantly, then an 800px version downloads in the background; albums flip with `h` / `l`
-- `Enter` on a photo opens it large, over the dimmed app; `h` / `l` flip an album there too, and
-  `Esc` goes back
+- `Enter` on a photo opens it large, over the dimmed app, and plays an MP4 video there with its
+  sound; `h` / `l` flip an album, or skip through the video, and `Esc` goes back
 - Rich previews for ~18 media types, in the chat list and in the message pane
 - Voice messages, video messages, GIFs and MP3/FLAC audio play in the app, with a progress bar in
   their bubble; `h` / `l` skip 5 seconds

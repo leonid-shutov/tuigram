@@ -126,6 +126,12 @@ declare global {
     const paint: (lines: QuoteLines, cells: number) => _opentui.StyledText;
   }
 
+  namespace Clip {
+    /** `video` as a Track once `file` has opened, or a rejection if it can't; it plays where the
+     * caller put it, and `stop` takes it off. A failure once it plays ends it as its end does. */
+    const play: (video: _opentui.VideoRenderable, file: string, onEnd: () => void, stop: () => void) => Promise<Track>;
+  }
+
   /** Message text drawn with its formatting: overlapping spans combine, links carry their URL. */
   namespace Entities {
     const paint: (text: string, entities: Entity[]) => _opentui.StyledText;
@@ -457,6 +463,19 @@ declare global {
     /** Draw `medium` of `message`, from `source`, the file or bytes of its picture; with no source
      * yet, an empty card. */
     show(message: ChatMessage, medium: ImageMedia, source: string | Uint8Array | null): void;
+    /** Play `file` in the picture's place, with its sound or without; see `Clip.play`. */
+    playVideo(file: string, audio: boolean, onEnd: () => void): Promise<Track>;
+    /** Show `text` as the player of the video playing here. */
+    paintPlayer(text: string): void;
+  };
+
+  type ViewerSelf = ViewerSection & {
+    /** The album place, "‹ 2/5 ›", or '' for a single medium. */
+    albumPlace: string;
+    /** The player of the video playing here, or '' with none. */
+    player: string;
+    video: _opentui.VideoRenderable | null;
+    paintBottom(): void;
   };
 
   // ── 6-ui/filePicker ───────────────────────────────────────────────────────────────────

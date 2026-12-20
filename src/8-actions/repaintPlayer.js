@@ -20,6 +20,6 @@ const PAUSE = '▌▌';
   const media = playing.media;
   if (media.type === 'audio') return void ui.chat.paintPlayer(playing.key, `${Media.label(media)}\n${line}`);
   if (media.type === 'voice') return void ui.chat.paintPlayer(playing.key, `🎤 ${line}`);
-  const icon = media.type === 'video' && media.isAnimation ? '🎬' : '🎥';
-  ui.chat.paintPlayer(playing.key, `${icon} ${line}`);
+  if (Media.playable(media) === 'video') return void ui.viewer.paintPlayer(line);
+  ui.chat.paintPlayer(playing.key, `${media.type === 'video' && media.isRound ? '🎥' : '🎬'} ${line}`);
 };

@@ -409,8 +409,8 @@ declare global {
   }
 
   /** What the app plays itself: a voice message's Ogg Opus, an audio file's MP3 or FLAC, a
-   * round video message, or a GIF sent as MP4. */
-  type Playable = 'opus' | 'mp3' | 'flac' | 'round' | 'gif';
+   * round video message, a GIF sent as MP4, or an MP4 video. */
+  type Playable = 'opus' | 'mp3' | 'flac' | 'round' | 'gif' | 'video';
 
   /** A sound opentui can play from any point: `from` gives what to stream to start at `seconds`,
    * and where that really starts, as near before it as the sound allows. */
@@ -1010,7 +1010,7 @@ declare global {
       PickerSelf &
       ChoiceSelf &
       FilePickerSelf &
-      ViewerSection &
+      ViewerSelf &
       HintsSelf &
       ErrorsSelf &
       UpdateSelf &

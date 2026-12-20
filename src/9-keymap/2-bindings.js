@@ -113,6 +113,9 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
   }),
 
   viewer: group({
+    'viewer.play': ['return', 'space'],
+    'viewer.seekForward': ['l', 'right'],
+    'viewer.seekBack': ['h', 'left'],
     'viewer.albumNext': ['l', 'right'],
     'viewer.albumPrevious': ['h', 'left'],
     'viewer.close': ['escape', '<clickoutside>'],
