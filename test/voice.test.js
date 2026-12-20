@@ -88,6 +88,7 @@ describe('voice messages', () => {
     app.press('RETURN');
     await app.waitForText(playing(0));
     app.sound.play(1.5);
+    await app.waitForText(playing(1.5));
 
     app.press('h');
 

@@ -319,6 +319,8 @@ declare global {
     const label: (media: Media) => string;
     /** A length of time as a clock shows it: 0:07, 12:30. */
     const time: (seconds: number) => string;
+    /** How the app plays `media` itself; null for what it leaves to the system's player. */
+    const soundFormat: (media: FileMedia) => SoundFormat | null;
   }
 
   const LinkedDialogs: { from: (dialogs: Dialog[]) => import('./domain').LinkedDialogsHandle };
@@ -406,8 +408,19 @@ declare global {
     const touch: (path: string) => Promise<boolean>;
   }
 
-  /** Mono sound, as opentui plays it. */
-  type Pcm = { samples: Float32Array; sampleRate: number };
+  /** What the app plays itself: a voice message's Ogg Opus, or an audio file's MP3 or FLAC. */
+  type SoundFormat = 'opus' | 'mp3' | 'flac';
+
+  /** A sound opentui can play from any point: `from` gives what to stream to start at `seconds`,
+   * and where that really starts, as near before it as the sound allows. */
+  type Sound = {
+    readonly duration: number;
+    from(seconds: number): {
+      seconds: number;
+      body: Uint8Array;
+      options: import('@opentui/core').AudioStreamOptions;
+    };
+  };
 
   /** A sound playing, or paused, on the one sound device. */
   type Track = {
@@ -422,15 +435,19 @@ declare global {
     seek(seconds: number): Promise<void>;
   };
 
-  namespace Voice {
-    /** A voice message's Ogg Opus file as mono PCM. Rejects when it holds no Opus audio. */
-    const decode: (file: string) => Promise<Pcm>;
+  namespace Sound {
+    /** Mono PCM samples. */
+    const pcm: (samples: Float32Array, sampleRate: number) => Sound;
+    /** A voice message's Ogg Opus file, decoded to mono PCM. Rejects when it holds no Opus audio. */
+    const opus: (file: string) => Promise<Sound>;
+    /** An MP3 or FLAC file, which opentui decodes as it plays. Rejects when it holds no audio. */
+    const frames: (file: string, format: 'mp3' | 'flac') => Promise<Sound>;
   }
 
   namespace Speaker {
-    /** Starts playing `pcm`, and calls `onEnd` once it has played to the end. Rejects when there
+    /** Starts playing `sound`, and calls `onEnd` once it has played to the end. Rejects when there
      * is no sound device, and keeps rejecting after the first time. */
-    const play: (pcm: Pcm, onEnd: () => void) => Promise<Track>;
+    const play: (sound: Sound, onEnd: () => void) => Promise<Track>;
   }
 
   /** Shared by `OS/notify.js` and `OS/open.js`: fire a child off and stop caring about it. */

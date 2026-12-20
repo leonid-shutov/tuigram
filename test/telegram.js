@@ -474,6 +474,13 @@ const createTelegram = async ({ premium = false } = {}) => {
       addMessage(userId, '', { ...options, media });
     },
 
+    // An audio file, such as a song: `bytes` a Buffer, `duration` in seconds.
+    audio: (userId, { bytes, duration, mimeType, name, title = null, performer = null }, options) => {
+      const attributes = [{ _: 'documentAttributeAudio', voice: false, duration, title, performer }];
+      const media = fileMedia({ name, mimeType, bytes, attributes });
+      addMessage(userId, '', { ...options, media });
+    },
+
     // A broadcast channel the account follows, among its chats or, with `news`, moved to News.
     // Resolves to its id as the app knows it.
     channel: async ({ title, news = false }) => {

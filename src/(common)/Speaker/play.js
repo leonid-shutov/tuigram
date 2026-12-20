@@ -22,20 +22,24 @@ const startEngine = () => {
 // opentui's streams can neither pause nor seek: a pause or a seek ends the stream, and a new one
 // starts from there. A paused track holds nothing, so stopping one is just pausing it.
 /** @type {typeof Speaker.play} */
-async ({ samples, sampleRate }, onEnd) => {
-  // The samples played before the current stream began, and that stream: null while paused.
-  let offset = 0;
+async (sound, onEnd) => {
+  // Seconds into the sound where the current stream began, and that stream: null while paused.
+  let start = 0;
   /** @type {import('@opentui/core').AudioStream | null} */
   let stream = null;
   let starting = false;
 
-  const played = () =>
-    stream === null ? offset : Math.min(samples.length, offset + Number(stream.getStats().framesPlayed));
+  // A stream counts the engine's frames, at the engine's rate, whatever rate its sound has.
+  const played = () => {
+    if (stream === null) return start;
+    const stats = stream.getStats();
+    return Math.min(sound.duration, start + Number(stats.framesPlayed) / stats.sampleRate);
+  };
 
   // Ends the stream but keeps the sound device, for a seek to start the next one on.
   const halt = () => {
     if (stream === null) return;
-    offset = played();
+    start = played();
     stream.dispose();
     stream = null;
   };
@@ -47,7 +51,7 @@ async ({ samples, sampleRate }, onEnd) => {
 
   const end = () => {
     pause();
-    offset = samples.length;
+    start = sound.duration;
     onEnd();
   };
 
@@ -57,11 +61,12 @@ async ({ samples, sampleRate }, onEnd) => {
     try {
       const audio = startEngine();
       // All that is left, in one piece: opentui writes it out as fast as the device takes it.
-      const rest = samples.subarray(offset);
+      const part = sound.from(start);
+      start = part.seconds;
       const body = (async function* () {
-        yield new Uint8Array(rest.buffer, rest.byteOffset, rest.byteLength);
+        yield part.body;
       })();
-      const current = await audio.playStream(body, { format: 'pcm', sampleFormat: 'f32le', sampleRate, channels: 1 });
+      const current = await audio.playStream(body, part.options);
       const finish = () => {
         if (stream === current) end();
       };
@@ -76,22 +81,22 @@ async ({ samples, sampleRate }, onEnd) => {
     }
   };
 
-  // While a stream is starting, it already took its samples from the old offset.
+  // While a stream is starting, it already took its part from the old position.
   /** @param {number} seconds */
   const seek = async (seconds) => {
     if (starting) return;
     const playing = stream !== null;
     halt();
-    offset = Math.min(Math.max(Math.round(seconds * sampleRate), 0), samples.length);
-    if (offset === samples.length) return void end();
+    start = Math.min(Math.max(seconds, 0), sound.duration);
+    if (start === sound.duration) return void end();
     if (playing) await resume();
   };
 
   await resume();
   return {
-    duration: samples.length / sampleRate,
+    duration: sound.duration,
     get position() {
-      return played() / sampleRate;
+      return played();
     },
     get paused() {
       return stream === null;

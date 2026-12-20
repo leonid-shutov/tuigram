@@ -8,8 +8,8 @@ const FAILURES = {
 /** @type {Actions['enter']} */
 async (place, inboxUnread) => {
   ui.messagePrompt.swap(place);
-  // A voice message plays only in the place it was started in.
-  actions.stopVoice();
+  // A sound plays only in the place it was started in.
+  actions.stopSound();
   // Ahead of the store, so a cached place renders against a cleared selection.
   ui.chat.open();
   store.chat.open(place, inboxUnread);

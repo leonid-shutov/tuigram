@@ -8,11 +8,14 @@ const PAUSE = '▌▌';
 
 /** @type {Actions['repaintPlayer']} */
 () => {
-  const voice = store.player.voice;
-  if (voice === null || voice.track === null) return;
-  const track = voice.track;
+  const sound = store.player.sound;
+  if (sound === null || sound.track === null) return;
+  const track = sound.track;
   const filled = track.duration > 0 ? Math.round((track.position / track.duration) * BAR_CELLS) : 0;
   const bar = '━'.repeat(filled) + '─'.repeat(BAR_CELLS - filled);
   const time = `${Media.time(track.position)} / ${Media.time(track.duration)}`;
-  ui.chat.paintVoice(voice.key, `🎤 ${track.paused ? PLAY : PAUSE} ${bar} ${time}`);
+  const line = `${track.paused ? PLAY : PAUSE} ${bar} ${time}`;
+  // A voice message's label is only its length, which the line says better; a song's names it.
+  const media = sound.media;
+  ui.chat.paintPlayer(sound.key, media.type === 'voice' ? `🎤 ${line}` : `${Media.label(media)}\n${line}`);
 };

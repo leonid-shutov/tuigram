@@ -99,11 +99,11 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `J` / `K` / `Shift+↑` / `Shift+↓` | scroll a message too tall for the pane (its border reads "shift+↓/↑ scroll")           |
 | `gg` / `G`                        | jump to the first / last chat, or oldest / newest message                              |
 | `h` / `l` / `←` / `→`             | previous / next folder in the chat list; previous / next picture in an album           |
-| `h` / `l` / `←` / `→`             | on the voice message playing: 5 seconds back / forward                                 |
+| `h` / `l` / `←` / `→`             | on the voice message or song playing: 5 seconds back / forward                         |
 | `H` / `L`                         | narrow / widen the chat list                                                           |
 | `f`                               | in the chat list: pick a folder from a searchable list                                 |
 | `e`                               | in the chat list: pick the chat's emoji from a searchable list                         |
-| `Enter`                           | open the selected chat or message's media or link, play/pause a voice message, or send |
+| `Enter`                           | open the selected chat or message's media or link, play/pause a sound, or send         |
 | `space`                           | a menu of what you can do with the selected message; each action's key works in it too |
 | `s`                               | save the selected message's file to your Downloads folder                              |
 | `y` / `c`                         | copy the selected message's text                                                       |
@@ -152,7 +152,8 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
 - Inline photo and video thumbnails — the stripped thumbnail travels inside the message and draws
   instantly, then an 800px version downloads in the background; albums flip with `h` / `l`
 - Rich previews for ~18 media types, in the chat list and in the message pane
-- Voice messages play in the app, with a progress bar in their bubble; `h` / `l` skip 5 seconds
+- Voice messages and MP3/FLAC audio play in the app, with a progress bar in their bubble; `h` / `l`
+  skip 5 seconds
 - Fuzzy chat search, forgiving of a wrong keyboard layout
 - Mouse: a click on a pane moves the keys there, a chat opens when its row is clicked, the folder
   name picks a folder, and a picker or menu row is taken; a message is selected with a click,

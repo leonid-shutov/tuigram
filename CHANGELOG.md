@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- Audio files in MP3 or FLAC play inside tuigram too, the same way, with the player under the
+  song's name. Others, such as M4A, still open in your system's player.
 - A post deleted while News is open disappears from it, as it does from its channel.
 
 ## [1.10.0] - 2026-12-13

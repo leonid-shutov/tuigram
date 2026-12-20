@@ -19,8 +19,12 @@ const failedRequest = (url) => {
   return request;
 };
 
+// The rate a real engine mixes at; the voice fixture is recorded at it too.
+const ENGINE_RATE = 48000;
+
 // A sound device that plays nothing: it keeps each stream, read to the end, and plays it only as
 // far as a test says. With no device, the engine fails to start, as opentui's does.
+
 const createSound = (device) => {
   const streams = [];
   let started = false;
@@ -35,11 +39,26 @@ const createSound = (device) => {
       started = false;
       return true;
     },
-    playStream: async (body, { sampleRate, channels }) => {
+    // PCM is kept as frames; MP3 and FLAC, which this engine can't decode, as their bytes.
+    playStream: async (body, { format, sampleRate, channels }) => {
       const stream = new EventEmitter();
-      const record = { sampleRate, channels, frames: 0, played: 0, disposed: false, stream };
-      for await (const chunk of body) record.frames += chunk.byteLength / Float32Array.BYTES_PER_ELEMENT / channels;
-      stream.getStats = () => ({ framesPlayed: BigInt(record.played) });
+      const record = {
+        format,
+        sampleRate,
+        channels,
+        frames: 0,
+        bytes: Buffer.alloc(0),
+        played: 0,
+        disposed: false,
+        stream,
+      };
+      for await (const chunk of body) {
+        if (format === 'pcm') record.frames += chunk.byteLength / Float32Array.BYTES_PER_ELEMENT / channels;
+        else record.bytes = Buffer.concat([record.bytes, chunk]);
+      }
+      if (format !== 'pcm') record.frames = Infinity;
+      // Counted at the engine's rate, as opentui's streams are.
+      stream.getStats = () => ({ framesPlayed: BigInt(record.played), sampleRate: ENGINE_RATE });
       stream.dispose = () => {
         record.disposed = true;
       };
@@ -52,11 +71,13 @@ const createSound = (device) => {
     engine,
     streams,
     playing,
-    // As far as `seconds` into the stream playing, or to its end, which it then reports.
+    // As far as `seconds` into the stream playing, or to its end, which it then reports. An MP3
+    // or FLAC stream has no end here short of the default.
     play: (seconds = Infinity) => {
       const record = playing();
-      record.played = Math.min(record.frames, Math.round(seconds * record.sampleRate));
-      if (record.played === record.frames) record.stream.emit('ended');
+      if (seconds * ENGINE_RATE < record.frames) return void (record.played = Math.round(seconds * ENGINE_RATE));
+      if (record.frames !== Infinity) record.played = record.frames;
+      record.stream.emit('ended');
     },
   };
 };

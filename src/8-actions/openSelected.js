@@ -5,7 +5,8 @@
   // An album opens the medium on screen.
   const medium = ui.chat.selectedMedium;
   if (medium !== null && !message.pending && Media.isOpenable(medium)) {
-    if (medium.type === 'voice') return void actions.playVoice(Message.key(message), medium);
+    const format = Media.soundFormat(medium);
+    if (format !== null) return void actions.playSound(Message.key(message), medium, format);
     return void actions.openMedia(medium);
   }
   const url = Link.only(message.text);

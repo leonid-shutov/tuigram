@@ -293,12 +293,12 @@ declare global {
   /** The peers store as the rest of the app sees it: read-only but for its mutators. */
   type PeersStore = Omit<PeersStoreSelf, 'presence' | 'timers' | 'typing' | 'lapse' | 'emitter' | 'emit'>;
 
-  /** A voice message being played, by its message's `Message.key`, and its track once it is
-   * downloaded and decoded. */
-  type PlayedVoice = { key: string; track: Track | null };
+  /** A sound being played, by its message's `Message.key`, and its track once it is downloaded
+   * and decoded. */
+  type PlayedSound = { key: string; media: FileMedia; track: Track | null };
 
-  /** The voice message playing or paused, or on its way. */
-  type PlayerStore = { voice: PlayedVoice | null };
+  /** The sound playing or paused, or on its way. */
+  type PlayerStore = { sound: PlayedSound | null };
 
   /** Terminal window focus, as reported by the terminal — see src/5-store/window.js. */
   type WindowStore = { focused: boolean };
