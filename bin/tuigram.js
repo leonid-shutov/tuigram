@@ -4,17 +4,16 @@
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { appendFileSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } = require('fs');
+const { readFileSync, realpathSync, rmSync } = require('fs');
 const channel = require('./channel');
-const { createContext, RESTART, UPGRADE, UPGRADE_FILE } = require('./context');
+const { run } = require('./app');
+const { RESTART, RESTARTED, UPGRADE, UPGRADE_FILE } = require('./context');
 const { upgrade } = require('./upgrade');
-const { createWorld } = require('./world');
 const pkg = require('../package.json');
 
 const RELAUNCH = 'TUIGRAM_RELAUNCHED';
 // Node writes its warnings to stderr, over the renderer's screen: they go to the log instead (below).
 const NODE_FLAGS = ['--experimental-ffi', '--no-warnings', '--optimize-for-size'];
-const RESTARTED = 'TUIGRAM_RESTARTED';
 
 const args = process.argv.slice(2);
 
@@ -135,63 +134,4 @@ if (process.env[RELAUNCH] !== '1') {
 
 // Past this point we have FFI, so the app can actually boot. Nothing below must run in the
 // pre-relaunch parent: it truncates the log and loads opentui.
-
-// The renderer owns the terminal, so `console` has to go to a file.
-const LOG_FILE = process.env.TUIGRAM_LOG || path.join(stateHome, 'tuigram', 'tuigram.log');
-
-mkdirSync(path.dirname(LOG_FILE), { recursive: true, mode: 0o700 });
-// Truncate on startup, but keep one session's log across restarts.
-if (process.env[RESTARTED] !== '1') writeFileSync(LOG_FILE, '', { mode: 0o600 });
-
-const formatArgs = (args) =>
-  args.map((arg) => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg))).join(' ');
-
-const writeLog = (...args) => {
-  const line = `${formatArgs(args)}\n`;
-  appendFileSync(LOG_FILE, line);
-};
-
-const mockConsole = {
-  log: (...args) => writeLog(...args),
-  error: (...args) => writeLog(...args),
-};
-
-const ISSUES_URL = pkg.bugs.url;
-
-// Injected into the VM context below so Crash.hard can print the identical
-// report for a runtime crash — this runs before that VM exists, so it can't import from there.
-const crashReport = (label, detail) => {
-  mockConsole.log(label, detail);
-  process.stderr.write(
-    [
-      '',
-      `tuigram: ${label}`,
-      '',
-      detail
-        .split('\n')
-        .map((line) => `  ${line}`)
-        .join('\n'),
-      '',
-      `  log:    ${LOG_FILE}`,
-      `  report: ${ISSUES_URL}`,
-      '',
-    ].join('\n'),
-  );
-};
-
-const bootCrash = (label, error) => {
-  crashReport(label, error?.stack ?? String(error));
-  process.exit(1);
-};
-
-process.on('warning', (warning) => mockConsole.log('warning', warning.stack ?? String(warning)));
-process.on('unhandledRejection', (reason) => bootCrash('unhandled', reason));
-process.on('uncaughtException', (error) => bootCrash('uncaught', error));
-
-(async () => {
-  const uncommonjs = require('@leonid-shutov/uncommonjs');
-  const rootDir = path.resolve(__dirname, '..');
-  const world = await createWorld();
-  const context = await createContext({ world, console: mockConsole, process, crashReport });
-  await uncommonjs.loadTree(context, { rootDir });
-})();
+void run();

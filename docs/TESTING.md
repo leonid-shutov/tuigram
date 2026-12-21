@@ -22,10 +22,12 @@ opentui's renderer talks to its native backend through `node:ffi`, so plain `nod
 | File               | What it is                                                                                                            |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `bin/world.js`     | The real world: opentui's renderer, mtcute's `TelegramClient`, `child_process.spawn`, `https.get`.                    |
+| `bin/app.js`       | `run(overrides)`: the app in this process, with its log and crash report; for `bin/tuigram.js` and the demo.          |
 | `bin/context.js`   | The sandbox's context, built the same way for the app and the tests.                                                  |
 | `test/world.js`    | The test world, same shape: the headless renderer, a client on the fake Telegram, and recorders for spawns and HTTPS. |
 | `test/telegram.js` | The fake Telegram account: users, chats, and the server's answers.                                                    |
 | `test/app.js`      | `boot()`: the app in a test world, and the handle a test drives it with.                                              |
+| `demo/`            | The README GIF: a made-up account on the fake, its scene, and the recorder (see "The README demo" below).             |
 | `test/*.test.js`   | The tests.                                                                                                            |
 
 ## A test
@@ -73,34 +75,40 @@ opens follows from the order the messages were added in, so say so on the line t
 
 ## Setting up the account: `createTelegram()`
 
-`createTelegram()` resolves to a fake account signed in as "Me" (user id 1);
+`createTelegram()` resolves to a fake account signed in as "Me" (user id 1, `telegram.self`);
+`createTelegram({ name })` names it otherwise;
 `createTelegram({ premium: true })` makes it a Premium account; any other is refused News, as Telegram
 refuses it, with `PREMIUM_ACCOUNT_REQUIRED`. Build what the app should find on
 startup before calling `boot`:
 
-| Call                                            | Effect                                                                                                      |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `await telegram.user({ firstName, lastName })`  | Someone the account knows. Resolves to their user id.                                                       |
-| `telegram.message(userId, text)`                | A message already in the chat with them, from them. No update is sent.                                      |
-| `telegram.message(userId, text, { out: true })` | The same, sent by the account.                                                                              |
-| `telegram.archive(userId)`                      | The chat is archived: out of "All chats", in the archive folder.                                            |
-| `telegram.mute(userId)`                         | The chat is muted, forever.                                                                                 |
-| `telegram.folder(title, userIds)`               | A folder the user made, taking in just those chats; after "All chats" and the archive, in the order made.   |
-| `telegram.read(userId)`                         | Marks the chat read up to its newest message, as if read on another device. Messages are unread until then. |
-| `await telegram.channel({ title })`             | A broadcast channel the account follows. Resolves to its id as the app knows it (`-100…`).                  |
-| `await telegram.channel({ title, news: true })` | The same, moved to News: left, and out of the chat list, though its posts still arrive.                     |
-| `telegram.post(channelId, text, options?)`      | A post already in the channel, with `message`'s options. No update is sent. News lists every channel's.     |
+| Call                                              | Effect                                                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `await telegram.user({ firstName, lastName })`    | Someone the account knows. Resolves to their user id.                                                              |
+| `telegram.message(userId, text)`                  | A message already in the chat with them, from them. No update is sent.                                             |
+| `telegram.message(userId, text, { out: true })`   | The same, sent by the account.                                                                                     |
+| `telegram.archive(userId)`                        | The chat is archived: out of "All chats", in the archive folder.                                                   |
+| `telegram.mute(userId)`                           | The chat is muted, forever.                                                                                        |
+| `telegram.pin(chatId)`                            | The chat is pinned to the top of the main list.                                                                    |
+| `telegram.seen(chatId)`                           | The other side has read all of the account's messages in the chat.                                                 |
+| `telegram.message(groupId, text, { from, date })` | A message in a group, from the user `from` (`telegram.self` with `out: true`); `date` in seconds, for any message. |
+| `telegram.folder(title, userIds)`                 | A folder the user made, taking in just those chats; after "All chats" and the archive, in the order made.          |
+| `telegram.read(userId)`                           | Marks the chat read up to its newest message, as if read on another device. Messages are unread until then.        |
+| `await telegram.channel({ title })`               | A broadcast channel the account follows. Resolves to its id as the app knows it (`-100…`).                         |
+| `await telegram.channel({ title, news: true })`   | The same, moved to News: left, and out of the chat list, though its posts still arrive.                            |
+| `telegram.post(channelId, text, options?)`        | A post already in the channel, with `message`'s options. No update is sent. News lists every channel's.            |
 
 While the app runs:
 
-| Call                             | Effect                                                                                                                                                                                                                                                                      |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `telegram.receive(userId, text)` | A message from them arriving now, pushed the way Telegram pushes one; with a channel's id, a post.                                                                                                                                                                          |
-| `telegram.history(userId)`       | The chat as Telegram has it, oldest first, as `{ text, out, replyTo, forwardedFrom }`: whether the account sent it, the text of the message it replies to, and the first name of whoever's message it is a forward of. A message the app sent is here once Telegram has it. |
-| `telegram.deleted(userId)`       | The chat's deleted messages, in the order they went, as `{ text, forEveryone }`: whether they went for the other side too.                                                                                                                                                  |
-| `telegram.unreadCount(userId)`   | The chat's unread count as Telegram has it: it drops when the app marks the chat read.                                                                                                                                                                                      |
-| `telegram.unanswered`            | The methods the app called that the fake has no answer for.                                                                                                                                                                                                                 |
-| `telegram.calls`                 | Every method the app called, in order: to wait for a call whose outcome shows nothing.                                                                                                                                                                                      |
+| Call                                        | Effect                                                                                                                                                                                                                                                                      |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `telegram.receive(groupId, text, { from })` | The same in a group, from the user `from`.                                                                                                                                                                                                                                  |
+| `telegram.typing(chatId, { from })`         | They start typing; in a group, `from` does.                                                                                                                                                                                                                                 |
+| `telegram.receive(userId, text)`            | A message from them arriving now, pushed the way Telegram pushes one; with a channel's id, a post.                                                                                                                                                                          |
+| `telegram.history(userId)`                  | The chat as Telegram has it, oldest first, as `{ text, out, replyTo, forwardedFrom }`: whether the account sent it, the text of the message it replies to, and the first name of whoever's message it is a forward of. A message the app sent is here once Telegram has it. |
+| `telegram.deleted(userId)`                  | The chat's deleted messages, in the order they went, as `{ text, forEveryone }`: whether they went for the other side too.                                                                                                                                                  |
+| `telegram.unreadCount(userId)`              | The chat's unread count as Telegram has it: it drops when the app marks the chat read.                                                                                                                                                                                      |
+| `telegram.unanswered`                       | The methods the app called that the fake has no answer for.                                                                                                                                                                                                                 |
+| `telegram.calls`                            | Every method the app called, in order: to wait for a call whose outcome shows nothing.                                                                                                                                                                                      |
 
 The fake doesn't record the calls the app makes, on purpose: see "Asserting" below.
 
@@ -214,6 +222,28 @@ When the app starts calling a Telegram method the fake does not know, the call f
   agree with it and tests can check it: a sent message joins the chat's history, a read moves the
   chat's read position. It also returns its new `pts`, from `client.getNextPts()`, as
   `messages.readHistory` does. mtcute uses it to keep its update sequence straight.
+
+## The README demo
+
+`docs/demo.gif` is the real app on the made-up account in `demo/fixtures.js`, built on this fake
+by `demo/account.js`:
+
+```sh
+npm run demo          # the app in this terminal, on that account; quit as usual
+npm run demo:record   # films the scene, writes docs/demo.gif and prints the path of an MP4
+```
+
+The recorder runs the app in a kitty of its own on a virtual X display (`xvfb-run`), with its own
+D-Bus (`dbus-run-session`, `demo/bus.conf`) and dunst (`demo/dunstrc`) for the notifications,
+films it with ffmpeg and makes the GIF with gifski: nothing opens on the desktop, and none of this
+machine's kitty.conf, terminal or notifications get in. It needs xvfb-run, kitty, dbus-run-session,
+dunst, ffmpeg, gifski and the CaskaydiaMono Nerd Font, Linux only.
+
+The scene is `demo/scene.js`: what the family sends, and the keys the recorder presses, with what
+the screen shows after them. `test/demo.test.js` presses the same keys in the test world, so a
+change to the app's keys or the fake fails CI rather than the next recording. To change the GIF,
+change `demo/fixtures.js` or the steps in `demo/scene.js`; `demo/record.js`, `demo/dunstrc` and
+`demo/bus.conf` hold only how it is filmed (size, font, timings, the notifications' look).
 
 ## Gotchas
 

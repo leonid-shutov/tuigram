@@ -1,7 +1,6 @@
 'use strict';
 
 const { EventEmitter } = require('node:events');
-const { TelegramClient } = require('../bin/mtcute.js');
 
 // A program that starts and exits 0 on the next turn, whatever it was asked to run.
 const finishedChild = () => {
@@ -116,15 +115,7 @@ const createTestWorld = async ({ telegram, width, height, soundDevice = true }) 
         return renderer;
       },
     },
-    telegram: {
-      // src/ passes the options for a real connection (key, session file, proxy); a client on
-      // the fake needs none of them.
-      Client: class extends TelegramClient {
-        constructor() {
-          super({ client: telegram.client });
-        }
-      },
-    },
+    telegram: { Client: telegram.Client },
     audio: { create: () => sound.engine },
     video: { Renderable: TestVideo },
     spawn: (cmd, args, options) => {

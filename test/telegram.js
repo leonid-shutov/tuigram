@@ -2,7 +2,7 @@
 
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { Long, NodePlatform, getMarkedPeerId, tl } = require('../bin/mtcute.js');
+const { Long, NodePlatform, TelegramClient, getMarkedPeerId, tl } = require('../bin/mtcute.js');
 const { NodeCryptoProvider } = require('@mtcute/node/utils.js');
 
 // Imported by file: the package entry point only loads under vitest (docs/MTCUTE_BUGS.md). As a
@@ -37,8 +37,9 @@ const tlChannel = ({ id, title, date, news }) => ({
   inNews: news || undefined,
 });
 
-/** A fake Telegram account, faked at the wire under the real client (docs/TESTING.md). */
-const createTelegram = async ({ premium = false } = {}) => {
+/** A fake Telegram account, faked at the wire under the real client (docs/TESTING.md). `name` is
+ * the account's own, which its Saved Messages chat shows. */
+const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
   const { StubTelegramClient } = await import(STUB);
   // Each option overrides a stub default that breaks on Node or drops updates (docs/MTCUTE_BUGS.md).
   const client = new StubTelegramClient({
@@ -47,7 +48,7 @@ const createTelegram = async ({ premium = false } = {}) => {
     platform: new NodePlatform(),
   });
 
-  const self = { ...tlUser({ id: SELF_ID, firstName: 'Me', self: true }), premium };
+  const self = { ...tlUser({ id: SELF_ID, firstName: name, self: true }), premium };
   const users = new Map([[SELF_ID, self]]);
   // Channels the account is in, by the id the app knows them by: -100 and then their own id.
   const channels = new Map();
@@ -61,10 +62,14 @@ const createTelegram = async ({ premium = false } = {}) => {
   const archived = new Set();
   // Muted forever: Telegram's "forever" is a date in 2038.
   const muted = new Set();
+  // Pinned to the top of the main list.
+  const pinned = new Set();
   // The account's own folders, as Telegram's `dialogFilter`s, in the user's order.
   const folders = [];
   // Each chat's read position: the id of the newest message the account has read in it.
   const readUpTo = new Map();
+  // How far the other side has read the account's own messages, by chat.
+  const seenUpTo = new Map();
   // Each chat's deleted messages, in the order they went: `{ message, forEveryone }`.
   const deletions = new Map();
   const unanswered = [];
@@ -107,6 +112,8 @@ const createTelegram = async ({ premium = false } = {}) => {
   // `media` is a raw TL `MessageMedia`, such as the document `fileMedia` makes.
   // `entities` are raw TL `MessageEntity`s, such as `{ _: 'messageEntityUrl', offset, length }`.
   // `comments` is how many comments a post has, for a channel with a discussion group.
+  // `from` is the sender's id, for a group's message: without one, a channel's message is a post.
+  // `date` is in seconds; without one, the message is sent now.
   // A channel numbers its posts on its own, from 1, while private chats share one count, as on
   // Telegram: so two channels' posts can share an id.
   const addMessage = (
@@ -120,18 +127,21 @@ const createTelegram = async ({ premium = false } = {}) => {
       entities = null,
       comments = null,
       groupedId = null,
+      from = null,
+      date = null,
     } = {},
   ) => {
     const isChannel = channels.has(chatId);
+    // A channel's post is the channel's, with no sender of its own.
+    const isPost = isChannel && from === null;
     const message = {
       _: 'message',
       id: isChannel ? client.getNextMessageId(chatId) : client.getNextMessageId(),
       out,
-      post: isChannel || undefined,
+      post: isPost || undefined,
       peerId: peerOf(chatId),
-      // A channel's post is the channel's, with no sender of its own.
-      fromId: isChannel ? undefined : peerUser(out ? SELF_ID : chatId),
-      date: client.getNextDate(),
+      fromId: isPost ? undefined : peerUser(from ?? (out ? SELF_ID : chatId)),
+      date: date ?? client.getNextDate(),
       message: text,
       replyTo: replyTo === null ? undefined : { _: 'messageReplyHeader', replyToMsgId: replyTo },
       fwdFrom: forwardedFrom ?? undefined,
@@ -161,10 +171,7 @@ const createTelegram = async ({ premium = false } = {}) => {
   // A comment by the user in the thread from `rootId`, or with `answering` an answer to another
   // comment there. The post counts it.
   const addComment = (groupId, rootId, userId, text, answering = rootId) => {
-    const message = addMessage(groupId, text);
-    message.post = undefined;
-    message.fromId = peerUser(userId);
-    message.replyTo = { _: 'messageReplyHeader', replyToMsgId: answering };
+    const message = addMessage(groupId, text, { from: userId, replyTo: answering });
     if (answering !== rootId) message.replyTo.replyToTopId = rootId;
     for (const { channelId, postId } of threads.filter((thread) => thread.rootId === rootId)) {
       historyOf(channelId).find(({ id }) => id === postId).replies.replies += 1;
@@ -177,9 +184,7 @@ const createTelegram = async ({ premium = false } = {}) => {
   const writeInGroup = (chatId, text, replyTo) => {
     const group = channels.get(chatId);
     if (group.left && group.joinToSend) throw new tl.RpcError(403, 'CHAT_GUEST_SEND_FORBIDDEN');
-    const message = addMessage(chatId, text, { out: true, replyTo: replyTo?.replyToMsgId ?? null });
-    message.post = undefined;
-    message.fromId = peerUser(SELF_ID);
+    const message = addMessage(chatId, text, { out: true, from: SELF_ID, replyTo: replyTo?.replyToMsgId ?? null });
     const answered = historyOf(chatId).find(({ id }) => id === message.replyTo?.replyToMsgId);
     if (answered?.replyTo !== undefined) {
       message.replyTo.replyToTopId = answered.replyTo.replyToTopId ?? answered.replyTo.replyToMsgId;
@@ -216,8 +221,9 @@ const createTelegram = async ({ premium = false } = {}) => {
     _: 'dialog',
     peer: peerOf(chatId),
     topMessage: lastOf(chatId).id,
+    pinned: pinned.has(chatId) || undefined,
     readInboxMaxId: readUpTo.get(chatId) ?? 0,
-    readOutboxMaxId: 0,
+    readOutboxMaxId: seenUpTo.get(chatId) ?? 0,
     unreadCount: unreadIn(chatId),
     unreadMentionsCount: 0,
     unreadReactionsCount: 0,
@@ -279,7 +285,9 @@ const createTelegram = async ({ premium = false } = {}) => {
       const inFolder = (chatId) => folderId === undefined || (folderId === 1) === archived.has(chatId);
       const isListed = (chatId) => historyOf(chatId).length > 0 && !channels.get(chatId)?.left;
       const listed = [...chats.keys()].filter((chatId) => isListed(chatId) && inFolder(chatId));
-      const page = offsetId === 0 ? listed.toSorted((a, b) => arrival.get(lastOf(b)) - arrival.get(lastOf(a))) : [];
+      // Pinned chats first, as Telegram lists them, then the newest.
+      const order = (a, b) => pinned.has(b) - pinned.has(a) || arrival.get(lastOf(b)) - arrival.get(lastOf(a));
+      const page = offsetId === 0 ? listed.toSorted(order) : [];
       return {
         _: 'messages.dialogs',
         dialogs: page.map(dialogOf),
@@ -459,10 +467,19 @@ const createTelegram = async ({ premium = false } = {}) => {
   };
 
   return {
-    /** The stub mtcute's `TelegramClient` runs on (test/world.js). */
+    /** The stub mtcute's `TelegramClient` runs on. */
     client,
+    /** The world's `telegram.Client`: mtcute on this fake. src/ passes it the options for a real
+     * connection (key, session file, proxy), which it needs none of. */
+    Client: class extends TelegramClient {
+      constructor() {
+        super({ client });
+      }
+    },
     unanswered,
     calls,
+    /** The account's own id: a message's `from` in a group, when the account sent it. */
+    self: SELF_ID,
 
     // `status` is a raw TL `UserStatus`, such as `{ _: 'userStatusOnline', expires }`.
     user: async ({ firstName, lastName, status }) => {
@@ -599,6 +616,9 @@ const createTelegram = async ({ premium = false } = {}) => {
     // The chat is muted forever.
     mute: (userId) => void muted.add(userId),
 
+    // The chat is pinned to the top of the main list.
+    pin: (chatId) => void pinned.add(chatId),
+
     // A folder the user made that takes in just these chats. Its ids start at 2, as on Telegram.
     folder: (title, chatIds) =>
       void folders.push({
@@ -634,16 +654,30 @@ const createTelegram = async ({ premium = false } = {}) => {
     // Marks the chat read up to its newest message, as if read on another device.
     read: (userId) => markRead(userId),
 
+    // The other side has read all of the account's messages in the chat.
+    seen: (chatId) => void seenUpTo.set(chatId, lastOf(chatId)?.id ?? 0),
+
     // The chat's unread count as Telegram has it: what the app has marked read, it has told Telegram.
     unreadCount: (userId) => unreadIn(userId),
 
-    // A channel's post comes on the channel's own update sequence.
-    receive: (chatId, text) => {
-      const message = addMessage(chatId, text);
+    // A channel's post comes on the channel's own update sequence. `from` is the sender in a group.
+    receive: (chatId, text, { from = null } = {}) => {
+      const message = addMessage(chatId, text, { from });
       const update = channels.has(chatId)
         ? { _: 'updateNewChannelMessage', message, pts: client.getNextPts(chatId), ptsCount: 1 }
         : { _: 'updateNewMessage', message, pts: client.getNextPts(), ptsCount: 1 };
-      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [chatId] }));
+      const peers = from === null ? [chatId] : [chatId, from];
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers }));
+    },
+
+    // The other side starts typing: in a group, `from`.
+    typing: (chatId, { from = chatId } = {}) => {
+      const action = { _: 'sendMessageTypingAction' };
+      const update = channels.has(chatId)
+        ? { _: 'updateChannelUserTyping', channelId: channels.get(chatId).id, fromId: peerUser(from), action }
+        : { _: 'updateUserTyping', userId: from, action };
+      const peers = from === chatId ? [chatId] : [chatId, from];
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers }));
     },
 
     // The channel's post with this text is deleted elsewhere, for everyone.

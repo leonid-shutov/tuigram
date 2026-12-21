@@ -1,0 +1,35 @@
+# demo/record.js's notifications, as the GIF shows them: the default theme's (aqua-lime) surface,
+# text and border, the terminal's font, stacked in the top right corner over the message pane.
+# They stay until the scene dismisses them all at once: one expiring alone has dunst move the rest
+# up, and without a compositor a frame can catch that half drawn (a popup twice).
+
+[global]
+    monitor = 0
+    follow = none
+    origin = top-right
+    offset = (40, 56)
+    width = 640
+    height = (0, 260)
+    notification_limit = 4
+    gap_size = 12
+    padding = 18
+    horizontal_padding = 22
+    frame_width = 3
+    frame_color = "#22d3ee"
+    separator_height = 0
+    corner_radius = 14
+    font = "CaskaydiaMono Nerd Font 17"
+    markup = full
+    format = "<b>%s</b>\n%b"
+    word_wrap = yes
+    ellipsize = end
+    icon_position = off
+    show_age_threshold = -1
+    sort = no
+    stack_duplicates = false
+    indicate_hidden = no
+
+[urgency_normal]
+    background = "#08222b"
+    foreground = "#e6ffff"
+    timeout = 0

@@ -12,8 +12,10 @@ const RESTART = 75;
 // a contract between versions, as RESTART is, so neither may change.
 const UPGRADE = 76;
 const UPGRADE_FILE = 'TUIGRAM_UPGRADE_FILE';
+// Set for the app when it is that new start, so it keeps the log of the run before.
+const RESTARTED = 'TUIGRAM_RESTARTED';
 
-// The sandbox's context, shared by bin/tuigram.js and test/app.js (docs/decisions/0002).
+// The sandbox's context, shared by bin/app.js and test/app.js (docs/decisions/0002).
 const createContext = async ({ world, console, process, crashReport }) => {
   const tui = await import('@opentui/core');
   // uncommonjs's `npm` global only carries top-level package names, so the keymap's subpath
@@ -38,4 +40,4 @@ const createContext = async ({ world, console, process, crashReport }) => {
   };
 };
 
-module.exports = { createContext, RESTART, UPGRADE, UPGRADE_FILE };
+module.exports = { createContext, RESTART, RESTARTED, UPGRADE, UPGRADE_FILE };
