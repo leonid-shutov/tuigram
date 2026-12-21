@@ -40,7 +40,6 @@ module.exports = [
         Folder: true,
         Place: true,
         Stream: true,
-        isThenable: true,
         Fuzzy: true,
         Layout: true,
         Hash: true,

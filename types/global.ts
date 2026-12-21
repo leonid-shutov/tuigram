@@ -366,8 +366,7 @@ declare global {
     function line(error: unknown): string;
     /**
      * An error's stack when it has one, else its string form. Duck-typed because errors cross
-     * into this VM from the Node realm, where `Error` is a different constructor — see
-     * `isThenable` for the same problem.
+     * into this VM from the Node realm, where `Error` is a different constructor.
      */
     function stack(error: unknown): string;
   }
@@ -380,9 +379,6 @@ declare global {
   namespace Obj {
     function pick<T extends object, K extends keyof T>(obj: T, keys: K[]): Pick<T, K>;
   }
-
-  /** Duck-typed promise check — see `isThenable` for why `instanceof Promise` won't do. */
-  function isThenable(value: unknown): value is Promise<unknown>;
 
   namespace OS {
     const notify: (title: string, body?: string) => void;
