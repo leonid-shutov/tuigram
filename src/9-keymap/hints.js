@@ -1,4 +1,4 @@
-// Appended to every section's own keys. The 1/2/3 pane jumps stay off the bar — 4-labels.js
+// Appended to every section's own keys. The 1/2/3 pane jumps stay off the bar — keymap's `labels` step
 // already prints them on the pane borders.
 const TAIL = ['app.search', 'app.cycleNext', 'app.help'];
 

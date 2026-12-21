@@ -4,7 +4,7 @@ import { InboxUnread, ListedPlace, Message, Place, Presence, Stream } from './do
 declare global {
   type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker' | 'viewer';
 
-  // ── 7-navigation ──────────────────────────────────────────────────────────────────────
+  // ── navigation ────────────────────────────────────────────────────────────────────────
   type Navigation = {
     selected: SectionName;
     /** The section focused before `selected`, where `back` returns to. */
@@ -17,7 +17,7 @@ declare global {
     back(): void;
   };
 
-  // ── 8-actions ─────────────────────────────────────────────────────────────────────────
+  // ── actions ───────────────────────────────────────────────────────────────────────────
   type Actions = {
     historyRead(event: HistoryReadEvent): void;
     /** Fetch the dialog list a page at a time, the main list and then the archive, landing each page

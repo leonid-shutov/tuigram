@@ -1,7 +1,7 @@
 /** @param {any} error */
 const explain = (error) => {
   // Only a key from the environment gets here; one from the form or credentials.json is asked for
-  // again instead (5-signIn.js).
+  // again instead (the `signIn` step).
   const badCredentials = `Telegram did not accept TUIGRAM_API_ID / TUIGRAM_API_HASH.
 Check them at https://my.telegram.org.`;
 

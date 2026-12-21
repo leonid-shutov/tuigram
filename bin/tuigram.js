@@ -18,7 +18,7 @@ const RESTARTED = 'TUIGRAM_RESTARTED';
 
 const args = process.argv.slice(2);
 
-// XDG resolution is duplicated here (see src/1-config/mechanics/computePaths.js) because this
+// XDG resolution is duplicated here (see config.paths) because this
 // runs before the app.
 const stateHome = process.env.XDG_STATE_HOME || path.join(os.homedir(), '.local', 'state');
 
@@ -53,11 +53,11 @@ if (args.includes('--version') || args.includes('-v')) {
 const rootDir = realpathSync(path.resolve(__dirname, '..'));
 
 // This never boots the renderer or the sandbox, so it runs here rather than through
-// src/(common)/Update/ (which loads after 2-screen and 3-auth, so a subcommand routed
+// Update (which loads after screen and auth, so a subcommand routed
 // through it would need working FFI, a working opentui and a valid session — exactly the states
 // where someone most needs to upgrade). No version check either: both upgrade commands are
 // already idempotent, so this is a plain detect-channel-and-spawn, reusing channel.upgradePlan
-// (the same recipe src/(common)/Update/upgradePlan.js drives in-app) instead of its own copy.
+// (the same recipe Update.upgradePlan drives in-app) instead of its own copy.
 if (args[0] === 'upgrade') {
   if (channel.detect(rootDir) === 'git') {
     process.stderr.write('tuigram: this is a git checkout, not an installed copy — nothing to upgrade\n');
@@ -67,7 +67,7 @@ if (args[0] === 'upgrade') {
 }
 
 // What the app wrote before exiting with UPGRADE, or `null` when the file is missing or isn't
-// what src/8-actions/upgrade.js writes. The version ends up in `npm install tuigram@<version>`,
+// what actions.upgrade writes. The version ends up in `npm install tuigram@<version>`,
 // where anything but a plain version (a URL, `npm:other-package`) would install something else.
 const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u;
 /** @param {string} file @returns {{ from: string; to: string } | null} */
@@ -158,7 +158,7 @@ const mockConsole = {
 
 const ISSUES_URL = pkg.bugs.url;
 
-// Injected into the VM context below so src/(common)/Crash/hard.js can print the identical
+// Injected into the VM context below so Crash.hard can print the identical
 // report for a runtime crash — this runs before that VM exists, so it can't import from there.
 const crashReport = (label, detail) => {
   mockConsole.log(label, detail);

@@ -5,7 +5,7 @@ const glyphOf = (place) => {
   return Emoji.of(place.chatId, config.emojis.get(place.chatId) ?? null);
 };
 
-// Same glyph and config flag as dialogs/(public)/render.js.
+// Same glyph and config flag as ui.dialogs.render.
 /** @type {ChatSection['paintName']} */
 (place, name) => {
   self.component.setTitlePart('name', config.dialogEmoji ? `${glyphOf(place)} ${name}` : name);

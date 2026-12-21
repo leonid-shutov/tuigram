@@ -1,5 +1,5 @@
 // A picture is the first child to give up rows once the bubble hits its height cap (see
-// Bubble/create.js): flexShrink is a large weight relative to the text's `1`, so yoga hands nearly all
+// Bubble.create): flexShrink is a large weight relative to the text's `1`, so yoga hands nearly all
 // of the overflow to the picture, down to MIN_ROWS, before the text starts shrinking (and
 // scrolling) at all. `fit: 'fit'` then letterboxes the shrunk picture instead of cropping it.
 // It starts empty: `Bubble.paint` sets the source of whichever part is on screen.

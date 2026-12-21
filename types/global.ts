@@ -59,7 +59,7 @@ declare global {
   type ImageProtocol = _ImageProtocol;
   type Receipt = _Receipt;
   type Language = _Language;
-  /** Global because `Media.isFile` narrows to it and `8-actions` passes it around. */
+  /** Global because `Media.isFile` narrows to it and `actions` passes it around. */
   type FileMedia = _FileMedia;
   type MessagePromptEventMap = {
     send: [text: string, replyTo: number | null];
@@ -84,7 +84,7 @@ declare global {
     'opus-decoder': typeof import('opus-decoder');
     'codec-parser': typeof import('codec-parser').default;
   };
-  /** The subset of `config` that reload.js recomputes in place; see [[config.reload]] below. */
+  /** The subset of `config` that config.reload recomputes in place; see [[config.reload]] below. */
   type ConfigSelf = {
     theme: ResolvedTheme;
     /** Whether the dialogs list and the chat pane header prefix each peer with an emoji. */
@@ -109,7 +109,7 @@ declare global {
       source: 'env' | 'file' | 'shipped' | undefined;
     };
     cli: { command: string | null; args: string[] };
-    /** Hardcoded, not config.json fields: see src/1-config/11-history.js. */
+    /** Hardcoded, not config.json fields: see config.history. */
     history: {
       /** Messages a chat opens with, and what a cached chat is trimmed back to once left. */
       firstPageSize: number;
@@ -119,7 +119,7 @@ declare global {
        * start, then the ones opened most recently. */
       maxCachedChats: number;
     };
-    /** Hardcoded, not a config.json field: see src/1-config/12-cache.js. */
+    /** Hardcoded, not a config.json field: see config.cache. */
     cache: {
       /** A cached file no hit has touched for this long is deleted at the next start. */
       maxAgeMs: number;
@@ -130,7 +130,7 @@ declare global {
     source: Source;
     /** Fixing up an old `config.json` shape — nothing else. See docs/decisions/0001-*. */
     migrations: {
-      /** Runs every entry in `migrations/migrate.js`'s list; each checks its own old-shape marker
+      /** Runs every entry in `config.migrations.migrate`'s list; each checks its own old-shape marker
        * and no-ops (same reference) when it isn't there. */
       migrate: (source: Record<string, unknown>) => { source: Source; changed: boolean };
     };
@@ -367,7 +367,7 @@ declare global {
     /**
      * An error's stack when it has one, else its string form. Duck-typed because errors cross
      * into this VM from the Node realm, where `Error` is a different constructor — see
-     * `(js)/isThenable.js` for the same problem.
+     * `isThenable` for the same problem.
      */
     function stack(error: unknown): string;
   }
@@ -381,7 +381,7 @@ declare global {
     function pick<T extends object, K extends keyof T>(obj: T, keys: K[]): Pick<T, K>;
   }
 
-  /** Duck-typed promise check — see `(js)/isThenable.js` for why `instanceof Promise` won't do. */
+  /** Duck-typed promise check — see `isThenable` for why `instanceof Promise` won't do. */
   function isThenable(value: unknown): value is Promise<unknown>;
 
   namespace OS {
@@ -458,7 +458,7 @@ declare global {
     const play: (sound: Sound, onEnd: () => void) => Promise<Track>;
   }
 
-  /** Shared by `OS/notify.js` and `OS/open.js`: fire a child off and stop caring about it. */
+  /** Shared by `OS.notify` and `OS.open`: fire a child off and stop caring about it. */
   const spawnDetached: (tag: string, cmd: string, args: string[], env?: Record<string, string> | null) => void;
 
   /**
@@ -471,7 +471,7 @@ declare global {
    * Injected by `bin/tuigram.js` (`bin/channel.js`), same pattern as `crashReport` above: how an
    * install is shaped, and how to upgrade it, is decided once, since `bin/tuigram.js`'s own
    * `upgrade` subcommand needs the exact same detection and plan before the sandbox exists to
-   * run them through src/(common)/Update/ instead.
+   * run them through Update instead.
    */
   namespace Channel {
     const detect: (rootDir: string) => UpdateChannel;
@@ -516,7 +516,7 @@ declare global {
   };
 
   /** A generic never-rejecting HTTPS GET, with no knowledge of what it's fetching — used by
-   * src/(common)/Update/'s own `(common)/Source/` to reach npm's registry and the homebrew
+   * Update's own `Source` to reach npm's registry and the homebrew
    * tap, but not tied to either. */
   namespace Fetch {
     /** One HTTPS GET; resolves `null` on any failure, timeout, or over-size response rather
@@ -615,7 +615,7 @@ declare global {
 
   const Frame: (props: { title: string; children: OpenTUIChildren }) => _opentui.BoxRenderable;
 
-  // ── 3-auth ────────────────────────────────────────────────────────────────────────────
+  // ── auth ──────────────────────────────────────────────────────────────────────────────
   type AuthScreenHandle = {
     onKey(handler: (event: _opentui.KeyEvent) => void): void;
     onPaste(handler: (event: _opentui.PasteEvent) => void): void;
@@ -657,7 +657,7 @@ declare global {
 
   type AuthSelf = Omit<AuthModule, 'ui'> & { ui: AuthUiSelf };
 
-  // ── 4-messenger ───────────────────────────────────────────────────────────────────────
+  // ── messenger ─────────────────────────────────────────────────────────────────────────
   type DeleteEvent = { channelId: number | null; messageIds: number[] };
   type HistoryReadEvent = { chatId: number; isOutbox: boolean; maxReadId: number; unreadCount: number };
   /** A message's whole current reaction set; `messageId` may be any part of an album. */
@@ -778,10 +778,10 @@ declare global {
     toPresence(entity: MtCuteUser | UserStatusUpdate): Presence | null;
   };
 
-  // ── 9-keymap ──────────────────────────────────────────────────────────────────────────
+  // ── keymap ────────────────────────────────────────────────────────────────────────────
   type KeymapEngine = InstanceType<typeof import('@opentui/keymap').Keymap<_opentui.Renderable, _opentui.KeyEvent>>;
   type KeymapBinding = import('@opentui/keymap').Binding<_opentui.Renderable, _opentui.KeyEvent>;
-  /** What a `group()` in `2-bindings.js` is written as: command name to key, key list, or 'none'. */
+  /** What a `group()` in `keymap.bindings` is written as: command name to key, key list, or 'none'. */
   type KeymapBindingConfig = import('@opentui/keymap/extras').BindingConfig<_opentui.Renderable, _opentui.KeyEvent>;
   type KeymapActiveBinding = import('@opentui/keymap').ActiveBinding<_opentui.Renderable, _opentui.KeyEvent>;
 
@@ -797,7 +797,7 @@ declare global {
      * only; the partner keeps its own hint for when this one has no active binding. */
     pair?: { with: string; hint: Locale.TextLabel };
     /** `false` rejects the command, as if it weren't there: a key goes on to other bindings, and
-     * the wheel to the section's next command (10-subscriptions/mouse.js). */
+     * the wheel to the section's next command (subscriptions.mouse). */
     run(): void | boolean | Promise<void>;
   };
 
@@ -928,7 +928,7 @@ declare global {
     hints(section: SectionName): Hint[];
   };
 
-  // ── (common)/Update ───────────────────────────────────────────────────────────────────
+  // ── Update ────────────────────────────────────────────────────────────────────────────
   /** 'git' and 'unknown' both mean "never check" — a checkout, or a shape check() doesn't know. */
   type UpdateChannel = 'brew' | 'npm' | 'mise' | 'aur' | 'script' | 'git' | 'unknown';
   type UpdateRelease = { version: string; minNode: string | null };
@@ -956,8 +956,8 @@ declare global {
     const blockedByNode: (release: UpdateRelease) => boolean;
   }
 
-  /** Visible only within src/(common)/Update/ at runtime (its own `(common)/` subdir), same as
-   * `Binding` above is scoped to src/9-keymap/ — see the loader's Common-dir rule. */
+  /** Visible only within Update at runtime (its own `(common)/` subdir), same as
+   * `Binding` above is scoped to keymap — see the loader's Common-dir rule. */
   namespace Source {
     const npm: () => Promise<UpdateRelease | null>;
     const brew: () => Promise<UpdateRelease | null>;
@@ -1023,7 +1023,7 @@ declare global {
   const self: AppSelf;
 
   /** Injected by uncommonjs's `loadTree`: the resolved package root, i.e. `path.resolve(__dirname,
-   * '..')` from `bin/tuigram.js`. Used by src/(common)/Update to read package.json and detect
+   * '..')` from `bin/tuigram.js`. Used by Update to read package.json and detect
    * the install channel, since src/ otherwise has no `__dirname`. */
   const __rootDir: string;
 

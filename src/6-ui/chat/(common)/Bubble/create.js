@@ -31,7 +31,7 @@ const nameIn = (message, place) => {
   // height; `wrapMode: 'none'` keeps each line its own row even in a bubble narrower than it.
   const reply = Text({ flexShrink: 0, wrapMode: 'none', visible: false });
   // `flexShrink: 1` (opentui's default, spelled out because it matters) so the text is the second
-  // child to yield to the bubble's height cap, after the picture (see Picture.js) has given up
+  // child to yield to the bubble's height cap, after the picture (see Picture) has given up
   // rows down to its own floor: yoga then hands the text whatever rows are left, and it becomes
   // the bubble's scroll window — see scrollMessage.
   const text = Text({ fg: config.theme.fg, flexShrink: 1, visible: false });
@@ -71,7 +71,7 @@ const nameIn = (message, place) => {
     // The bubble yields to its slot's height cap (below): `flexShrink: 1` here, but `0` on the
     // forward line, the reply AND the labels keeps them at their own rows instead of being squeezed
     // onto shared lines (a label landing on the text's first line). The picture and the text are
-    // the two children that DO shrink, in that order — see Picture.js and `text` above — so a tall
+    // the two children that DO shrink, in that order — see Picture and `text` above — so a tall
     // photo gives up rows before the caption loses even one line, and the text only becomes the
     // bubble's scroll window once the picture has hit its own floor. `overflow` then clips
     // whatever the text hasn't scrolled to, inside the bubble's own border.

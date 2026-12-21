@@ -19,7 +19,7 @@ export type LinkedList<T> = {
   [Symbol.iterator](): Iterator<T>;
 };
 
-/** An ordered list with an index by key, rebuilt rather than mutated — see KeyedList.js. */
+/** An ordered list with an index by key, rebuilt rather than mutated — see KeyedList. */
 export type KeyedList<T, K> = {
   readonly length: number;
   /** The item at `position`, or `null` past either end. */

@@ -57,7 +57,7 @@ const recover = async (error) => {
 };
 
 // A session that has signed in before keeps its account in storage, readable without the network.
-// Not on `logout`: 4-logout.js is already on its way out with the client.
+// Not on `logout`: the `logout` step is already on its way out with the client.
 const knownAccount = async () => {
   if (config.cli.command === 'logout') return false;
   const account = await Result.fromPromise(self.client.prepare().then(() => self.client.storage.self.fetch()));
@@ -90,7 +90,7 @@ const confirm = () =>
   );
 
 // Only the sign-in itself holds up the tree. A known account goes straight on, its session
-// confirmed behind it; `ready` is what Telegram calls at startup wait on (start.js).
+// confirmed behind it; `ready` is what Telegram calls at startup wait on (`start`).
 (async () => {
   if (await knownAccount()) return { ready: confirm() };
   await attempt()

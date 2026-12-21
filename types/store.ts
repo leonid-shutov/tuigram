@@ -42,7 +42,7 @@ declare global {
     : never;
 
   /**
-   * Wrap a mutator of one timeline (visible only under src/5-store/chat): look it up by its place, do
+   * Wrap a mutator of one timeline (visible only inside store.chat): look it up by its place, do
    * nothing and answer null when it isn't cached, and emit `change` as `Mutation` does.
    */
   const TimelineMutation: <A extends any[], R>(
@@ -58,7 +58,7 @@ declare global {
     : never;
 
   /**
-   * Wrap a dialogs store mutator (visible only under src/5-store/dialogs): look its dialog up by
+   * Wrap a dialogs store mutator (visible only inside store.dialogs): look its dialog up by
    * chat id in the main list or the archive, do nothing when there is none, and emit `change` as
    * `Mutation` does.
    */
@@ -142,7 +142,7 @@ declare global {
   };
 
   /** A place as store.chat caches it: its messages, oldest first and whole at the newest end (see
-   * src/5-store/chat/chat.js). A chat's outbox read mark is its dialog's; its partner's presence is
+   * store.chat). A chat's outbox read mark is its dialog's; its partner's presence is
    * store.peers'. */
   type Timeline = { place: Place; messages: ChatMessage[] };
 
@@ -241,7 +241,7 @@ declare global {
 
   /**
    * The chat store as the rest of the app sees it: read-only but for its mutators, so a held message
-   * can only be swapped through one (see src/5-store/chat/chat.js), and every mutator emits `change`.
+   * can only be swapped through one (see store.chat), and every mutator emits `change`.
    */
   type ChatStore = Omit<
     ChatStoreSelf,
@@ -300,7 +300,7 @@ declare global {
   /** What is playing or paused, or on its way. */
   type PlayerStore = { playing: Playing | null };
 
-  /** Terminal window focus, as reported by the terminal — see src/5-store/window.js. */
+  /** Terminal window focus, as reported by the terminal — see store.window. */
   type WindowStore = { focused: boolean };
 
   /** Whether the account has Telegram's News: false until the feed has answered. */
@@ -308,7 +308,7 @@ declare global {
   type StreamsStore = { available: Stream[] };
 
   /** The release the last check found, or null once dismissed/upgraded; see
-   * src/(common)/Update and src/5-store/update.js. */
+   * Update and store.update. */
   type UpdateStore = { available: UpdateRelease | null };
 
   namespace store {

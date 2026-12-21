@@ -70,7 +70,7 @@ declare global {
     function key(dialog: Dialog, glyph: string | null): string;
   }
 
-  // ── 6-ui/dialogs ──────────────────────────────────────────────────────────────────────
+  // ── ui.dialogs ────────────────────────────────────────────────────────────────────────
   type DialogsSection = Section & {
     list: _opentui.SelectRenderable;
     component: PanelRenderable;
@@ -109,7 +109,7 @@ declare global {
       rows: Map<number, { key: string; option: _DialogOption }>;
     };
 
-  // ── 6-ui/(common) ─────────────────────────────────────────────────────────────────────
+  // ── ui, shared ────────────────────────────────────────────────────────────────────────
   namespace Sender {
     /** A stable colour per sender, for names in group bubbles, forward lines and quotes. */
     const color: (key: string) => string;
@@ -137,7 +137,7 @@ declare global {
     const paint: (text: string, entities: Entity[]) => _opentui.StyledText;
   }
 
-  // ── 6-ui/chat ─────────────────────────────────────────────────────────────────────────
+  // ── ui.chat ───────────────────────────────────────────────────────────────────────────
   /** A message drawn as a bordered box: album counter, picture and media label above the text. */
   namespace Bubble {
     /** Build a message's bubble, painted, for `place`, where it's drawn. Its picture exists only
@@ -328,7 +328,7 @@ declare global {
       readonly selectedText: _opentui.TextRenderable | null;
     };
 
-  // ── 6-ui/messagePrompt ────────────────────────────────────────────────────────────────
+  // ── ui.messagePrompt ──────────────────────────────────────────────────────────────────
   type MessagePromptSection = Section & {
     component: _opentui.BoxRenderable;
     input: _opentui.TextareaRenderable;
@@ -380,7 +380,7 @@ declare global {
       setQuote(quoted: QuoteLines | null): void;
     };
 
-  // ── 6-ui/picker ───────────────────────────────────────────────────────────────────────
+  // ── ui.picker ─────────────────────────────────────────────────────────────────────────
   type PickerSection = Section & {
     search: SearchListRenderable;
     component: _opentui.BoxRenderable;
@@ -416,7 +416,7 @@ declare global {
 
   type PickerSelf = PickerSection & Emitting & { request: PickerRequest<any> | null };
 
-  // ── 6-ui/choice ───────────────────────────────────────────────────────────────────────
+  // ── ui.choice ─────────────────────────────────────────────────────────────────────────
   /** A few options to read and pick between, with no query: the picker without its search. */
   type ChoiceSection = Section & {
     list: _opentui.SelectRenderable;
@@ -452,7 +452,7 @@ declare global {
 
   type ChoiceSelf = ChoiceSection & Emitting & { choosing: ChoiceRequest<any> | null };
 
-  // ── 6-ui/viewer ───────────────────────────────────────────────────────────────────────
+  // ── ui.viewer ─────────────────────────────────────────────────────────────────────────
   /** A photo in a card over the dimmed app, its place in the album below. */
   type ViewerSection = Omit<Section, 'setLabel'> & {
     image: _opentui.ImageRenderable;
@@ -478,7 +478,7 @@ declare global {
     paintBottom(): void;
   };
 
-  // ── 6-ui/filePicker ───────────────────────────────────────────────────────────────────
+  // ── ui.filePicker ─────────────────────────────────────────────────────────────────────
   type FilePickerSection = Section & {
     list: FilePickerRenderable;
     component: _opentui.BoxRenderable;
@@ -514,7 +514,7 @@ declare global {
   type FilePickerOnImpl = (event: 'select' | 'cancel' | 'mode' | 'error', handler: (...args: any[]) => void) => void;
   type MessagePromptOnImpl = (event: keyof MessagePromptEventMap, handler: (...args: any[]) => void) => void;
 
-  // ── 6-ui/hints ────────────────────────────────────────────────────────────────────────
+  // ── ui.hints ──────────────────────────────────────────────────────────────────────────
   /**
    * The bar under everything. Not a `Section` and not a `SectionName`: nothing focuses it, it
    * only reports what the focused section can do.
@@ -527,7 +527,7 @@ declare global {
 
   type HintsSelf = HintsSection & { text: _opentui.TextRenderable };
 
-  // ── 6-ui/errors ───────────────────────────────────────────────────────────────────────
+  // ── ui.errors ─────────────────────────────────────────────────────────────────────────
   /**
    * The one error toast, bottom-right. Not a `Section` and not a `SectionName`: nothing focuses
    * it, it only reacts to `ui.errors.report` and the `app.errors` command.
@@ -554,7 +554,7 @@ declare global {
     dismiss(): void;
   };
 
-  // ── 6-ui/updateNotification ──────────────────────────────────────────────────────────
+  // ── ui.updateNotification ─────────────────────────────────────────────────────────────
   /**
    * The row above the hint bar. Not a `Section` and not a `SectionName`: nothing focuses it,
    * it only reflects `store.update.available`.

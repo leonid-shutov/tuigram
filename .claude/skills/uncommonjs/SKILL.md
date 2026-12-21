@@ -183,3 +183,9 @@ src/
 - Reach a layer by its unprefixed name: `messenger`, never `app['4-messenger']`.
 - Shared code goes in `(common)/`; a group folder like `(components)/` or `(utils)/` only
   organizes it.
+- In comments, name code by its tree name, never by its path: `actions.upgrade`, `store.chat`,
+  `Bubble.create`, `subscriptions.mouse`, not `src/8-actions/upgrade.js`. Tree names survive
+  group folders and renumbered prefixes, and grep finds them with the code. This holds in
+  `bin/`, `types/` and `test/` too. A load step that exports nothing is named by its unprefixed
+  file name (`auth`'s `signIn` step). Paths stay only for what has no tree name: files outside
+  `src/` (`bin/tuigram.js`, `test/world.js`), data and user files (`config.json`), and `docs/`.

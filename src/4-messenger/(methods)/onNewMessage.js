@@ -1,4 +1,4 @@
-// With `messageGroupingInterval` set on the client (3-auth), mtcute collects a live album's
+// With `messageGroupingInterval` set on the client (auth), mtcute collects a live album's
 // parts into one message group instead of dispatching each as a new message. A message no handler's
 // filter takes goes on to the next handler: see `onComment`.
 /** @type {MessengerModule['onNewMessage']} */

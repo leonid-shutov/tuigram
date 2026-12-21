@@ -1,6 +1,6 @@
 // opentui scrolls a scroll box, or a text taller than its box, under the wheel itself, and no
 // `preventDefault` stops it. This drops the wheel from `renderable`'s own handling, so it reaches
-// the section's commands alone (10-subscriptions/mouse.js); other mouse events are handled as before.
+// the section's commands alone (subscriptions.mouse); other mouse events are handled as before.
 /** @param {import('@opentui/core').Renderable} renderable */
 (renderable) => {
   /** @type {any} */

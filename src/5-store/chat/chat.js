@@ -2,7 +2,7 @@
 // chat, a stream of posts from many, or a post's comments. `visits` is the app's one record of what
 // the chat pane shows: the last visit, over the ones Esc goes back to. The comments under a post open
 // over the place the post is in; anything else starts the stack over. The store stays synchronous,
-// and every await stays in 8-actions.
+// and every await stays in actions.
 //
 // The same message can be in several timelines, a post in its channel's and in a stream's, so what
 // changes a message (`replace`, `remove`) reaches all of them: no place shows an older copy than

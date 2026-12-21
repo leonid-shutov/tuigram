@@ -91,7 +91,7 @@ export type Paths = {
   log: string;
 };
 
-/** Parsed settings file. Unknown keys are tolerated; these are the ones 1-config reads. */
+/** Parsed settings file. Unknown keys are tolerated; these are the ones config reads. */
 export type Source = {
   theme?: string;
   /** Peer glyphs in the dialogs list and the chat pane header. Defaults to true; set to false
@@ -115,7 +115,7 @@ export type Source = {
   updateCheck?: boolean;
 } & Record<string, unknown>;
 
-/** One entry of the `(common)/schema.js` table: a `Source` field's default, whether
+/** One entry of the `config.schema.fields` table: a `Source` field's default, whether
  * `config.reload()` may recompute it live, and how to tell a valid value from a bad one. */
 export type ConfigSchemaField<T> = {
   default: T;

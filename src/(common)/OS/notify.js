@@ -1,5 +1,5 @@
 // Message text is anyone's to write, and PowerShell runs `$(…)` inside a string, so on Windows the
-// text goes in the environment, not the command (see OS/open.js).
+// text goes in the environment, not the command (see OS.open).
 /** @type {Record<string, (title: string, text: string) => [string, string[], Record<string, string>?]>} */
 const platforms = {
   linux: (title, text) => ['notify-send', ['--app-name=tuigram', title, text]],

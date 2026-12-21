@@ -25,7 +25,7 @@ const scroll = ScrollBox({
   verticalScrollbarOptions: { visible: false },
 });
 
-// The wheel moves the cursor (10-subscriptions/mouse.js), never the view on its own, which would
+// The wheel moves the cursor (subscriptions.mouse), never the view on its own, which would
 // drop the sticky bottom and leave the cursor behind.
 Mouse.ignoreWheel(scroll);
 

@@ -18,7 +18,7 @@ const isMouse = ({ tokenName }) => tokenName !== undefined && Mouse.TOKENS.inclu
   const groups = [...GROUPS[section], 'news', 'app'];
   const entries = groups.flatMap((group) => Object.entries(keymap.commands[group]));
 
-  // `active` — not the `registered` of 4-labels.js — is what makes this focus-aware: it drops what
+  // `active` — not the `registered` of the `labels` step — is what makes this focus-aware: it drops what
   // the focused layers cannot reach, and orders the rest by precedence. So the panes advertise `/`
   // for search while the message box, where the unmodified bindings are deliberately not installed,
   // advertises `ctrl+p`.

@@ -1,4 +1,4 @@
-// Runs on every `change` of store.dialogs or store.folders (10-subscriptions/store.js); called
+// Runs on every `change` of store.dialogs or store.folders (subscriptions.store); called
 // directly only to redraw for something outside the store, like a config reload.
 /** @type {Actions['repaintDialogs']} */
 () => {

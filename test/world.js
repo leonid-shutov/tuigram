@@ -11,7 +11,7 @@ const finishedChild = () => {
   return child;
 };
 
-// A request that fails on the next turn, as with no network: what Fetch/once.js resolves `null` for.
+// A request that fails on the next turn, as with no network: what Fetch.once resolves `null` for.
 const failedRequest = (url) => {
   const request = new EventEmitter();
   request.destroy = () => request;

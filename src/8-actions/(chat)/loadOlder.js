@@ -1,5 +1,5 @@
 // The reentrancy latch lives in this file's lexical scope, not on the module: both `up` and the
-// prefetch in 6-ui can fire this while a page is in flight.
+// prefetch in ui can fire this while a page is in flight.
 let loading = false;
 // Each place's very first message, by `Message.key`, learned when Telegram had nothing older to give.
 // Without it, every keypress near the top of a place read back to its start would ask again.

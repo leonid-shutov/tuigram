@@ -1,4 +1,4 @@
-// The mouse is bound like keys (2-bindings.js): `<click>` next to `return`, `<wheeldown>` next to
+// The mouse is bound like keys (keymap.bindings): `<click>` next to `return`, `<wheeldown>` next to
 // `j`. Every mouse event bubbles up to the root last, where it runs what it's bound to in the
 // section under the pointer, focused or not; a handler that acts on one itself calls `preventDefault`.
 const { root } = screen.renderer;
