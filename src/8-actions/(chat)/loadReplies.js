@@ -9,7 +9,7 @@ const landReply = (chatId, id, resolved) => {
 
 // Replies resolve only into messages still cached, and the originals are looked for among their
 // own chat's cached messages first.
-/** @param {number} chatId @param {import('../../types/domain').Message[]} messages */
+/** @param {number} chatId @param {import('../../../types/domain').Message[]} messages */
 const loadChatReplies = (chatId, messages) => {
   /** Replied-to id to the cached messages answering it. @type {Map<number, number[]>} */
   const missing = new Map();

@@ -25,7 +25,7 @@ and a fake Telegram), so the code under `src/` cannot tell the two apart. See
 **A file's last expression is its export.** No `module.exports`, no `export`.
 
 ```js
-// src/8-actions/openChat.js — a function
+// src/8-actions/(chat)/openChat.js — a function
 /** @type {Actions['openChat']} */
 async (chatId) => {
   ui.dialogs.select(chatId);
@@ -88,6 +88,10 @@ A typical feature is: a command in `9-keymap` calls an action in `8-actions`, wh
 messenger and updates a store; the store emits `change`, and `10-subscriptions/store.js` runs the
 repaint actions that read it. Stores emit a bare `change` and repaints must be idempotent and
 cheap when nothing changed — see [ADR 0002](decisions/0002-coarse-store-events.md).
+
+Actions are grouped by feature (`(chat)`, `(media)`, `(messages)`, …); the group folders only
+organize them, so a key stays `actions.openChat`. An action that calls actions from two or more
+other groups (`enter`, `closeChat`, `openSelected`, `receiveMessage`) stays at the top of `8-actions`.
 
 ## Types
 

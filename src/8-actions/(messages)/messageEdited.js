@@ -1,4 +1,4 @@
-/** @param {import('../../types/domain').Message} cached @param {import('../../types/domain').Message} message */
+/** @param {import('../../../types/domain').Message} cached @param {import('../../../types/domain').Message} message */
 const sameMedia = (cached, message) =>
   cached.media.length === message.media.length &&
   cached.media.every(
