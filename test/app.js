@@ -143,6 +143,8 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     frame,
 
     waitForFrame: (predicate) => until(predicate, 'frame never matched'),
+    // What a real terminal reports, bit by bit, once the app has started.
+    terminalReplies: (capabilities) => terminal.setup.renderer.emit('capabilities', capabilities),
     waitForText: (text) => until((current) => current.includes(text), `frame never showed ${JSON.stringify(text)}`),
     // For what the frame doesn't show, such as the fake Telegram's state or `app.focused()`.
     waitFor: async (condition) => {

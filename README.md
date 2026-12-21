@@ -172,6 +172,25 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
 - An interface in English, Bahasa Melayu, Russian, Ukrainian, Belarusian, Polish, Czech, German, Spanish, Brazilian Portuguese, Italian, French, Turkish, Uzbek, Kazakh or Indonesian (`language`); message text itself is never translated
 - A check for a newer release at startup, with a one-key upgrade (`shift+u`)
 
+## Pictures in your terminal
+
+tuigram draws pictures and video the best way your terminal answers to:
+
+| Terminal                                                             | Pictures                         |
+| -------------------------------------------------------------------- | -------------------------------- |
+| kitty, Ghostty, WezTerm                                              | sharp, with kitty graphics       |
+| foot, iTerm2, Windows Terminal, Konsole                              | sharp, with sixel                |
+| Alacritty, Terminal on macOS, GNOME Terminal and most other VTE ones | a mosaic of coloured cells       |
+| any of them inside tmux                                              | a mosaic, unless set up as below |
+
+Everything works in a mosaic too, sound included; it is enough to tell what a picture is. For a
+closer look, `o` opens it in your default app (over ssh, that is the other machine's). What
+tuigram found is in the log, on its `[terminal]` line.
+
+In tmux, with `set -g allow-passthrough on`, `"imageProtocol": "kitty"` (or `"sixel"`) sends
+pictures through to the terminal around it. Video goes by what the terminal answers and not by
+`imageProtocol`; `OPENTUI_IMAGE_PROTOCOL=kitty` in the environment sets both.
+
 ## Configuration
 
 Optional, and read from `$XDG_CONFIG_HOME/tuigram/config.json`:

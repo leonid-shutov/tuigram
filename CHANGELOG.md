@@ -30,6 +30,8 @@
 - `o` opens a message's file in your default app, from the chat or the viewer: for a sharper look
   than a terminal draws, such as in one without pictures, where they are a mosaic of cells. What
   plays in tuigram stops.
+- The README says which terminals draw pictures sharp and which as a mosaic, and how to get them
+  through tmux; the log names the terminal and what it offers, on a `[terminal]` line.
 - In kitty, pictures and video frames go to the terminal through temporary files, so a playing
   video takes about a third of the CPU it did.
 
