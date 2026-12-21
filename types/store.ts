@@ -142,7 +142,7 @@ declare global {
   };
 
   /** A place as store.chat caches it: its messages, oldest first and whole at the newest end (see
-   * src/5-store/chat/2-chat.js). A chat's outbox read mark is its dialog's; its partner's presence is
+   * src/5-store/chat/chat.js). A chat's outbox read mark is its dialog's; its partner's presence is
    * store.peers'. */
   type Timeline = { place: Place; messages: ChatMessage[] };
 
@@ -241,7 +241,7 @@ declare global {
 
   /**
    * The chat store as the rest of the app sees it: read-only but for its mutators, so a held message
-   * can only be swapped through one (see src/5-store/chat/2-chat.js), and every mutator emits `change`.
+   * can only be swapped through one (see src/5-store/chat/chat.js), and every mutator emits `change`.
    */
   type ChatStore = Omit<
     ChatStoreSelf,

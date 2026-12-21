@@ -1,5 +1,5 @@
 // Wherever the messages are held. A reply to a deleted message keeps its place but reads as a deleted
-// original, swapped for a new copy like any other change (see 2-chat.js).
+// original, swapped for a new copy like any other change (see chat.js).
 Mutation(
   self,
   /** @type {ChatStoreSelf['remove']} */
