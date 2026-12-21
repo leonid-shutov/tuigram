@@ -5,7 +5,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const { describe, it, afterEach } = require('node:test');
 const { createTelegram } = require('./telegram.js');
-const { boot } = require('./app.js');
+const { boot, handed } = require('./app.js');
 
 // A test pattern, 160 by 120 pixels, and the same at half size: a photo and the thumbnail its
 // bubble shows.
@@ -115,6 +115,20 @@ describe('the photo viewer', () => {
     await app.waitFor(() => app.spawned.length === 1);
     assert.ok(await viewerHidden(app));
   });
+
+  it('opens the photo in the default app with o, from the chat or the viewer', async () => {
+    await bootWith();
+
+    app.press('o');
+    await app.waitFor(() => app.spawned.length === 1);
+    assert.ok(await viewerHidden(app));
+
+    app.press('RETURN');
+    await app.waitFor(() => viewerShows(app));
+    app.press('o');
+    await app.waitFor(() => app.spawned.length === 2);
+    assert.ok(await viewerShows(app));
+  });
 });
 
 // Two seconds of a test pattern, 64 pixels square, H.264 with AAC.
@@ -206,6 +220,18 @@ describe('videos in the viewer', () => {
     await app.waitFor(() => app.videos[0].video.isDestroyed);
     await app.waitForFrame((frame) => !frame.includes(PLAYING));
     assert.ok(await viewerShows(app));
+  });
+
+  it('stops it and opens it in the default app with o', async () => {
+    await bootWith();
+    app.press('RETURN');
+    await app.waitForText(PLAYING);
+
+    app.press('o');
+
+    await app.waitFor(() => app.spawned.length === 1);
+    assert.ok(app.videos[0].video.isDestroyed);
+    assert.ok(handed(app.spawned[0]).some((arg) => arg.endsWith('.mp4')));
   });
 
   it('opens it in the system player with pictures off', async () => {

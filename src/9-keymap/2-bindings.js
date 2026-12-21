@@ -76,6 +76,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
   message: group({
     'message.open': ['return', '<doubleclick>'],
     'message.save': 's',
+    'message.openOutside': 'o',
     'message.copy': ['y', 'c'],
     'message.view': 'v',
     'message.edit': 'e',
@@ -118,6 +119,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'viewer.seekBack': ['h', 'left'],
     'viewer.albumNext': ['l', 'right'],
     'viewer.albumPrevious': ['h', 'left'],
+    'viewer.openOutside': 'o',
     'viewer.close': ['escape', '<clickoutside>'],
   }),
 

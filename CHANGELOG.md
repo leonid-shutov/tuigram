@@ -27,6 +27,9 @@
 - `Enter` on an MP4 video plays it there, with its sound and the player below it: `Enter` or
   `Space` pauses, `h` / `l` skip 5 seconds, and `Esc` stops it. Other formats, and photos and videos
   with pictures off, open in your system's player or viewer as before.
+- `o` opens a message's file in your default app, from the chat or the viewer: for a sharper look
+  than a terminal draws, such as in one without pictures, where they are a mosaic of cells. What
+  plays in tuigram stops.
 - In kitty, pictures and video frames go to the terminal through temporary files, so a playing
   video takes about a third of the CPU it did.
 

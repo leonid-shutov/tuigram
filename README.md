@@ -106,6 +106,7 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `Enter`                           | open the selected chat or message's media or link, play/pause it, or send              |
 | `space`                           | a menu of what you can do with the selected message; each action's key works in it too |
 | `s`                               | save the selected message's file to your Downloads folder                              |
+| `o`                               | open the selected message's file in your default app, from the chat or the viewer      |
 | `y` / `c`                         | copy the selected message's text                                                       |
 | `v`                               | read the selected message in `$VISUAL` / `$EDITOR`, read-only                          |
 | `r`                               | reply to the selected message                                                          |

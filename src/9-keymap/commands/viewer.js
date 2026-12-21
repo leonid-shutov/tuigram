@@ -29,6 +29,13 @@ const SKIP_SECONDS = 5;
     pair: { with: 'viewer.albumNext', hint: 'Album' },
     run: () => actions.flipViewer(-1),
   },
+  // Seen in a terminal without pictures, the viewer is only a mosaic.
+  'viewer.openOutside': {
+    title: 'Open in default app',
+    hint: 'Default app',
+    priority: 'essential',
+    run: () => actions.openOutside(),
+  },
   // To the chat, not back: after the list of keys, back is the list.
   'viewer.close': { title: 'Close', priority: 'obvious', run: () => actions.closeViewer() },
 });

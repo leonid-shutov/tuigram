@@ -102,6 +102,8 @@ declare global {
     /** Enter on the focused message: its medium; else its text when that is nothing but an http(s)
      * link; else a link in it, confirmed first, or picked from a list when there are several. */
     openSelected(): void;
+    /** Open the focused message's file (an album's medium on screen) in the system's default app. */
+    openOutside(): void;
     /** Show the focused message's photo (an album's medium on screen) over the app: its thumbnail
      * at once, the photo itself once downloaded. */
     openViewer(): Promise<void>;

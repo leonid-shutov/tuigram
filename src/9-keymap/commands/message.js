@@ -21,6 +21,13 @@ const startsOpenThread = ({ id }) => {
     appliesTo: Message.isOpenable,
     run: () => actions.openSelected(),
   },
+  // For what the app shows or plays itself: pictures in a terminal are only cells.
+  'message.openOutside': {
+    title: 'Open in default app',
+    hint: false,
+    appliesTo: (message) => !message.pending && message.media.some(Media.isOpenable),
+    run: () => actions.openOutside(),
+  },
   'message.save': {
     title: 'Save file to Downloads',
     hint: false,
