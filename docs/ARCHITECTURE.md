@@ -111,8 +111,7 @@ disappears. Catch where the app hands control to them, and use:
 
 ## Sharp edges
 
-- **Load order sorts as strings**, so `10-` would sort before `2-`. Zero-pad the prefixes
-  (`01-` … `10-`), as the layers are.
+- **Prefixes compare as numbers**, so `2-` loads before `10-` and needs no zero-padding.
 - **Subdirectories load before files** in the same directory.
 - **`(common)/` reaches only its own subtree.** A helper in `6-ui/(common)/` is not visible in
   `8-actions`; put it in `src/(common)/` if both need it.
