@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-21
+
 ### Added
 
 - A channel post shows how many comments it has, as `💬 12` on its bottom border; a bare `💬` means
@@ -398,7 +400,8 @@ First public release.
 
 Supersedes the `1.0.0-alpha.*` series, which is not itemized here.
 
-[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.10.0...HEAD
+[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/leonid-shutov/tuigram/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/leonid-shutov/tuigram/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/leonid-shutov/tuigram/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/leonid-shutov/tuigram/compare/v1.7.0...v1.8.0
