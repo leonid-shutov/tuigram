@@ -56,14 +56,14 @@ module, so don't use one.
 
 ## How the tree maps to names
 
-| On disk        | Becomes                                                                                     |
-| -------------- | ------------------------------------------------------------------------------------------- |
-| `chat/`        | a module, `ui.chat`                                                                         |
-| `chat/chat.js` | named after its directory, so it merges _into_ `chat` instead of nesting as `chat.chat`     |
-| `6-ui/`        | a numeric prefix sets the load order and is stripped: `ui`                                  |
-| `(common)/`    | loaded first, into the **parent**, and visible to every sibling                             |
-| `(getters)/`   | each file is `() => value` and becomes a property computed on every read                    |
-| `(anything)/`  | grouping only — `(methods)`, `(public)`, `(private)` and the rest are there for readability |
+| On disk        | Becomes                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------- |
+| `chat/`        | a module, `ui.chat`                                                                     |
+| `chat/chat.js` | named after its directory, so it merges _into_ `chat` instead of nesting as `chat.chat` |
+| `6-ui/`        | a numeric prefix sets the load order and is stripped: `ui`                              |
+| `(common)/`    | loaded first, into the **parent**, and visible to every sibling                         |
+| `(getters)/`   | each file is `() => value` and becomes a property computed on every read                |
+| `(anything)/`  | grouping only — `(methods)`, `(private)` and the rest are there for readability         |
 
 ## The layers
 
