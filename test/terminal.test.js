@@ -5,16 +5,17 @@ const { describe, it, afterEach } = require('node:test');
 const { createTelegram } = require('./telegram.js');
 const { boot } = require('./app.js');
 
-// As a terminal answers: its name comes with XTVERSION, after the graphics queries.
+// A terminal no environment names, so what the app knew from the test runner's own terminal is
+// never the same: answering bit by bit, its name first, then its pictures.
 /* eslint-disable camelcase -- opentui's own names for what the terminal reports */
-const ALACRITTY = {
+const NAMED = {
   kitty_graphics: false,
   sixel: false,
   multiplexer: 'none',
   remote: false,
-  terminal: { name: '', version: '', from_xtversion: false },
+  terminal: { name: 'testterm', version: '1.0', from_xtversion: true },
 };
-const NAMED = { ...ALACRITTY, terminal: { name: 'alacritty', version: '0.15.1', from_xtversion: true } };
+const ANSWERED = { ...NAMED, kitty_graphics: true };
 /* eslint-enable camelcase */
 
 describe('the terminal', () => {
@@ -36,13 +37,13 @@ describe('the terminal', () => {
     // What it knew from the environment before that, the test runner's own terminal.
     const before = terminalLines().length;
 
-    app.terminalReplies(ALACRITTY);
     app.terminalReplies(NAMED);
-    app.terminalReplies(NAMED);
+    app.terminalReplies(ANSWERED);
+    app.terminalReplies(ANSWERED);
 
     assert.deepStrictEqual(terminalLines().slice(before), [
-      '[terminal] unnamed · kitty graphics no · sixel no · multiplexer none · remote no · imageProtocol auto',
-      '[terminal] alacritty 0.15.1 · kitty graphics no · sixel no · multiplexer none · remote no · imageProtocol auto',
+      '[terminal] testterm 1.0 · kitty graphics no · sixel no · multiplexer none · remote no · imageProtocol auto',
+      '[terminal] testterm 1.0 · kitty graphics yes · sixel no · multiplexer none · remote no · imageProtocol auto',
     ]);
   });
 });
