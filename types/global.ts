@@ -724,10 +724,11 @@ declare global {
     getDiscussion(post: Message): Promise<Discussion | null>;
     /** Send a text, as a reply to `replyTo` when given. */
     sendMessage(chatId: number, text: string, replyTo?: number): Promise<Message>;
-    /** Forward `message` from `fromChatId` to `toChatId`, every part of an album; resolves to the copy. */
-    forwardMessage(fromChatId: number, message: Message, toChatId: number): Promise<Message>;
-    /** Delete `message` (every part of an album) for `scope`. */
-    deleteMessage(chatId: number, message: Message, scope: DeleteScope): Promise<void>;
+    /** Forward `messages`, from one chat or several, to `toChatId`, every part of an album; resolves
+     * to the copies, in order. */
+    forwardMessages(messages: readonly Message[], toChatId: number): Promise<Message[]>;
+    /** Delete `messages`, from one chat or several, every part of an album, for `scope`. */
+    deleteMessages(messages: readonly Message[], scope: DeleteScope): Promise<void>;
     /** Whether a chat is a channel, whose message ids are its own rather than the account's. */
     isChannel(chatId: number): boolean;
     /** The newest message of a chat, or null when it is empty. */
@@ -757,8 +758,9 @@ declare global {
     /** One message from every Telegram message of an album: the captioned part's id and text,
      * every part's medium. */
     toAlbum(parts: MtCuteMessage[]): Message;
-    /** The ids of every Telegram message behind `message`: the parts of an album, else its own. */
-    albumIds(chatId: number, message: Message): Promise<number[]>;
+    /** `messages` as Telegram takes them for a forward or a delete: a batch per run of one chat's
+     * messages, in order, with every part of an album. */
+    batches(messages: readonly Message[]): { chatId: number; ids: number[] }[];
     /** A page of Telegram's messages, newest first, as tuigram's: each album folded into one, the
      * one the page ends on held back unless `isLastPage`. */
     foldAlbums(messages: Iterable<MtCuteMessage>, isLastPage: boolean): Message[];

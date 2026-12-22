@@ -104,6 +104,54 @@ describe('chat', () => {
     });
   });
 
+  // Leaving a chat keeps only its newest first page, which here ends with the album. Back in it,
+  // the next older page goes from below the album's oldest picture, not the captioned newest one.
+  it('loads the page under an album the chat was trimmed to, once each', async () => {
+    telegram = await createTelegram();
+    const bob = await telegram.user({ firstName: 'Bob' });
+    ann = await telegram.user({ firstName: 'Ann' });
+    const bytes = Buffer.from('not decoded: images are off');
+    telegram.message(bob, 'lunch?');
+    for (let i = 1; i <= 5; i++) telegram.message(ann, `older ${i}`);
+    for (const caption of ['', '', 'our trip']) {
+      telegram.photo(ann, { bytes, thumb: bytes, width: 160, height: 120, caption, groupedId: 1 });
+    }
+    for (let i = 1; i <= 29; i++) telegram.message(ann, `message ${i}`);
+    telegram.read(bob);
+    telegram.read(ann);
+    app = await boot({ telegram, config: { imageProtocol: 'off' } });
+    await app.openFirstChat({ selected: 'message 29' });
+    const messages = () => app.sandbox.store.chat.messagesOf({ kind: 'chat', chatId: ann });
+    const toTheTop = async () => {
+      for (let presses = 0; presses < 20; presses++) {
+        const focused = await app.focused();
+        if (focused === 'older 1') return;
+        app.press('g');
+        app.press('g');
+        await sleep(10);
+      }
+    };
+
+    await toTheTop();
+    app.press('1', { meta: true });
+    app.press('j');
+    app.press('RETURN');
+    await app.waitForFocused('lunch?');
+    await app.waitFor(() => messages().length === 30);
+    app.press('1', { meta: true });
+    app.press('k');
+    app.press('RETURN');
+    await app.waitForFocused('message 29');
+    await toTheTop();
+
+    assert.strictEqual(await app.focused(), 'older 1');
+    const albums = messages().filter(({ media }) => media.length > 0);
+    assert.deepStrictEqual(
+      Array.from(albums, ({ text, media }) => [text, media.length]),
+      [['our trip', 3]],
+    );
+  });
+
   describe('with messages taller than the chat, longer than a page', () => {
     const tall = (i) => [`post ${i}`, ...Array.from({ length: 40 }, (_, line) => `line ${line}`)].join('\n');
 

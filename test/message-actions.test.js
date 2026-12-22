@@ -110,6 +110,46 @@ describe('message actions', () => {
     });
   });
 
+  // One bubble, three Telegram messages: whatever is done to the bubble is done to every picture.
+  describe('an album', () => {
+    let bob;
+
+    beforeEach(async () => {
+      telegram = await createTelegram();
+      bob = await telegram.user({ firstName: 'Bob' });
+      ann = await telegram.user({ firstName: 'Ann' });
+      const bytes = await fsp.readFile(path.join(__dirname, 'fixtures', 'photo.jpg'));
+      telegram.message(bob, 'lunch?');
+      telegram.message(ann, 'look at this');
+      for (const caption of ['', '', 'our trip']) {
+        telegram.photo(ann, { bytes, thumb: bytes, width: 160, height: 120, caption, groupedId: 1 });
+      }
+      telegram.read(bob);
+      telegram.read(ann);
+      app = await boot({ telegram });
+      await app.openFirstChat({ selected: '‹ 1/3 ›\nour trip' });
+    });
+
+    it('deletes every picture in it', async () => {
+      app.press('d');
+      await app.waitForText('Delete for me and Ann');
+      app.press('RETURN');
+
+      await app.waitFor(() => telegram.deleted(ann).length === 3);
+      await app.waitForFrame((frame) => !frame.includes('our trip'));
+    });
+
+    it('forwards every picture in it', async () => {
+      app.press('f');
+      await app.waitForText('Forward to…');
+      await app.type('bob');
+      app.press('RETURN');
+
+      await app.waitFor(() => telegram.history(bob).length === 4);
+      await app.waitForText('forwarded to Bob');
+    });
+  });
+
   describe('forwarding', () => {
     let bob;
 

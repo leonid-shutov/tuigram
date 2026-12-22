@@ -20,7 +20,7 @@
     /** @param {DeleteScope} scope */
     onPick: async (scope) => {
       navigation.select('chat');
-      const deleted = await Result.fromPromise(messenger.deleteMessage(message.chatId, message, scope));
+      const deleted = await Result.fromPromise(messenger.deleteMessages([message], scope));
       if (!deleted.ok) return void ui.errors.report(Locale.t('Could not delete the message.'), deleted.error);
       // mtcute does not dispatch the updates of our own delete, so the drop happens here.
       actions.dropMessages(message.chatId, [message.id]);
