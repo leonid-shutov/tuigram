@@ -71,6 +71,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'chat.albumNext': ['l', 'right'],
     'chat.albumPrevious': ['h', 'left'],
     'chat.actions': ['space', '<rightclick>'],
+    'chat.mark': 'm',
   }),
 
   message: group({

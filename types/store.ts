@@ -147,8 +147,10 @@ declare global {
   type Timeline = { place: Place; messages: ChatMessage[] };
 
   /** A place being shown. `inboxUnread` is its unread divider: where its unread messages began when it
-   * came into view, held for the whole visit however they get read meanwhile; null for no divider. */
-  type Visit = { place: Place; inboxUnread: InboxUnread | null };
+   * came into view, held for the whole visit however they get read meanwhile; null for no divider.
+   * `marked` are the held messages picked for an action on many, by `Message.key`; a new set on
+   * every change, never mutated. */
+  type Visit = { place: Place; inboxUnread: InboxUnread | null; marked: ReadonlySet<string> };
 
   /**
    * The chat store as its own files see it through `self`: everything, writable. It caches a timeline
@@ -173,6 +175,8 @@ declare global {
     readonly place: Place | null;
     /** The open place's unread divider; null for none. */
     readonly inboxUnread: InboxUnread | null;
+    /** The open place's marked messages, by `Message.key`; none with nothing open. */
+    readonly marked: ReadonlySet<string>;
     /** The open chat's id: null when nothing is open, or something other than a chat. */
     readonly openChatId: number | null;
     /** The open place's timeline; null when nothing is open. */
@@ -220,6 +224,8 @@ declare global {
     holdInboxUnread(inboxUnread: InboxUnread | null): void;
     /** Drop the open place's divider, as when we write to it. */
     dismissInboxUnread(): void;
+    /** Mark a message of the open place, or unmark it. Its marks go when the visit does. */
+    toggleMark(message: Message): void;
     /** Put a message of ours, still pending, at the place's newest end. */
     append(place: Place, message: ChatMessage): void;
     /** Put a message that arrived in every timeline it belongs to and that doesn't have it yet. */
@@ -235,7 +241,8 @@ declare global {
      * copy replaces the message held under `id`, which is its own unless an album's caption moved to
      * another part. */
     replace(chatId: number, message: Message, id?: number): void;
-    /** Take deleted messages out, wherever they're held; a reply to one then reads as a deleted original. */
+    /** Take deleted messages out, wherever they're held, with their marks; a reply to one then reads
+     * as a deleted original. */
     remove(chatId: number, ids: number[]): void;
   };
 

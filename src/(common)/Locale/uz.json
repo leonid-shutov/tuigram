@@ -1,5 +1,6 @@
 {
   "Actions": "Amallar",
+  "Mark": "Belgilash",
   "Album": "Albom",
   "All chats": "Barcha chatlar",
   "Apply": "Qo‘llash",
@@ -65,6 +66,7 @@
   "Last result": "Oxirgi natija",
   "Leave the message box": "Xabar maydonidan chiqish",
   "Message actions": "Xabar amallari",
+  "Mark message": "Xabarni belgilash",
   "Message box": "Xabar maydoni",
   "Messages": "Xabarlar",
   "News": "Yangiliklar",
@@ -211,6 +213,10 @@
   "%d new": {
     "one": "%d ta yangi",
     "other": "%d ta yangi"
+  },
+  "%d selected": {
+    "one": "%d ta tanlandi",
+    "other": "%d ta tanlandi"
   },
   "couldn’t load chats": "chatlarni yuklab bo‘lmadi",
   "tuigram %s is available": "tuigram %s chiqdi",

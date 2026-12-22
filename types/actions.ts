@@ -62,6 +62,8 @@ declare global {
     forwardSelected(): void;
     /** Pick how to delete the focused message (for everyone or just for us) and delete it. */
     deleteSelected(): void;
+    /** Mark the focused message for an action on many, or unmark it; a pending one takes no mark. */
+    toggleMark(): void;
     /** Take messages out of the open chat and refresh the dialog preview they may have been. */
     dropMessages(chatId: number, ids: number[]): void;
     /** Messages were deleted elsewhere. */

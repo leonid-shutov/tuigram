@@ -40,6 +40,7 @@ const SEEK_SECONDS = 5;
     pair: { with: 'chat.albumNext', hint: 'Album' },
     run: () => ui.chat.flipSelectedAlbum(-1),
   },
+  'chat.mark': { title: 'Mark message', hint: 'Mark', run: () => actions.toggleMark() },
   'chat.actions': {
     title: 'Message actions',
     hint: 'Actions',

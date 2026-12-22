@@ -1,5 +1,6 @@
 {
   "Actions": "Eylemler",
+  "Mark": "İşaretle",
   "Album": "Albüm",
   "All chats": "Tüm sohbetler",
   "Apply": "Uygula",
@@ -65,6 +66,7 @@
   "Last result": "Son sonuç",
   "Leave the message box": "Mesaj kutusundan çık",
   "Message actions": "Mesaj eylemleri",
+  "Mark message": "Mesajı işaretle",
   "Message box": "Mesaj kutusu",
   "Messages": "Mesajlar",
   "News": "Haberler",
@@ -211,6 +213,10 @@
   "%d new": {
     "one": "%d yeni",
     "other": "%d yeni"
+  },
+  "%d selected": {
+    "one": "%d seçildi",
+    "other": "%d seçildi"
   },
   "couldn’t load chats": "sohbetler yüklenemedi",
   "tuigram %s is available": "tuigram %s kullanıma sunuldu",

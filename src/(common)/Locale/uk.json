@@ -1,5 +1,6 @@
 {
   "Actions": "Дії",
+  "Mark": "Позначити",
   "Album": "Альбом",
   "All chats": "Усі чати",
   "Apply": "Застосувати",
@@ -65,6 +66,7 @@
   "Last result": "Останній результат",
   "Leave the message box": "Вийти з поля введення",
   "Message actions": "Дії з повідомленням",
+  "Mark message": "Позначити повідомлення",
   "Message box": "Поле введення",
   "Messages": "Повідомлення",
   "News": "Новини",
@@ -215,6 +217,12 @@
     "few": "%d нові",
     "many": "%d нових",
     "other": "%d нових"
+  },
+  "%d selected": {
+    "one": "%d вибрано",
+    "few": "%d вибрано",
+    "many": "%d вибрано",
+    "other": "%d вибрано"
   },
   "couldn’t load chats": "не вдалося завантажити чати",
   "tuigram %s is available": "Доступний tuigram %s",

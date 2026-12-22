@@ -1,5 +1,6 @@
 {
   "Actions": "Akcje",
+  "Mark": "Zaznacz",
   "Album": "Album",
   "All chats": "Wszystkie czaty",
   "Apply": "Zastosuj",
@@ -65,6 +66,7 @@
   "Last result": "Ostatni wynik",
   "Leave the message box": "Opuść pole wiadomości",
   "Message actions": "Akcje wiadomości",
+  "Mark message": "Zaznacz wiadomość",
   "Message box": "Pole wiadomości",
   "Messages": "Wiadomości",
   "News": "Aktualności",
@@ -215,6 +217,12 @@
     "few": "%d nowe",
     "many": "%d nowych",
     "other": "%d nowej"
+  },
+  "%d selected": {
+    "one": "%d zaznaczona",
+    "few": "%d zaznaczone",
+    "many": "%d zaznaczonych",
+    "other": "%d zaznaczonej"
   },
   "couldn’t load chats": "nie udało się wczytać czatów",
   "tuigram %s is available": "Dostępny jest tuigram %s",

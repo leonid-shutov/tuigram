@@ -15,5 +15,9 @@ Mutation(
           return { ...message, replyTo: { id: replyTo.id, sender: null, preview: null, deleted: true } };
         });
     }
+    for (const visit of self.visits) {
+      const held = new Set(self.messagesOf(visit.place).map(Message.key));
+      visit.marked = new Set([...visit.marked].filter((key) => held.has(key)));
+    }
   },
 );

@@ -1,5 +1,6 @@
 {
   "Actions": "Әрекеттер",
+  "Mark": "Белгілеу",
   "Album": "Альбом",
   "All chats": "Барлық чаттар",
   "Apply": "Қолдану",
@@ -65,6 +66,7 @@
   "Last result": "Соңғы нәтиже",
   "Leave the message box": "Енгізу өрісінен шығу",
   "Message actions": "Хабарлама әрекеттері",
+  "Mark message": "Хабарды белгілеу",
   "Message box": "Енгізу өрісі",
   "Messages": "Хабарламалар",
   "News": "Жаңалықтар",
@@ -211,6 +213,10 @@
   "%d new": {
     "one": "%d жаңа",
     "other": "%d жаңа"
+  },
+  "%d selected": {
+    "one": "%d таңдалды",
+    "other": "%d таңдалды"
   },
   "couldn’t load chats": "чаттарды жүктеу мүмкін болмады",
   "tuigram %s is available": "tuigram %s қолжетімді",

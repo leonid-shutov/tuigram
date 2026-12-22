@@ -157,6 +157,11 @@ declare global {
     const commentsLabel: (count: number) => string;
     /** Draw the comment count on the left of a bubble's bottom border, muted. */
     const drawComments: (view: BubbleView, buffer: _opentui.OptimizedBuffer) => void;
+    /** Mark the bubble for an action on many messages, or unmark it: a heavier border, the cursor
+     * keeping its colour. */
+    const mark: (view: BubbleView, marked: boolean) => void;
+    /** An unmarked bubble's border colour away from the cursor: ours or theirs. */
+    const borderColor: (message: ChatMessage) => string;
     /** Cells our bubbles in the outbox-unread run keep clear on their right for its bar. */
     const GUTTER: number;
     /** Bubble size in cells, or null when the medium has no drawable image. */
@@ -211,13 +216,15 @@ declare global {
     player: string | null;
     /** The video message playing over the picture, in its place. */
     video: _opentui.VideoRenderable | null;
+    /** Marked for an action on many messages; only `mark` writes it. */
+    marked: boolean;
   };
 
   /** Where the chat's two runs start, as indices into the messages `render` is given (their length
    * for none): `outboxUnreadFrom`, ours the partner hasn't read, beside the 🙈 bar;
    * `inboxUnreadFrom`, theirs we hadn't read when the chat came into view, under the divider that
    * counts `inboxUnreadCount`. */
-  type ChatMarks = { outboxUnreadFrom: number; inboxUnreadFrom: number; inboxUnreadCount: number };
+  type ChatRuns = { outboxUnreadFrom: number; inboxUnreadFrom: number; inboxUnreadCount: number };
 
   type ChatSection = Section & {
     /** The bordered pane around the messages. Its top border carries the label and the open chat's
@@ -244,9 +251,10 @@ declare global {
      * go with the repaint of the closed store. */
     close(): void;
     /** Make the bubbles match the open chat or stream, `place`: one per message, in order, reusing
-     * each bubble whose id is still held, with the 🙈 bar and the unread divider where `marks` put
-     * them. `place` is null, and `messages` empty, while nothing is open. */
-    render(messages: readonly ChatMessage[], marks: ChatMarks, place: Place | null): void;
+     * each bubble whose id is still held, with the 🙈 bar and the unread divider where `runs` put
+     * them, and a heavier border on each message `marked` names by `Message.key`. `place` is null, and
+     * `messages` empty, while nothing is open. */
+    render(messages: readonly ChatMessage[], runs: ChatRuns, marked: ReadonlySet<string>, place: Place | null): void;
     /** Put the place's glyph and name on the top border: a chat's emoji, or a stream's own. */
     paintName(place: Place, name: string): void;
     /** Draw who is typing on the top border, or failing that the partner's online/last-seen state;

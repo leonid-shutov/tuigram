@@ -1,5 +1,6 @@
 {
   "Actions": "Tindakan",
+  "Mark": "Tandai",
   "Album": "Album",
   "All chats": "Semua obrolan",
   "Apply": "Terapkan",
@@ -65,6 +66,7 @@
   "Last result": "Hasil terakhir",
   "Leave the message box": "Keluar dari kotak pesan",
   "Message actions": "Tindakan pesan",
+  "Mark message": "Tandai pesan",
   "Message box": "Kotak pesan",
   "Messages": "Pesan",
   "News": "Berita",
@@ -209,6 +211,9 @@
   "Yesterday": "Kemarin",
   "%d new": {
     "other": "%d baru"
+  },
+  "%d selected": {
+    "other": "%d dipilih"
   },
   "couldn’t load chats": "tidak dapat memuat obrolan",
   "tuigram %s is available": "tuigram %s tersedia",

@@ -61,7 +61,7 @@ const nameIn = (message, place) => {
     flexDirection: 'column',
     borderStyle: config.theme.borderStyle,
     customBorderChars: config.theme.borderChars,
-    borderColor: sender.isSelf ? config.theme.selfBorder : config.theme.border,
+    borderColor: Bubble.borderColor(message),
     paddingX: 1,
     alignSelf: sender.isSelf ? 'flex-end' : 'flex-start',
     maxWidth: MAX_WIDTH,
@@ -114,6 +114,7 @@ const nameIn = (message, place) => {
     mediumIndex: 0,
     player: null,
     video: null,
+    marked: false,
   };
   box.renderAfter = (buffer) => {
     Bubble.drawComments(view, buffer);

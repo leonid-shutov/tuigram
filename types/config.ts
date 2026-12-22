@@ -44,6 +44,9 @@ export type ThemeDefinition = {
   borderChars?: BorderChars;
   selfBorder?: string;
   selected?: string;
+  /** The border of a message marked for an action on many; defaults to `warning`. Away from the
+   * cursor only: the cursor keeps `selected`, and the mark shows in the border's weight. */
+  marked?: string;
   /** The unread count in the dialogs list; defaults to `accent`. */
   unread?: string;
   /** The unread divider across the chat; defaults to `warning`, since `accent` is also the focused
@@ -64,6 +67,7 @@ export type ResolvedTheme = ThemePalette & {
   borderChars?: BorderChars;
   selfBorder: string;
   selected: string;
+  marked: string;
   unread: string;
   divider: string;
   link: string;

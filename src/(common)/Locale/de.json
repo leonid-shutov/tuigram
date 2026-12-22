@@ -1,5 +1,6 @@
 {
   "Actions": "Aktionen",
+  "Mark": "Markieren",
   "Album": "Album",
   "All chats": "Alle Chats",
   "Apply": "Anwenden",
@@ -65,6 +66,7 @@
   "Last result": "Letztes Ergebnis",
   "Leave the message box": "Eingabefeld verlassen",
   "Message actions": "Nachrichtenaktionen",
+  "Mark message": "Nachricht markieren",
   "Message box": "Eingabefeld",
   "Messages": "Nachrichten",
   "News": "Neuigkeiten",
@@ -211,6 +213,10 @@
   "%d new": {
     "one": "%d neue",
     "other": "%d neue"
+  },
+  "%d selected": {
+    "one": "%d ausgewählt",
+    "other": "%d ausgewählt"
   },
   "couldn’t load chats": "Chats konnten nicht geladen werden",
   "tuigram %s is available": "tuigram %s ist verfügbar",

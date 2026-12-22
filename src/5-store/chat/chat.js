@@ -14,5 +14,6 @@
 //
 // A visit's `inboxUnread` is its divider. It belongs to the visit, not to the place: taken when the
 // place comes into view and held until it is left, however its messages get read meanwhile, here or
-// on another device.
+// on another device. Its `marked` are the messages picked for an action on many, by `Message.key`:
+// only ever held ones, so a message deleted takes its mark with it.
 ({ visits: [], timelines: new Map() });

@@ -1,4 +1,5 @@
 {
   "%d people are typing…": { "one": "%d person is typing…", "other": "%d people are typing…" },
-  "%d new": { "one": "%d new", "other": "%d new" }
+  "%d new": { "one": "%d new", "other": "%d new" },
+  "%d selected": { "one": "%d selected", "other": "%d selected" }
 }

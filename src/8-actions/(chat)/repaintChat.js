@@ -7,12 +7,12 @@
   const dialog = openChatId === null ? null : store.dialogs.find(openChatId);
   const outboxUnreadFrom =
     dialog === null ? messages.length : Message.outboxUnreadFrom(messages, dialog.outboxReadUpTo);
-  /** @type {ChatMarks} */
-  const marks = { outboxUnreadFrom, inboxUnreadFrom: messages.length, inboxUnreadCount: 0 };
+  /** @type {ChatRuns} */
+  const runs = { outboxUnreadFrom, inboxUnreadFrom: messages.length, inboxUnreadCount: 0 };
   if (inboxUnread !== null) {
     const { after, count } = inboxUnread;
-    marks.inboxUnreadFrom = Message.inboxUnreadFrom(messages, after);
-    marks.inboxUnreadCount = Math.max(count, Message.inboxUnreadCount(messages, after));
+    runs.inboxUnreadFrom = Message.inboxUnreadFrom(messages, after);
+    runs.inboxUnreadCount = Math.max(count, Message.inboxUnreadCount(messages, after));
   }
-  ui.chat.render(messages, marks, place);
+  ui.chat.render(messages, runs, store.chat.marked, place);
 };

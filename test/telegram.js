@@ -76,6 +76,8 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
   // Every method the app called, in order.
   const calls = [];
   let callCount = 0;
+  // While set, a sent message gets no answer until it settles: `holdSends` keeps it pending.
+  let sendsHeld = null;
   let nextUserId = 100;
   let nextChannelId = 1000;
 
@@ -439,6 +441,19 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
       threadReads.push({ rootId: msgId, upTo: readMaxId });
       return true;
     },
+    // Private chats share one count, so an id names one message across all of them. mtcute asks
+    // for an album's neighbourhood of ids this way to collect its parts.
+    'messages.getMessages': ({ id }) => {
+      const held = [...chats].flatMap(([chatId, history]) => (channels.has(chatId) ? [] : history));
+      return {
+        _: 'messages.messages',
+        messages: id.map(
+          (input) => held.find((message) => message.id === input.id) ?? { _: 'messageEmpty', id: input.id },
+        ),
+        chats: allChannels(),
+        users: allUsers(),
+      };
+    },
     'channels.getMessages': ({ channel, id }) => {
       const history = historyOf(getMarkedPeerId(channel));
       return {
@@ -458,6 +473,7 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     // Answer on a later turn, as a real server does, or a paging loop starves every timer
     // (docs/MTCUTE_BUGS.md, `iterDialogs`).
     await new Promise(setImmediate);
+    if (request._ === 'messages.sendMessage') await sendsHeld;
     if (callCount > MAX_CALLS) throw new Error(`fake Telegram: over ${MAX_CALLS} calls, last ${request._}`);
     if (!Object.hasOwn(answers, request._)) {
       unanswered.push(request._);
@@ -708,6 +724,16 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         ptsCount: 1,
       };
       client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [channelId] }));
+    },
+
+    // Sent messages get no answer, and so stay pending in the app, until the returned function is called.
+    holdSends: () => {
+      const { promise, resolve } = Promise.withResolvers();
+      sendsHeld = promise;
+      return () => {
+        sendsHeld = null;
+        resolve();
+      };
     },
 
     // The message with this text is edited to `newText` elsewhere: its sender changed it on their device.

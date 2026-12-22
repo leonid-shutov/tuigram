@@ -109,6 +109,7 @@ While the app runs:
 | `telegram.unreadCount(userId)`              | The chat's unread count as Telegram has it: it drops when the app marks the chat read.                                                                                                                                                                                      |
 | `telegram.unanswered`                       | The methods the app called that the fake has no answer for.                                                                                                                                                                                                                 |
 | `telegram.calls`                            | Every method the app called, in order: to wait for a call whose outcome shows nothing.                                                                                                                                                                                      |
+| `telegram.holdSends()`                      | Sent messages get no answer, so they stay pending in the app, until the function it returns is called.                                                                                                                                                                      |
 
 The fake doesn't record the calls the app makes, on purpose: see "Asserting" below.
 

@@ -13,5 +13,14 @@ Mutation(
       isHeld = true;
     }
     if (!isHeld) Crash.hard(new Error(`message ${key} is not cached`));
+    // An album's caption moved to another part: the mark follows the message to its new key.
+    const next = Message.key(message);
+    if (next === key) return;
+    for (const visit of self.visits) {
+      if (!visit.marked.has(key)) continue;
+      const marked = new Set(visit.marked);
+      marked.delete(key);
+      visit.marked = marked.add(next);
+    }
   },
 );

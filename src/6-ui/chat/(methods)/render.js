@@ -9,10 +9,11 @@
 // bubbles gone are destroyed: one of their slots may still hold them, and they would go with it.
 /**
  * @param {readonly ChatMessage[]} messages
- * @param {ChatMarks} marks
+ * @param {ChatRuns} runs
+ * @param {ReadonlySet<string>} marked
  * @param {import('../../../../types/domain').Place | null} place
  */
-const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount }, place) => {
+const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount }, marked, place) => {
   const previous = self.views;
   /** @type {BubbleView[]} */
   const views = new Array(messages.length);
@@ -32,6 +33,8 @@ const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCou
       if (below === null) self.scroll.add(view.slot);
       else self.scroll.insertBefore(view.slot, below);
     } else if (view.message !== message) Bubble.update(view, message);
+    const isMarked = marked.has(key);
+    if (view.marked !== isMarked) Bubble.mark(view, isMarked);
     // Only a changed margin is written: opentui's setters schedule a render whatever the value, and
     // most passes (any dialog changing, say) change nothing here. The divider breaks a run of
     // grouped bubbles: the first new one keeps its gap.
@@ -72,13 +75,13 @@ const anchorFor = (messages) => {
 // A view at the bottom holds nothing: sticky scroll holds the bottom itself there, and a message
 // arriving must push the rest up to come into view.
 /** @type {ChatSection['render']} */
-(messages, marks, place) => {
+(messages, runs, marked, place) => {
   const { selectedIndex } = self;
-  self.outboxUnreadFrom = marks.outboxUnreadFrom;
-  self.inboxUnreadFrom = marks.inboxUnreadFrom;
+  self.outboxUnreadFrom = runs.outboxUnreadFrom;
+  self.inboxUnreadFrom = runs.inboxUnreadFrom;
   const anchor = ScrollBox.isAtBottom(self.scroll) ? null : anchorFor(messages);
-  if (anchor === null) reconcile(messages, marks, place);
-  else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(messages, marks, place));
+  if (anchor === null) reconcile(messages, runs, marked, place);
+  else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(messages, runs, marked, place));
 
   // The message under the cursor went away (a failed send dropped, or a pending one swapped for
   // the server's copy under a new key): the cursor stays at its place, on whatever now fills it.
@@ -92,4 +95,5 @@ const anchorFor = (messages) => {
 
   self.paintDate();
   self.paintUnreadLeft();
+  self.component.setTitlePart('marked', marked.size === 0 ? '' : Locale.plural('%d selected', marked.size));
 };

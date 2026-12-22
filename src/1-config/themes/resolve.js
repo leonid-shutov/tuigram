@@ -7,6 +7,7 @@
     borderChars: theme.borderChars,
     selfBorder: theme.selfBorder ?? theme.palette.border,
     selected: theme.selected ?? theme.palette.accent,
+    marked: theme.marked ?? theme.palette.warning,
     unread: theme.unread ?? theme.palette.accent,
     divider: theme.divider ?? theme.palette.warning,
     link: theme.link ?? theme.palette.accentAlt,

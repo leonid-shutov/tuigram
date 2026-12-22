@@ -1,5 +1,6 @@
 {
   "Actions": "Akce",
+  "Mark": "Označit",
   "Album": "Album",
   "All chats": "Všechny chaty",
   "Apply": "Použít",
@@ -65,6 +66,7 @@
   "Last result": "Poslední výsledek",
   "Leave the message box": "Opustit pole zprávy",
   "Message actions": "Akce se zprávou",
+  "Mark message": "Označit zprávu",
   "Message box": "Pole zprávy",
   "Messages": "Zprávy",
   "News": "Novinky",
@@ -215,6 +217,12 @@
     "few": "%d nové",
     "many": "%d nové",
     "other": "%d nových"
+  },
+  "%d selected": {
+    "one": "%d označená",
+    "few": "%d označené",
+    "many": "%d označené",
+    "other": "%d označených"
   },
   "couldn’t load chats": "chaty se nepodařilo načíst",
   "tuigram %s is available": "Je k dispozici tuigram %s",
