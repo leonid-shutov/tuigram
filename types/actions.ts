@@ -177,10 +177,10 @@ declare global {
     repaintDialogs(): void;
     /** Redraw the hint bar for whichever section is focused. Follows every `navigation.select`. */
     repaintHints(): void;
-    /** Send a text, as a reply to `replyTo` when given: an optimistic pending bubble, then the real send. */
-    send(text: string, replyTo?: number | null): Promise<void>;
-    /** Attach a local file: an optimistic pending bubble, then the real upload via mtcute. */
-    sendFile(filePath: string, replyTo?: number | null): Promise<void>;
+    /** Send a message, its attachment uploaded with it: an optimistic pending bubble, then the real send. */
+    send(outgoing: Outgoing): Promise<void>;
+    /** Paste the clipboard into the message box: a picture as an attachment, text as typed. */
+    paste(): Promise<void>;
     /** Mark the open chat read, here and on Telegram, when the window is focused and it has anything
      * unread. Runs whenever the open chat may have just been seen: it opened, a message landed in
      * it, or the window came back. */

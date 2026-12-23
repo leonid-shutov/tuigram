@@ -17,6 +17,8 @@ import {
   Dialog as _Dialog,
   Folder as _Folder,
   FileMedia as _FileMedia,
+  Attachment as _Attachment,
+  Outgoing as _Outgoing,
   ImageMedia,
   Media,
   PendingMessage,
@@ -61,8 +63,10 @@ declare global {
   type Language = _Language;
   /** Global because `Media.isFile` narrows to it and `actions` passes it around. */
   type FileMedia = _FileMedia;
+  type Attachment = _Attachment;
+  type Outgoing = _Outgoing;
   type MessagePromptEventMap = {
-    send: [text: string, replyTo: number | null];
+    send: [outgoing: Outgoing];
     edit: [messageId: number, text: string];
     exit: [];
   };
@@ -305,6 +309,11 @@ declare global {
     function ofStream(stream: Stream): string;
   }
 
+  namespace Attachment {
+    /** The medium a pending message shows for `attachment`: a photo draws the picture itself. */
+    const medium: (attachment: Attachment) => Media;
+  }
+
   namespace Media {
     /** Narrows to the variants carrying an image; the union's only tag test for it. */
     function isImage(media: Media | null): media is ImageMedia;
@@ -445,6 +454,12 @@ declare global {
     const frames: (file: string, format: 'mp3' | 'flac') => Promise<Sound>;
   }
 
+  namespace Clipboard {
+    /** The clipboard of the machine the app runs on (over SSH, the remote one's), in the first of
+     * `preferredTypes` it has. */
+    const read: (preferredTypes: [string, ...string[]]) => Promise<_opentui.ClipboardReadResult>;
+  }
+
   namespace Speaker {
     /** The app's one sound engine. `start` throws when there is no sound device, and keeps
      * throwing after the first time, ALSA's complaints repainted over. */
@@ -511,6 +526,7 @@ declare global {
     https: { get: typeof _https.get };
     audio: { create: () => _opentui.Audio };
     video: { Renderable: typeof _opentui.VideoRenderable };
+    clipboard: { create: typeof _opentui.createHostClipboard };
   };
 
   /** A generic never-rejecting HTTPS GET, with no knowledge of what it's fetching — used by
@@ -724,8 +740,12 @@ declare global {
     readThread(chatId: number, threadId: number, upTo: number): Promise<void>;
     /** Where a post's comments are, and how far they are read; null when the post has none to open. */
     getDiscussion(post: Message): Promise<Discussion | null>;
-    /** Send a text, as a reply to `replyTo` when given. */
-    sendMessage(chatId: number, text: string, replyTo?: number): Promise<Message>;
+    /** Send a text, as a reply to `replyTo` when given; with an attachment, the text is its caption. */
+    sendMessage(
+      chatId: number,
+      text: string,
+      params?: { replyTo?: number; attachment?: Attachment | null },
+    ): Promise<Message>;
     /** Forward `messages`, from one chat or several, to `toChatId`, every part of an album; resolves
      * to the copies, in order. */
     forwardMessages(messages: readonly Message[], toChatId: number): Promise<Message[]>;
@@ -735,7 +755,6 @@ declare global {
     isChannel(chatId: number): boolean;
     /** The newest message of a chat, or null when it is empty. */
     getLastMessage(chatId: number): Promise<Message | null>;
-    sendFile(chatId: number, filePath: string, params?: { caption?: string; replyTo?: number }): Promise<Message>;
   };
 
   /** The mtcute→domain conversions, private to this section — everywhere else only ever sees the

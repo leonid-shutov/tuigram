@@ -1,1 +1,1 @@
-({ editing: null, replyingTo: null, draft: '', quoted: null, draftKey: null, drafts: new Map() });
+({ editing: null, replying: null, attached: null, draft: '', draftKey: null, drafts: new Map() });

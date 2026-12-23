@@ -115,7 +115,8 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `d`                               | delete the selected or marked messages, for everyone or just for you                   |
 | `t`                               | open the comments on the selected channel post                                         |
 | `m`                               | mark the selected message, or unmark it; while any is marked, only `f` and `d` work    |
-| `ctrl+o`                          | attach a file from the message box                                                     |
+| `ctrl+o`                          | attach a file from the message box; `Enter` sends it with the text as its caption      |
+| `ctrl+v`                          | paste a copied picture into the message box, to send as a photo (`alt+v` on Windows)   |
 | `Shift+Enter`                     | start a new line in the message box                                                    |
 | `Esc`                             | leave the message box; cancel a reply or an edit; close comments, search, chat or News |
 | `ctrl+e`                          | edit `config.json` in `$VISUAL` / `$EDITOR`; changes apply when the editor closes      |

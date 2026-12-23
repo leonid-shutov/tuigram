@@ -21,6 +21,13 @@ const textIn = (node) => {
   return [...own, ...node.getChildren().flatMap(textIn)];
 };
 
+// What each picture under `node` draws, in order, as opentui's tree has it. Hidden ones draw nothing.
+const picturesIn = (node, Image) => {
+  if (node.visible === false) return [];
+  const own = node instanceof Image ? [node.source] : [];
+  return [...own, ...node.getChildren().flatMap((child) => picturesIn(child, Image))];
+};
+
 /** An object that inherits from `proto`, with `props` as its own read-only properties. */
 const inherit = (proto, props) =>
   Object.create(proto, Object.fromEntries(Object.entries(props).map(([key, value]) => [key, { value }])));
@@ -34,7 +41,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     await fsp.mkdir(configDir, { recursive: true });
     await fsp.writeFile(path.join(configDir, 'config.json'), JSON.stringify(config));
   }
-  const { world, terminal, spawned, fetched, copied, sound, videos } = await createTestWorld({
+  const { world, terminal, spawned, fetched, copied, clipboard, sound, videos } = await createTestWorld({
     telegram,
     width,
     height,
@@ -139,6 +146,8 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     sound,
     videos,
     logs,
+    // Puts `bytes` of type `mimeType` in the machine's clipboard, as another app copying them would.
+    copy: (mimeType, bytes) => void (clipboard.held = { mimeType, bytes }),
     sandbox: context,
     frame,
 
@@ -183,6 +192,12 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     element: async (id) => {
       await terminal.setup.renderOnce();
       return terminal.setup.renderer.root.findDescendantById(id) ?? null;
+    },
+    // What every picture on screen draws: a file's path, or the bytes of an image.
+    pictures: async () => {
+      const { ImageRenderable } = await import('@opentui/core');
+      await terminal.setup.renderOnce();
+      return picturesIn(terminal.setup.renderer.root, ImageRenderable);
     },
     // The selected chat's row in the chat list, its first line as shown: unread count, emoji, name.
     selectedChat: async () => {

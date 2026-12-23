@@ -54,6 +54,7 @@ module.exports = [
         Cache: true,
         Sound: true,
         Speaker: true,
+        Clipboard: true,
 
         // Update common
         Update: true,
@@ -89,6 +90,7 @@ module.exports = [
         Textarea: true,
         ScrollBox: true,
         Media: true,
+        Attachment: true,
         Emoji: true,
         Quote: true,
         Clip: true,

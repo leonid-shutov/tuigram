@@ -234,5 +234,10 @@
   " dismiss": " ignorer",
   "%s available": "%s disponible",
   "Run: %s": "Exécutez : %s",
-  "%s needs Node %s (you have %s)": "%s nécessite Node %s (vous avez %s)"
+  "%s needs Node %s (you have %s)": "%s nécessite Node %s (vous avez %s)",
+  "Paste": "Coller",
+  "Paste from the clipboard": "Coller depuis le presse-papiers",
+  "nothing to paste": "rien à coller",
+  "picture over 10 MB": "image de plus de 10 Mo",
+  "Could not read the clipboard.": "Impossible de lire le presse-papiers."
 }

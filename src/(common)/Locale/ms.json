@@ -226,5 +226,10 @@
   " dismiss": " abaikan",
   "%s available": "%s tersedia",
   "Run: %s": "Jalankan: %s",
-  "%s needs Node %s (you have %s)": "%s memerlukan Node %s (anda ada %s)"
+  "%s needs Node %s (you have %s)": "%s memerlukan Node %s (anda ada %s)",
+  "Paste": "Tampal",
+  "Paste from the clipboard": "Tampal dari papan klip",
+  "nothing to paste": "tiada apa untuk ditampal",
+  "picture over 10 MB": "gambar melebihi 10 MB",
+  "Could not read the clipboard.": "Tidak dapat membaca papan klip."
 }

@@ -238,5 +238,10 @@
   " dismiss": " ukryj",
   "%s available": "Dostępna wersja %s",
   "Run: %s": "Uruchom: %s",
-  "%s needs Node %s (you have %s)": "%s wymaga Node %s (masz %s)"
+  "%s needs Node %s (you have %s)": "%s wymaga Node %s (masz %s)",
+  "Paste": "Wklej",
+  "Paste from the clipboard": "Wklej ze schowka",
+  "nothing to paste": "nie ma czego wkleić",
+  "picture over 10 MB": "obraz ponad 10 MB",
+  "Could not read the clipboard.": "Nie udało się odczytać schowka."
 }

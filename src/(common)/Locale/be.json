@@ -238,5 +238,10 @@
   " dismiss": " схаваць",
   "%s available": "Даступна версія %s",
   "Run: %s": "Выканайце: %s",
-  "%s needs Node %s (you have %s)": "Для %s патрэбны Node %s (у вас %s)"
+  "%s needs Node %s (you have %s)": "Для %s патрэбны Node %s (у вас %s)",
+  "Paste": "Уставіць",
+  "Paste from the clipboard": "Уставіць з буфера абмену",
+  "nothing to paste": "няма чаго ўставіць",
+  "picture over 10 MB": "выява больш за 10 МБ",
+  "Could not read the clipboard.": "Не ўдалося прачытаць буфер абмену."
 }

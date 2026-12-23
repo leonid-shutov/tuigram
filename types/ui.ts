@@ -124,6 +124,9 @@ declare global {
     const from: (replyTo: Omit<NonNullable<Message['replyTo']>, 'id'>) => QuoteLines;
     /** Each line ellipsized to `cells`, bar included. */
     const paint: (lines: QuoteLines, cells: number) => _opentui.StyledText;
+    /** What an attachment shows above the message box: its label as the chat will show it, over
+     * a photo's size or a file's folder. */
+    const attachment: (attachment: Attachment) => QuoteLines;
   }
 
   namespace Clip {
@@ -343,30 +346,35 @@ declare global {
   type MessagePromptSection = Section & {
     component: _opentui.BoxRenderable;
     input: _opentui.TextareaRenderable;
+    /** The message being edited and its text as it was, or `null` outside edit mode. */
+    readonly editing: { id: number; text: string } | null;
     on<K extends keyof MessagePromptEventMap>(event: K, handler: (...args: MessagePromptEventMap[K]) => void): void;
-    /** Report the typed text as the `send` (with the message it replies to, if any) or, while
+    /** Report the typed text as the `send` (with what it replies to and what is attached) or, while
      * editing, `edit` intent, and empty the box. */
     send(): void;
-    /** Stash the current draft, seed the box with a message's text, and enter edit mode. */
+    /** Stash the current draft, seed the box with a message's text, and enter edit mode, dropping
+     * any reply or attachment. */
     edit(messageId: number, text: string): void;
     /** Enter reply mode for `messageId`, keeping the draft; `quote` is drawn above the input. */
     reply(messageId: number, quote: Omit<NonNullable<Message['replyTo']>, 'id'>): void;
-    /** Leave reply mode, returning the id it replied to, or null outside it. */
-    takeReply(): number | null;
+    /** Send `attachment` with the next message, the box's text its caption, in place of any other;
+     * leaves edit mode. */
+    attach(attachment: Attachment): void;
     /** Write in the place `entering` from now on, `null` for none: the box's text is put away as the
-     * draft of the place being left, and `entering`'s comes back. A reply or an edit belongs to the
-     * place being left, so it is dropped first. */
+     * draft of the place being left, and `entering`'s comes back. A reply, an attachment or an edit
+     * belongs to the place being left, so it is dropped first. */
     swap(entering: Place | null): void;
-    /** Leave reply mode, else edit mode, else the box. */
+    /** Drop the attachment, else leave reply mode, else edit mode, else the box. */
     exit(): void;
   };
 
   type MessagePromptSelf = MessagePromptSection &
     Emitting & {
-      /** The message id being edited, or `null` outside edit mode. */
-      editing: number | null;
-      /** The message id the next send answers, or `null` outside reply mode. */
-      replyingTo: number | null;
+      editing: { id: number; text: string } | null;
+      /** The message the next send answers and what its quote shows, or `null` outside reply mode. */
+      replying: { id: number; quote: Omit<NonNullable<Message['replyTo']>, 'id'> } | null;
+      /** What the next send carries, or `null` for none. */
+      attached: Attachment | null;
       /** The draft that was in the box before `edit` was called, restored when the edit is cancelled. */
       draft: string;
       /** Leave edit mode and restore the draft, without reporting any intent. */
@@ -377,18 +385,14 @@ declare global {
       /** The key of the place the box writes in, whose draft is in it; `null` while there is nowhere
        * to write. */
       draftKey: string | null;
-      /** Leave edit and reply mode. */
+      /** Leave edit and reply mode, and drop the attachment. */
       reset(): void;
-      /** The line over the input: the message being answered or edited; `null` hides it. */
+      /** The lines over the input: the message being answered or edited, then the attachment. */
       quote: _opentui.TextRenderable;
       /** The border-joined line between the quote and the input, shown with the quote. */
       rule: _opentui.TextRenderable;
-      /** What `quote` draws, kept to redraw it at a new width. */
-      quoted: QuoteLines | null;
-      /** Draw `quoted` at the box's current width, or hide the quote. */
+      /** Draw what is edited, answered and attached at the box's current width, or hide the quote. */
       paintQuote(): void;
-      /** Show `quoted` over the input, or hide it with `null`. */
-      setQuote(quoted: QuoteLines | null): void;
     };
 
   // ── ui.picker ─────────────────────────────────────────────────────────────────────────

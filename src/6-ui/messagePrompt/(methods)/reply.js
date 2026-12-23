@@ -2,6 +2,6 @@
 /** @type {MessagePromptSection['reply']} */
 (messageId, quote) => {
   if (self.editing !== null) self.clearEdit();
-  self.replyingTo = messageId;
-  self.setQuote(Quote.from(quote));
+  self.replying = { id: messageId, quote };
+  self.paintQuote();
 };

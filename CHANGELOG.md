@@ -10,8 +10,15 @@
   In News, posts of several channels can be marked and forwarded together.
 - `"promptJumps": true` in `config.json` lets `1` and `2` jump to the chat list and the messages
   from the message box too, even mid-message; `alt+1` and `alt+2` type the digits there instead.
+- `ctrl+v` in the message box pastes a copied picture, to send as a photo (`alt+v` on Windows). It
+  shows above the box, under the reply if there is one; `Enter` sends it with what you typed as its
+  caption, and `Esc` drops it. Copied text is pasted as text. Over SSH it reads the clipboard of
+  the machine tuigram runs on.
 
 ### Changed
+
+- A file picked with `ctrl+o` no longer goes at once: it waits above the message box like a pasted
+  picture, so it can have a caption, and `Esc` drops it.
 
 - An album that arrived in two parts shows as two messages; forwarding or deleting one now takes only
   its own pictures, not the other part's too.

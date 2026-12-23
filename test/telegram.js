@@ -41,6 +41,7 @@ const tlChannel = ({ id, title, date, news }) => ({
  * the account's own, which its Saved Messages chat shows. */
 const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
   const { StubTelegramClient } = await import(STUB);
+  const { imageInfo } = await import('@opentui/core');
   // Each option overrides a stub default that breaks on Node or drops updates (docs/MTCUTE_BUGS.md).
   const client = new StubTelegramClient({
     disableUpdates: false,
@@ -183,10 +184,11 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
 
   // The account's message in a group. Telegram puts an answer to a comment in the comment's thread
   // on its own, and a group that takes only its members' messages refuses anyone else's.
-  const writeInGroup = (chatId, text, replyTo) => {
+  const writeInGroup = (chatId, text, replyTo, media = null) => {
     const group = channels.get(chatId);
     if (group.left && group.joinToSend) throw new tl.RpcError(403, 'CHAT_GUEST_SEND_FORBIDDEN');
-    const message = addMessage(chatId, text, { out: true, from: SELF_ID, replyTo: replyTo?.replyToMsgId ?? null });
+    const replyToId = replyTo?.replyToMsgId ?? null;
+    const message = addMessage(chatId, text, { out: true, from: SELF_ID, replyTo: replyToId, media });
     const answered = historyOf(chatId).find(({ id }) => id === message.replyTo?.replyToMsgId);
     if (answered?.replyTo !== undefined) {
       message.replyTo.replyToTopId = answered.replyTo.replyToTopId ?? answered.replyTo.replyToMsgId;
@@ -217,6 +219,41 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         attributes,
       },
     };
+  };
+
+  // A photo: `bytes` the JPEG itself, `thumb` the smaller one the chat shows.
+  const photoMedia = ({ bytes, thumb, width, height }) => {
+    const id = nextFileId++;
+    files.set(`${id}:x`, thumb);
+    files.set(`${id}:y`, bytes);
+    const sizes = [
+      { _: 'photoSize', type: 'x', w: width / 2, h: height / 2, size: thumb.length },
+      { _: 'photoSize', type: 'y', w: width, h: height, size: bytes.length },
+    ];
+    const photo = {
+      _: 'photo',
+      id: Long.fromNumber(id),
+      accessHash: Long.fromNumber(id),
+      fileReference: new Uint8Array(0),
+      date: client.getNextDate(),
+      sizes,
+      dcId: client.dcId ?? 2,
+    };
+    return { _: 'messageMediaPhoto', photo };
+  };
+
+  // Each upload's parts, by its file id, as mtcute sends them before the message that names it.
+  const uploads = new Map();
+  const uploaded = (inputFile) => Buffer.concat(uploads.get(inputFile.id.toString()));
+  // What Telegram makes of an uploaded medium: a photo it sizes itself, or a document as sent.
+  const uploadedMedia = (media) => {
+    const bytes = uploaded(media.file);
+    if (media._ === 'inputMediaUploadedPhoto') {
+      const { width, height } = imageInfo(bytes);
+      return photoMedia({ bytes, thumb: bytes, width, height });
+    }
+    const name = media.attributes.find(({ _ }) => _ === 'documentAttributeFilename')?.fileName ?? null;
+    return fileMedia({ name, mimeType: media.mimeType, bytes });
   };
 
   const dialogOf = (chatId) => ({
@@ -336,6 +373,20 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         pts: client.getNextPts(),
         ptsCount: 1,
       };
+    },
+    'upload.saveFilePart': ({ fileId, filePart, bytes }) => {
+      const parts = uploads.get(fileId.toString()) ?? [];
+      parts[filePart] = bytes;
+      uploads.set(fileId.toString(), parts);
+      return true;
+    },
+    // A medium with `message` as its caption. Unlike a text, Telegram answers with the message whole.
+    'messages.sendMedia': ({ peer, media, message: text, replyTo }) => {
+      const medium = uploadedMedia(media);
+      if (peer._ === 'inputPeerChannel') return writeInGroup(getMarkedPeerId(peer), text, replyTo, medium);
+      const sent = addMessage(peer.userId, text, { out: true, replyTo: replyTo?.replyToMsgId ?? null, media: medium });
+      const update = { _: 'updateNewMessage', message: sent, pts: client.getNextPts(), ptsCount: 1 };
+      return client.createStubUpdates({ updates: [update], peers: [peer.userId, SELF_ID] });
     },
     'messages.editMessage': ({ peer, id, message: text }) => {
       const chatId = getMarkedPeerId(peer);
@@ -475,7 +526,7 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     // Answer on a later turn, as a real server does, or a paging loop starves every timer
     // (docs/MTCUTE_BUGS.md, `iterDialogs`).
     await new Promise(setImmediate);
-    if (request._ === 'messages.sendMessage') await sendsHeld;
+    if (request._ === 'messages.sendMessage' || request._ === 'messages.sendMedia') await sendsHeld;
     if (callCount > MAX_CALLS) throw new Error(`fake Telegram: over ${MAX_CALLS} calls, last ${request._}`);
     if (!Object.hasOwn(answers, request._)) {
       unanswered.push(request._);
@@ -530,23 +581,8 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     // A photo: `bytes` the JPEG itself, `thumb` the smaller one the chat shows, both Buffers.
     // Photos sharing a `groupedId` make an album.
     photo: (userId, { bytes, thumb, width, height, caption = '', groupedId = null }, options) => {
-      const id = nextFileId++;
-      files.set(`${id}:x`, thumb);
-      files.set(`${id}:y`, bytes);
-      const sizes = [
-        { _: 'photoSize', type: 'x', w: width / 2, h: height / 2, size: thumb.length },
-        { _: 'photoSize', type: 'y', w: width, h: height, size: bytes.length },
-      ];
-      const photo = {
-        _: 'photo',
-        id: Long.fromNumber(id),
-        accessHash: Long.fromNumber(id),
-        fileReference: new Uint8Array(0),
-        date: client.getNextDate(),
-        sizes,
-        dcId: client.dcId ?? 2,
-      };
-      addMessage(userId, caption, { ...options, groupedId, media: { _: 'messageMediaPhoto', photo } });
+      const media = photoMedia({ bytes, thumb, width, height });
+      addMessage(userId, caption, { ...options, groupedId, media });
     },
 
     // A video, not a video message: an MP4 `bytes`, `width` by `height` pixels, `duration` in seconds.
@@ -668,6 +704,17 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         forwardedFrom: fwdFrom === undefined ? null : nameOf(fwdFrom.fromId),
       }));
     },
+
+    // The medium of each message in the chat, oldest first, as the app sent it: a photo's bytes, or
+    // a document's name, type and bytes. Null for a message with none.
+    mediaOf: (chatId) =>
+      historyOf(chatId).map(({ media }) => {
+        if (media?._ === 'messageMediaPhoto') return { photo: files.get(`${media.photo.id.toNumber()}:y`) };
+        if (media?._ !== 'messageMediaDocument') return null;
+        const { id, mimeType, attributes } = media.document;
+        const name = attributes.find(({ _ }) => _ === 'documentAttributeFilename')?.fileName ?? null;
+        return { name, mimeType, bytes: files.get(id.toNumber()) };
+      }),
 
     // Marks the chat read up to its newest message, as if read on another device.
     read: (userId) => markRead(userId),

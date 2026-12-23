@@ -230,5 +230,10 @@
   " dismiss": " gizle",
   "%s available": "%s kullanıma sunuldu",
   "Run: %s": "Çalıştırın: %s",
-  "%s needs Node %s (you have %s)": "%s için Node %s gerekli (sizdeki: %s)"
+  "%s needs Node %s (you have %s)": "%s için Node %s gerekli (sizdeki: %s)",
+  "Paste": "Yapıştır",
+  "Paste from the clipboard": "Panodan yapıştır",
+  "nothing to paste": "yapıştırılacak bir şey yok",
+  "picture over 10 MB": "resim 10 MB'tan büyük",
+  "Could not read the clipboard.": "Pano okunamadı."
 }

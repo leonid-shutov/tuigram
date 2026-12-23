@@ -230,5 +230,10 @@
   " dismiss": " ausblenden",
   "%s available": "%s verfügbar",
   "Run: %s": "Ausführen: %s",
-  "%s needs Node %s (you have %s)": "%s braucht Node %s (du hast %s)"
+  "%s needs Node %s (you have %s)": "%s braucht Node %s (du hast %s)",
+  "Paste": "Einfügen",
+  "Paste from the clipboard": "Aus der Zwischenablage einfügen",
+  "nothing to paste": "nichts zum Einfügen",
+  "picture over 10 MB": "Bild über 10 MB",
+  "Could not read the clipboard.": "Die Zwischenablage konnte nicht gelesen werden."
 }

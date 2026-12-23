@@ -14,6 +14,7 @@ const createWorld = async () => {
     telegram: { Client: TelegramClient },
     audio: { create: () => tui.Audio.create({ autoStart: false }) },
     video: { Renderable: tui.VideoRenderable },
+    clipboard: { create: (options) => tui.createHostClipboard(options) },
     spawn,
     https: { get: https.get },
   };

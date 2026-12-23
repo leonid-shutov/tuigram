@@ -230,5 +230,10 @@
   " dismiss": " yashirish",
   "%s available": "%s chiqdi",
   "Run: %s": "Bajaring: %s",
-  "%s needs Node %s (you have %s)": "%s uchun Node %s kerak (sizda %s)"
+  "%s needs Node %s (you have %s)": "%s uchun Node %s kerak (sizda %s)",
+  "Paste": "Qo‘yish",
+  "Paste from the clipboard": "Almashish buferidan qo‘yish",
+  "nothing to paste": "qo‘yish uchun hech narsa yo‘q",
+  "picture over 10 MB": "rasm 10 MB dan katta",
+  "Could not read the clipboard.": "Almashish buferini o‘qib bo‘lmadi."
 }

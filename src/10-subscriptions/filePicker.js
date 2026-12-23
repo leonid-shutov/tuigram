@@ -1,6 +1,6 @@
-ui.filePicker.on('select', (filePath) => {
+ui.filePicker.on('select', (path) => {
   navigation.select('messagePrompt');
-  actions.sendFile(filePath, ui.messagePrompt.takeReply());
+  ui.messagePrompt.attach({ kind: 'file', path });
 });
 ui.filePicker.on('cancel', () => navigation.select('messagePrompt'));
 ui.filePicker.on('mode', actions.repaintHints);

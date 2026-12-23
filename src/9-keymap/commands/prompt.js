@@ -26,4 +26,14 @@
       if (place !== null && Place.isWritable(place)) navigation.select('filePicker');
     },
   },
+  'prompt.paste': {
+    title: 'Paste from the clipboard',
+    hint: 'Paste',
+    priority: 'essential',
+    run: () => {
+      const place = store.chat.place;
+      if (place === null || !Place.isWritable(place)) return false;
+      return actions.paste();
+    },
+  },
 });

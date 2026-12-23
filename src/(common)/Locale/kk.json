@@ -230,5 +230,10 @@
   " dismiss": " жасыру",
   "%s available": "%s қолжетімді",
   "Run: %s": "Орындаңыз: %s",
-  "%s needs Node %s (you have %s)": "%s үшін Node %s керек (сізде %s)"
+  "%s needs Node %s (you have %s)": "%s үшін Node %s керек (сізде %s)",
+  "Paste": "Қою",
+  "Paste from the clipboard": "Алмасу буферінен қою",
+  "nothing to paste": "қоятын ештеңе жоқ",
+  "picture over 10 MB": "сурет 10 МБ-тан үлкен",
+  "Could not read the clipboard.": "Алмасу буферін оқу мүмкін болмады."
 }

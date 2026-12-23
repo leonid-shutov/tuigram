@@ -1,12 +1,15 @@
+// One step back at a time, the newest first: an attachment, then the reply, then the edit.
 /** @type {MessagePromptSection['exit']} */
 () => {
-  if (self.replyingTo !== null) {
-    self.takeReply();
-    return;
-  }
-  if (self.editing !== null) {
+  if (self.attached !== null) {
+    self.attached = null;
+    self.paintQuote();
+  } else if (self.replying !== null) {
+    self.replying = null;
+    self.paintQuote();
+  } else if (self.editing !== null) {
     self.clearEdit();
-    return;
+  } else {
+    self.emit('exit');
   }
-  self.emit('exit');
 };

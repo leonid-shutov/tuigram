@@ -234,5 +234,10 @@
   " dismiss": " descartar",
   "%s available": "%s disponible",
   "Run: %s": "Ejecuta: %s",
-  "%s needs Node %s (you have %s)": "%s necesita Node %s (tienes %s)"
+  "%s needs Node %s (you have %s)": "%s necesita Node %s (tienes %s)",
+  "Paste": "Pegar",
+  "Paste from the clipboard": "Pegar del portapapeles",
+  "nothing to paste": "nada que pegar",
+  "picture over 10 MB": "imagen de más de 10 MB",
+  "Could not read the clipboard.": "No se pudo leer el portapapeles."
 }

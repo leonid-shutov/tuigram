@@ -89,6 +89,8 @@ const createTestWorld = async ({ telegram, width, height, soundDevice = true }) 
   const spawned = [];
   const fetched = [];
   const copied = [];
+  // The host clipboard, holding what the test put in it: `{ mimeType, bytes }`, or null for nothing.
+  const clipboard = { held: null };
   const sound = createSound(soundDevice);
   // Real videos, decoded and drawn, but never with sound: a test opens no sound device. Each keeps
   // whether the app asked for its sound.
@@ -118,6 +120,15 @@ const createTestWorld = async ({ telegram, width, height, soundDevice = true }) 
     telegram: { Client: telegram.Client },
     audio: { create: () => sound.engine },
     video: { Renderable: TestVideo },
+    clipboard: {
+      create: () => ({
+        read: async ({ preferredTypes }) => {
+          const { held } = clipboard;
+          if (held === null || !preferredTypes.includes(held.mimeType)) return { status: 'empty' };
+          return { status: 'read', representation: held };
+        },
+      }),
+    },
     spawn: (cmd, args, options) => {
       // Copied out of the sandbox's realm (docs/TESTING.md, Gotchas).
       const record = { cmd, args: [...args] };
@@ -135,7 +146,7 @@ const createTestWorld = async ({ telegram, width, height, soundDevice = true }) 
     },
   };
 
-  return { world, terminal, spawned, fetched, copied, sound, videos };
+  return { world, terminal, spawned, fetched, copied, clipboard, sound, videos };
 };
 
 module.exports = { createTestWorld };

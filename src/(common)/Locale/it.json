@@ -234,5 +234,10 @@
   " dismiss": " ignora",
   "%s available": "%s disponibile",
   "Run: %s": "Esegui: %s",
-  "%s needs Node %s (you have %s)": "%s richiede Node %s (hai %s)"
+  "%s needs Node %s (you have %s)": "%s richiede Node %s (hai %s)",
+  "Paste": "Incolla",
+  "Paste from the clipboard": "Incolla dagli appunti",
+  "nothing to paste": "niente da incollare",
+  "picture over 10 MB": "immagine oltre 10 MB",
+  "Could not read the clipboard.": "Impossibile leggere gli appunti."
 }

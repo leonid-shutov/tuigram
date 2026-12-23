@@ -234,5 +234,10 @@
   " dismiss": " dispensar",
   "%s available": "%s disponível",
   "Run: %s": "Execute: %s",
-  "%s needs Node %s (you have %s)": "%s precisa do Node %s (você tem %s)"
+  "%s needs Node %s (you have %s)": "%s precisa do Node %s (você tem %s)",
+  "Paste": "Colar",
+  "Paste from the clipboard": "Colar da área de transferência",
+  "nothing to paste": "nada para colar",
+  "picture over 10 MB": "imagem com mais de 10 MB",
+  "Could not read the clipboard.": "Não foi possível ler a área de transferência."
 }

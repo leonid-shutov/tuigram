@@ -1,5 +1,7 @@
 /** @type {MessagePromptSelf['reset']} */
 () => {
   if (self.editing !== null) self.clearEdit();
-  if (self.replyingTo !== null) self.takeReply();
+  self.replying = null;
+  self.attached = null;
+  self.paintQuote();
 };

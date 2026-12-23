@@ -95,6 +95,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'prompt.send': 'return',
     'prompt.exit': 'escape',
     'prompt.attach': 'ctrl+o',
+    // Windows Terminal pastes on ctrl+v itself, and only text.
+    'prompt.paste': process.platform === 'win32' ? 'alt+v' : 'ctrl+v',
   }),
 
   // `promptJumps` in config.json: the pane jumps reach into the message box, and the digits they

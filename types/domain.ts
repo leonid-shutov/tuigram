@@ -51,6 +51,15 @@ export type Media =
 /** Every variant of `Media` that carries something downloadable — what `openMedia` can act on. */
 export type FileMedia = Extract<Media, MediaFile>;
 
+/** What goes out as a message's medium: a file on disk, or a picture's own bytes (one pasted from
+ * the clipboard), sent as a photo. */
+export type Attachment =
+  { kind: 'file'; path: string } | { kind: 'photo'; bytes: Uint8Array; width: number; height: number };
+
+/** A message on its way out, as the message box hands it over: `text` is the caption when there is
+ * an attachment, and may then be empty; `replyTo` the id of the message it answers. */
+export type Outgoing = { text: string; replyTo: number | null; attachment: Attachment | null };
+
 /** Who a message can be deleted for: `everyone` revokes it in the chat, `me` removes only our copy. */
 export type DeleteScope = 'everyone' | 'me';
 

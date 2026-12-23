@@ -238,5 +238,10 @@
   " dismiss": " скрыть",
   "%s available": "Доступна версия %s",
   "Run: %s": "Выполните: %s",
-  "%s needs Node %s (you have %s)": "Для %s нужен Node %s (у вас %s)"
+  "%s needs Node %s (you have %s)": "Для %s нужен Node %s (у вас %s)",
+  "Paste": "Вставить",
+  "Paste from the clipboard": "Вставить из буфера обмена",
+  "nothing to paste": "нечего вставить",
+  "picture over 10 MB": "картинка больше 10 МБ",
+  "Could not read the clipboard.": "Не удалось прочитать буфер обмена."
 }

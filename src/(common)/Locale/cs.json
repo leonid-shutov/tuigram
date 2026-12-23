@@ -238,5 +238,10 @@
   " dismiss": " skrýt",
   "%s available": "K dispozici je %s",
   "Run: %s": "Spusť: %s",
-  "%s needs Node %s (you have %s)": "%s vyžaduje Node %s (máš %s)"
+  "%s needs Node %s (you have %s)": "%s vyžaduje Node %s (máš %s)",
+  "Paste": "Vložit",
+  "Paste from the clipboard": "Vložit ze schránky",
+  "nothing to paste": "není co vložit",
+  "picture over 10 MB": "obrázek přes 10 MB",
+  "Could not read the clipboard.": "Schránku se nepodařilo přečíst."
 }
