@@ -73,6 +73,13 @@ void keymap.engine.registerLayer({
 });
 
 void keymap.engine.registerLayer({
+  target: ui.messagePrompt.component,
+  targetMode: 'focus-within',
+  enabled: () => config.promptJumps,
+  bindings: bindings.promptJumps,
+});
+
+void keymap.engine.registerLayer({
   target: ui.picker.component,
   targetMode: 'focus-within',
   commands: named(commands.picker),

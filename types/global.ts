@@ -95,6 +95,8 @@ declare global {
     hints: boolean;
     /** Whether tuigram takes the mouse; applied to the renderer by openConfig after a reload. */
     mouse: boolean;
+    /** Whether bare `1`/`2` jump out of the message box, and `alt+1`/`alt+2` type the digits. */
+    promptJumps: boolean;
     receipt: Receipt;
     /** Interface language; see `Language`. */
     language: Language;
@@ -917,6 +919,7 @@ declare global {
       | 'message'
       | 'messages'
       | 'prompt'
+      | 'promptJumps'
       | 'picker'
       | 'choice'
       | 'filePickerBrowse'

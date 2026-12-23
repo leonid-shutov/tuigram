@@ -15,6 +15,8 @@
     priority: 'obvious',
     run: () => ui.messagePrompt.exit(),
   },
+  'prompt.typeOne': { title: 'Type 1', hint: false, run: () => ui.messagePrompt.input.insertText('1') },
+  'prompt.typeTwo': { title: 'Type 2', hint: false, run: () => ui.messagePrompt.input.insertText('2') },
   'prompt.attach': {
     title: 'Attach a file',
     hint: 'Attach',

@@ -97,6 +97,15 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'prompt.attach': 'ctrl+o',
   }),
 
+  // `promptJumps` in config.json: the pane jumps reach into the message box, and the digits they
+  // take move to alt, which the box's own layer claims over the global `alt+1`/`alt+2`.
+  promptJumps: group({
+    'app.focusDialogs': '1',
+    'app.focusChat': '2',
+    'prompt.typeOne': 'alt+1',
+    'prompt.typeTwo': 'alt+2',
+  }),
+
   // Typing goes to the query, so moving takes the arrows or a ctrl chord: fzf's and Telescope's
   // ctrl+j/k and ctrl+n/p. Most terminals send ctrl+j as a bare linefeed, which `return` is not.
   picker: group({

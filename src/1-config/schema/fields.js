@@ -20,6 +20,11 @@
     hotReload: true,
     validate: (value) => typeof value === 'boolean',
   },
+  promptJumps: {
+    default: false,
+    hotReload: true,
+    validate: (value) => typeof value === 'boolean',
+  },
   imageProtocol: {
     default: 'auto',
     hotReload: true,

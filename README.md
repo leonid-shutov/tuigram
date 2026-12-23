@@ -203,6 +203,7 @@ Optional, and read from `$XDG_CONFIG_HOME/tuigram/config.json`:
   "dialogEmoji": true,
   "hints": true,
   "mouse": true,
+  "promptJumps": false,
   "receipt": "tick",
   "language": "en",
   "proxy": "socks5://user:pass@host:port",
@@ -217,6 +218,7 @@ Optional, and read from `$XDG_CONFIG_HOME/tuigram/config.json`:
 | `dialogEmoji`   | `true`      | `true`, `false` — turn off on fonts with no emoji coverage                                                                                                                                     |
 | `hints`         | `true`      | `true`, `false` — set to false to hide the key hint bar and reclaim its row                                                                                                                    |
 | `mouse`         | `true`      | `true`, `false` — set to false to leave the mouse to the terminal, for its own text selection without holding shift                                                                            |
+| `promptJumps`   | `false`     | `true`, `false` — `1` and `2` jump to the chat list and the messages from the message box too; `alt+1` and `alt+2` type the digits there                                                       |
 | `receipt`       | `tick`      | `tick`, `monkey` — what heads the bar beside your messages the other side hasn't seen; `tick` is a plain ✓, `monkey` a 🙈                                                                      |
 | `language`      | `en`        | `en`, `ms`, `ru`, `uk`, `be`, `pl`, `cs`, `de`, `es`, `pt`, `it`, `fr`, `tr`, `uz`, `kk`, `id` — the interface language                                                                        |
 | `proxy`         | _(none)_    | a proxy URL — `socks5://`, `socks4://`, `http://`/`https://`, or a `t.me/proxy?...` MTProxy link; connects directly if unset                                                                   |

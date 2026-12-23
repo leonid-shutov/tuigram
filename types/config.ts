@@ -107,6 +107,9 @@ export type Source = {
   hints?: boolean;
   /** Clicks and the wheel in tuigram. Defaults to true; false leaves the mouse to the terminal. */
   mouse?: boolean;
+  /** `1` and `2` jump out of the message box like they do from the panes, and `alt+1`/`alt+2`
+   * type the digits instead. Defaults to false. */
+  promptJumps?: boolean;
   /** Defaults to 'monkey'. */
   receipt?: Receipt;
   /** Interface language. Defaults to 'en'; see `Language`. */
@@ -132,6 +135,7 @@ export type ConfigSchema = {
   dialogEmoji: ConfigSchemaField<boolean>;
   hints: ConfigSchemaField<boolean>;
   mouse: ConfigSchemaField<boolean>;
+  promptJumps: ConfigSchemaField<boolean>;
   imageProtocol: ConfigSchemaField<ImageProtocol>;
   receipt: ConfigSchemaField<Receipt>;
   language: ConfigSchemaField<Language>;
