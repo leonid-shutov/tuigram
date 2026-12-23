@@ -218,6 +218,10 @@
     "one": "%d таңдалды",
     "other": "%d таңдалды"
   },
+  "%d messages": {
+    "one": "%d хабарлама",
+    "other": "%d хабарлама"
+  },
   "couldn’t load chats": "чаттарды жүктеу мүмкін болмады",
   "tuigram %s is available": "tuigram %s қолжетімді",
   " upgrade": " жаңарту",

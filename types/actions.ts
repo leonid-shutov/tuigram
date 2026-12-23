@@ -58,9 +58,10 @@ declare global {
     loadReplies(messages: Message[]): void;
     /** Put the prompt in reply mode for the focused message and focus it. */
     replySelected(): void;
-    /** Pick a chat and forward the focused message there, an album whole. */
+    /** Pick a chat and forward the selection there, each album whole; its marks go once it is done. */
     forwardSelected(): void;
-    /** Pick how to delete the focused message (for everyone or just for us) and delete it. */
+    /** Pick how to delete the selection (for everyone or just for us, as all of it allows) and delete
+     * it. */
     deleteSelected(): void;
     /** Mark the focused message for an action on many, or unmark it; a pending one takes no mark. */
     toggleMark(): void;
@@ -130,7 +131,7 @@ declare global {
     searchChats(): void;
     /** Open the picker on what the focused pane can do; picking a command runs it there. */
     showKeys(): void;
-    /** Open a menu of the message commands that apply to the focused message; a pick runs it there. */
+    /** Open a menu of the message commands that apply to the selection; a pick runs it on it. */
     showActions(): void;
     /** Open the picker over the folders; a pick shows that folder. */
     pickFolder(): void;

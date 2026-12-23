@@ -224,6 +224,12 @@
     "many": "%d выбрана",
     "other": "%d выбрана"
   },
+  "%d messages": {
+    "one": "%d паведамленне",
+    "few": "%d паведамленні",
+    "many": "%d паведамленняў",
+    "other": "%d паведамлення"
+  },
   "couldn’t load chats": "не ўдалося загрузіць чаты",
   "tuigram %s is available": "Даступны tuigram %s",
   " upgrade": " абнавіць",

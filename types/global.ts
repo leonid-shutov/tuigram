@@ -899,7 +899,10 @@ declare global {
       | 'viewer',
       Commands
     > & {
+      /** On the message under the cursor, bound only while none is marked. */
       message: MessageCommands;
+      /** On the selection, `ui.chat.selection`: always bound. */
+      messages: MessageCommands;
     };
     /** Bindings by the layer that installs them; the seam a `keys` block in config.json would feed. */
     bindings: Record<
@@ -912,6 +915,7 @@ declare global {
       | 'openChat'
       | 'chat'
       | 'message'
+      | 'messages'
       | 'prompt'
       | 'picker'
       | 'choice'

@@ -235,6 +235,9 @@ declare global {
     scroll: _opentui.ScrollBoxRenderable;
     /** Derived, recomputed on every read: the message at the cursor, `null` when the chat is empty. */
     readonly selectedMessage: ChatMessage | null;
+    /** What the message commands act on: the marked messages, in order, or failing any the one
+     * under the cursor; none with nothing there. */
+    readonly selection: ChatMessage[];
     on(event: 'reachTop', handler: () => void): void;
     /** Move the cursor, in messages. */
     down(count?: number): void;

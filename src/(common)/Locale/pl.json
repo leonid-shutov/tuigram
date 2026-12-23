@@ -224,6 +224,12 @@
     "many": "%d zaznaczonych",
     "other": "%d zaznaczonej"
   },
+  "%d messages": {
+    "one": "%d wiadomość",
+    "few": "%d wiadomości",
+    "many": "%d wiadomości",
+    "other": "%d wiadomości"
+  },
   "couldn’t load chats": "nie udało się wczytać czatów",
   "tuigram %s is available": "Dostępny jest tuigram %s",
   " upgrade": " aktualizuj",

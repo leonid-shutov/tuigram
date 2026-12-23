@@ -377,16 +377,18 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     },
     // Telegram answers with a new message in the target chat for each one forwarded, carrying the
     // original's sender and date, unless `dropAuthor` asks for a plain copy.
+    // From a private chat or a channel, into a private chat. A post is credited to its channel.
     'messages.forwardMessages': ({ fromPeer, toPeer, id: ids, dropAuthor }) => {
-      const originals = historyOf(fromPeer.userId).filter((message) => ids.includes(message.id));
+      const fromChatId = getMarkedPeerId(fromPeer);
+      const originals = historyOf(fromChatId).filter((message) => ids.includes(message.id));
       const updates = originals.map((original) => {
-        const header = { _: 'messageFwdHeader', fromId: original.fromId, date: original.date };
+        const header = { _: 'messageFwdHeader', fromId: original.fromId ?? original.peerId, date: original.date };
         const forwardedFrom = dropAuthor ? null : header;
         const message = addMessage(toPeer.userId, original.message, { out: true, forwardedFrom });
         return { _: 'updateNewMessage', message, pts: client.getNextPts(), ptsCount: 1 };
       });
-      const senders = originals.map((original) => original.fromId.userId);
-      return client.createStubUpdates({ updates, peers: [toPeer.userId, SELF_ID, ...senders] });
+      const senders = originals.flatMap(({ fromId }) => (fromId === undefined ? [] : [fromId.userId]));
+      return client.createStubUpdates({ updates, peers: [toPeer.userId, SELF_ID, fromChatId, ...senders] });
     },
     // A document's bytes, `limit` at a time from `offset`; a short part tells mtcute it has them all.
     'upload.getFile': ({ location, offset, limit }) => {

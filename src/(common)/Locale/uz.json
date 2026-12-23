@@ -218,6 +218,10 @@
     "one": "%d ta tanlandi",
     "other": "%d ta tanlandi"
   },
+  "%d messages": {
+    "one": "%d ta xabar",
+    "other": "%d ta xabar"
+  },
   "couldn’t load chats": "chatlarni yuklab bo‘lmadi",
   "tuigram %s is available": "tuigram %s chiqdi",
   " upgrade": " yangilash",

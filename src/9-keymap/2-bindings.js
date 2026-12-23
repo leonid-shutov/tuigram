@@ -81,10 +81,14 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'message.copy': ['y', 'c'],
     'message.view': 'v',
     'message.edit': 'e',
-    'message.delete': 'd',
     'message.reply': 'r',
-    'message.forward': 'f',
     'message.comments': 't',
+  }),
+
+  // Their own layer, bound whether or not messages are marked; the one above only while none is.
+  messages: group({
+    'messages.forward': 'f',
+    'messages.delete': 'd',
   }),
 
   prompt: group({

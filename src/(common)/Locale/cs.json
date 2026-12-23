@@ -224,6 +224,12 @@
     "many": "%d označené",
     "other": "%d označených"
   },
+  "%d messages": {
+    "one": "%d zpráva",
+    "few": "%d zprávy",
+    "many": "%d zprávy",
+    "other": "%d zpráv"
+  },
   "couldn’t load chats": "chaty se nepodařilo načíst",
   "tuigram %s is available": "Je k dispozici tuigram %s",
   " upgrade": " aktualizovat",

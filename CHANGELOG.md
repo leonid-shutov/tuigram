@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- `m` marks messages to forward or delete several at once: a marked message has a heavier border, and
+  the chat's bottom border counts them. While any is marked, `f` and `d` (and the `space` menu) act on
+  all of them; forwarding unmarks them. `m` again unmarks one, and leaving the chat unmarks them all.
+  In News, posts of several channels can be marked and forwarded together.
+
+### Changed
+
+- An album that arrived in two parts shows as two messages; forwarding or deleting one now takes only
+  its own pictures, not the other part's too.
+
 ## [1.11.0] - 2026-12-21
 
 ### Added

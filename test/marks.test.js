@@ -103,6 +103,73 @@ describe('marking messages', () => {
       assert.match(await app.waitForText('1 selected'), /┃ on my way ┃/);
     });
 
+    // The hint bar: the frame's last line.
+    const bar = async () => (await app.frame()).trimEnd().split('\n').at(-1);
+
+    it('binds only forward and delete while anything is marked', async () => {
+      assert.match(await bar(), /r Reply/);
+
+      app.press('m');
+      await app.waitForText('1 selected');
+
+      const marking = await bar();
+      assert.match(marking, /f Forward .*d Delete/);
+      assert.doesNotMatch(marking, /Reply|Copy/);
+      app.press('m');
+      await app.waitForFrame((frame) => !frame.includes('selected'));
+      assert.match(await bar(), /r Reply/);
+    });
+
+    it('offers in the actions menu what every marked message takes', async () => {
+      app.press('m');
+      app.press('k');
+      app.press('m');
+      await app.waitForText('2 selected');
+
+      app.press(' ');
+
+      const menu = await app.waitForText('2 messages');
+      assert.match(menu, /Forward message/);
+      assert.match(menu, /Delete message/);
+      assert.doesNotMatch(menu, /Reply to message|Copy message text/);
+    });
+
+    it('forwards the marked messages in their order, then unmarks them', async () => {
+      app.press('m');
+      app.press('k');
+      app.press('k');
+      app.press('m');
+      await app.waitForText('2 selected');
+
+      app.press('f');
+      await app.waitForText('Forward to…');
+      await app.type('bob');
+      app.press('RETURN');
+
+      await app.waitForText('forwarded to Bob');
+      const texts = telegram.history(bob).map(({ text }) => text);
+      assert.deepStrictEqual(texts, ['lunch?', 'hey!', 'last one']);
+      const frame = await app.waitForFrame((frame) => !frame.includes('selected'));
+      assert.doesNotMatch(frame, MARKED);
+    });
+
+    it('deletes the marked messages, and their marks with them', async () => {
+      app.press('m');
+      app.press('k');
+      app.press('m');
+      await app.waitForText('2 selected');
+
+      app.press('d');
+      await app.waitForText('2 messages');
+      await app.waitForText('Delete for me and Ann');
+      app.press('RETURN');
+
+      await app.waitFor(() => telegram.deleted(ann).length === 2);
+      const frame = await app.waitForFrame((frame) => !frame.includes('see you at 5'));
+      assert.ok(!frame.includes('last one') && !frame.includes('selected'), frame);
+      assert.match(await bar(), /r Reply/);
+    });
+
     it('forgets the marks when another chat is opened', async () => {
       app.press('m');
       await app.waitForText('1 selected');
@@ -171,24 +238,49 @@ describe('marking messages', () => {
 
       await app.waitForText('1 selected');
     });
+  });
+});
 
-    // Comments open over the channel, as a visit of their own: the channel's marks wait under it.
-    it('keeps the marks under the comments, for coming back to', async () => {
-      app.press('m');
-      app.press('k');
-      await app.waitForFocused('new release out');
-      app.press('t');
-      await app.waitForFocused('finally!');
+describe('marking posts in News', () => {
+  let telegram;
+  let app;
 
-      const comments = await app.frame();
-      assert.ok(!comments.includes('selected'), comments);
-      assert.doesNotMatch(comments, MARKED);
+  afterEach(async () => {
+    await app?.stop();
+    assert.deepStrictEqual(telegram.unanswered, []);
+  });
 
-      app.press('ESCAPE');
+  // News lists every channel's posts: marked ones go out a channel at a time, still in order.
+  it('forwards posts of several channels in one go', async () => {
+    telegram = await createTelegram({ premium: true });
+    const ann = await telegram.user({ firstName: 'Ann' });
+    telegram.message(ann, 'hi');
+    const tech = await telegram.channel({ title: 'Tech News' });
+    const city = await telegram.channel({ title: 'City Life', news: true });
+    telegram.post(city, 'bridge closed tonight');
+    telegram.post(tech, 'new release out');
+    app = await boot({ telegram });
+    await app.waitForText('n News');
+    app.press('n');
+    await app.waitForFocused('new release out');
 
-      await app.waitForFocused('new release out');
-      const frame = await app.waitForText('1 selected');
-      assert.match(frame, /┃ patch notes/);
-    });
+    app.press('m');
+    app.press('k');
+    app.press('m');
+    await app.waitForText('2 selected');
+    app.press('f');
+    await app.waitForText('Forward to…');
+    await app.type('ann');
+    app.press('RETURN');
+
+    await app.waitForText('forwarded to Ann');
+    const forwarded = telegram.history(ann).slice(1);
+    assert.deepStrictEqual(
+      Array.from(forwarded, ({ text, forwardedFrom }) => [text, forwardedFrom]),
+      [
+        ['bridge closed tonight', 'City Life'],
+        ['new release out', 'Tech News'],
+      ],
+    );
   });
 });

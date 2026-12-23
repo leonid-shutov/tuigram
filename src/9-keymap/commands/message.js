@@ -61,25 +61,11 @@ const startsOpenThread = ({ id }) => {
     appliesTo: (message) => Message.isConfirmed(message) && isWrittenTo(message) && !startsOpenThread(message),
     run: () => actions.replySelected(),
   },
-  'message.forward': {
-    title: 'Forward message',
-    hint: 'Forward',
-    priority: 'essential',
-    appliesTo: Message.isConfirmed,
-    run: () => actions.forwardSelected(),
-  },
   'message.edit': {
     title: 'Edit message',
     hint: 'Edit',
     priority: 'essential',
     appliesTo: (message) => Message.isEditable(message) && isWrittenTo(message),
     run: () => actions.editSelected(),
-  },
-  'message.delete': {
-    title: 'Delete message',
-    hint: 'Delete',
-    priority: 'essential',
-    appliesTo: (message) => message.deleteScopes.length > 0,
-    run: () => actions.deleteSelected(),
   },
 });

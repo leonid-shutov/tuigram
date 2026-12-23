@@ -224,6 +224,12 @@
     "many": "%d выбрано",
     "other": "%d выбрано"
   },
+  "%d messages": {
+    "one": "%d сообщение",
+    "few": "%d сообщения",
+    "many": "%d сообщений",
+    "other": "%d сообщения"
+  },
   "couldn’t load chats": "не удалось загрузить чаты",
   "tuigram %s is available": "Доступен tuigram %s",
   " upgrade": " обновить",

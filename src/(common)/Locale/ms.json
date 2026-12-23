@@ -215,6 +215,9 @@
   "%d selected": {
     "other": "%d dipilih"
   },
+  "%d messages": {
+    "other": "%d mesej"
+  },
   "couldn’t load chats": "tidak dapat memuatkan sembang",
   "tuigram %s is available": "tuigram %s tersedia",
   " upgrade": " naik taraf",

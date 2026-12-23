@@ -221,6 +221,11 @@
     "many": "%d selezionati",
     "other": "%d selezionati"
   },
+  "%d messages": {
+    "one": "%d messaggio",
+    "many": "%d messaggi",
+    "other": "%d messaggi"
+  },
   "couldn’t load chats": "impossibile caricare le chat",
   "tuigram %s is available": "tuigram %s è disponibile",
   " upgrade": " aggiorna",

@@ -218,6 +218,10 @@
     "one": "%d ausgewählt",
     "other": "%d ausgewählt"
   },
+  "%d messages": {
+    "one": "%d Nachricht",
+    "other": "%d Nachrichten"
+  },
   "couldn’t load chats": "Chats konnten nicht geladen werden",
   "tuigram %s is available": "tuigram %s ist verfügbar",
   " upgrade": " aktualisieren",

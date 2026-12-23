@@ -110,10 +110,11 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `y` / `c`                         | copy the selected message's text                                                       |
 | `v`                               | read the selected message in `$VISUAL` / `$EDITOR`, read-only                          |
 | `r`                               | reply to the selected message                                                          |
-| `f`                               | in the messages: forward the selected message to a chat you pick                       |
+| `f`                               | in the messages: forward the selected or marked messages to a chat you pick            |
 | `e`                               | edit the selected message, if it's yours                                               |
-| `d`                               | delete the selected message, for everyone or just for you                              |
+| `d`                               | delete the selected or marked messages, for everyone or just for you                   |
 | `t`                               | open the comments on the selected channel post                                         |
+| `m`                               | mark the selected message, or unmark it; while any is marked, only `f` and `d` work    |
 | `ctrl+o`                          | attach a file from the message box                                                     |
 | `Shift+Enter`                     | start a new line in the message box                                                    |
 | `Esc`                             | leave the message box; cancel a reply or an edit; close comments, search, chat or News |

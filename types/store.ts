@@ -226,6 +226,8 @@ declare global {
     dismissInboxUnread(): void;
     /** Mark a message of the open place, or unmark it. Its marks go when the visit does. */
     toggleMark(message: Message): void;
+    /** Unmark the messages, in every visit. */
+    unmark(messages: readonly Message[]): void;
     /** Put a message of ours, still pending, at the place's newest end. */
     append(place: Place, message: ChatMessage): void;
     /** Put a message that arrived in every timeline it belongs to and that doesn't have it yet. */

@@ -218,6 +218,10 @@
     "one": "%d seçildi",
     "other": "%d seçildi"
   },
+  "%d messages": {
+    "one": "%d mesaj",
+    "other": "%d mesaj"
+  },
   "couldn’t load chats": "sohbetler yüklenemedi",
   "tuigram %s is available": "tuigram %s kullanıma sunuldu",
   " upgrade": " güncelle",
