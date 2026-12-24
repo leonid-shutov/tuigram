@@ -13,7 +13,8 @@
   with it, a message takes up to three of yours.
 - `"promptJumps": true` in `config.json` lets `1` and `2` jump to the chat list and the messages
   from the message box too, even mid-message; `alt+1` and `alt+2` type the digits there instead.
-- `ctrl+v` in the message box pastes a copied picture, to send as a photo (`alt+v` on Windows). It
+- `ctrl+v` in the message box pastes a copied picture, to send as a photo (`alt+v` on Windows, where Windows Terminal
+  keeps `ctrl+v` for its own paste; `ctrl+v` works there too once that binding is off). It
   shows above the box, under the reply if there is one; `Enter` sends it with what you typed as its
   caption, and `Esc` drops it. Copied text is pasted as text. Over SSH it reads the clipboard of
   the machine tuigram runs on.

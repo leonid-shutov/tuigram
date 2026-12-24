@@ -19,7 +19,8 @@ describe('pasting', () => {
     await app.waitFor(() => telegram.history(ann).at(-1)?.text === text);
     return telegram.history(ann).at(-1);
   };
-  const paste = () => app.press('v', { ctrl: true });
+  // The key the hint shows: Windows Terminal keeps ctrl+v for its own paste.
+  const paste = () => app.press('v', process.platform === 'win32' ? { meta: true } : { ctrl: true });
   const drawsPhoto = async () => {
     const pictures = await app.pictures();
     return pictures.some((source) => Buffer.isBuffer(source) && source.equals(photo));

@@ -96,8 +96,9 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'prompt.send': 'return',
     'prompt.exit': 'escape',
     'prompt.attach': 'ctrl+o',
-    // Windows Terminal pastes on ctrl+v itself, and only text.
-    'prompt.paste': process.platform === 'win32' ? 'alt+v' : 'ctrl+v',
+    // Windows Terminal pastes on ctrl+v itself, and only text: the ctrl+v there reaches the app
+    // only where that binding is taken off, and the hint shows alt+v.
+    'prompt.paste': process.platform === 'win32' ? ['alt+v', 'ctrl+v'] : 'ctrl+v',
   }),
 
   // `promptJumps` in config.json: the pane jumps reach into the message box, and the digits they
