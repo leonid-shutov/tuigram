@@ -10,6 +10,17 @@ const { NodeCryptoProvider } = require('@mtcute/node/utils.js');
 const STUB = pathToFileURL(path.resolve(__dirname, '..', 'node_modules', '@mtcute', 'test', 'client.js')).href;
 
 const SELF_ID = 1;
+// The reactions Telegram has, with the names its apps search them by.
+const REACTIONS = [
+  ['❤', 'Red Heart'],
+  ['👍', 'Thumbs Up'],
+  ['👎', 'Thumbs Down'],
+  ['🔥', 'Fire'],
+  ['🎉', 'Party Popper'],
+  ['😁', 'Beaming Face'],
+  ['🤔', 'Thinking Face'],
+  ['👏', 'Clapping Hands'],
+];
 const MAX_CALLS = 2000;
 
 const peerUser = (userId) => ({ _: 'peerUser', userId });
@@ -158,6 +169,71 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     arrival.set(message, arrivals);
     if (chats.has(chatId)) chats.get(chatId).push(message);
     else chats.set(chatId, [message]);
+    return message;
+  };
+
+  // Who reacted to each message: by user id, their emoji in the order they chose them. Telegram
+  // counts them up into the message's `reactions`.
+  const reactors = new WeakMap();
+
+  // What each chat lets its members react with, as Telegram's `ChatReactions`; any, unless said.
+  const allowedReactions = new Map();
+  const allowedIn = (chatId) => allowedReactions.get(chatId) ?? { _: 'chatReactionsAll' };
+  const takes = (chatId, emoji) => {
+    const allowed = allowedIn(chatId);
+    if (allowed._ === 'chatReactionsSome') return allowed.reactions.some(({ emoticon }) => emoticon === emoji);
+    return allowed._ === 'chatReactionsAll';
+  };
+
+  // Telegram keeps an album's reactions on its first part, whichever part they were given to.
+  const reactedPart = (chatId, message) => {
+    if (message.groupedId === undefined) return message;
+    return historyOf(chatId).find(({ groupedId }) => groupedId !== undefined && groupedId.eq(message.groupedId));
+  };
+
+  // Most given first, as Telegram orders them. The account's own carry the order it chose them in,
+  // unless `min`: the set Telegram sends everyone alike leaves out whose they are.
+  const reactionsOf = (message, { min = false } = {}) => {
+    const counts = new Map();
+    const byUser = reactors.get(message);
+    for (const emojis of byUser.values()) {
+      for (const emoji of emojis) counts.set(emoji, (counts.get(emoji) ?? 0) + 1);
+    }
+    const own = byUser.get(SELF_ID) ?? [];
+    const results = [...counts]
+      .toSorted(([, a], [, b]) => b - a)
+      .map(([emoticon, count]) => ({
+        _: 'reactionCount',
+        reaction: { _: 'reactionEmoji', emoticon },
+        count,
+        chosenOrder: min || !own.includes(emoticon) ? undefined : own.indexOf(emoticon),
+      }));
+    return { _: 'messageReactions', min: min || undefined, results };
+  };
+
+  const withText = (chatId, text) => historyOf(chatId).find((message) => message.message === text);
+
+  // How Telegram tells of new reactions: a private chat by a hidden edit of the message; a channel
+  // or a group by the new counts, which say which reactions are the account's only to the account.
+  const reactionsUpdate = (chatId, message, { min }) =>
+    channels.has(chatId)
+      ? {
+          _: 'updateMessageReactions',
+          peer: peerOf(chatId),
+          msgId: message.id,
+          reactions: reactionsOf(message, { min }),
+        }
+      : { _: 'updateEditMessage', message, pts: client.getNextPts(), ptsCount: 1 };
+
+  // `userId`'s reactions to the message are now `emojis`, all of theirs: none takes them back. The
+  // message carries the new counts, as the account sees them.
+  const setReactions = (chatId, target, userId, emojis) => {
+    const message = reactedPart(chatId, target);
+    const byUser = reactors.get(message) ?? new Map();
+    if (emojis.length === 0) byUser.delete(userId);
+    else byUser.set(userId, emojis);
+    reactors.set(message, byUser);
+    message.reactions = reactionsOf(message);
     return message;
   };
 
@@ -440,6 +516,42 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
       });
       const senders = originals.flatMap(({ fromId }) => (fromId === undefined ? [] : [fromId.userId]));
       return client.createStubUpdates({ updates, peers: [toPeer.userId, SELF_ID, fromChatId, ...senders] });
+    },
+    // The account's whole set of reactions to the message, in place of the one before. Telegram
+    // refuses one the chat doesn't take (a custom emoji, here: the fake has none), and more than the
+    // account may give: one, or three with Premium.
+    'messages.sendReaction': ({ peer, msgId, reaction = [] }) => {
+      const chatId = getMarkedPeerId(peer);
+      const emojis = reaction.map(({ emoticon }) => emoticon);
+      if (!emojis.every((emoji) => emoji !== undefined && takes(chatId, emoji))) {
+        throw new tl.RpcError(400, 'REACTION_INVALID');
+      }
+      if (emojis.length > (premium ? 3 : 1)) throw new tl.RpcError(400, 'REACTIONS_TOO_MANY');
+      const target = historyOf(chatId).find((message) => message.id === msgId);
+      const message = setReactions(chatId, target, SELF_ID, emojis);
+      const update = reactionsUpdate(chatId, message, { min: false });
+      return client.createStubUpdates({ updates: [update], peers: [chatId, SELF_ID] });
+    },
+    'messages.getAvailableReactions': () => ({
+      _: 'messages.availableReactions',
+      hash: 1,
+      reactions: REACTIONS.map(([reaction, title]) => ({ _: 'availableReaction', reaction, title })),
+    }),
+    // Only what the app reads of a channel's or a group's full info: its reactions.
+    'channels.getFullChannel': ({ channel }) => {
+      const chatId = getMarkedPeerId(channel.channelId, 'channel');
+      return {
+        _: 'messages.chatFull',
+        fullChat: { _: 'channelFull', id: channel.channelId, availableReactions: allowedIn(chatId) },
+        chats: allChannels(),
+        users: allUsers(),
+      };
+    },
+    // The limits Telegram tells its apps of, as its JSON.
+    'help.getAppConfig': () => {
+      const number = (key, value) => ({ _: 'jsonObjectValue', key, value: { _: 'jsonNumber', value } });
+      const values = [number('reactions_user_max_default', 1), number('reactions_user_max_premium', 3)];
+      return { _: 'help.appConfig', hash: 1, config: { _: 'jsonObject', value: values } };
     },
     // A document's bytes, `limit` at a time from `offset`; a short part tells mtcute it has them all.
     'upload.getFile': ({ location, offset, limit }) => {
@@ -783,6 +895,27 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         sendsHeld = null;
         resolve();
       };
+    },
+
+    // `from` had reacted to the message with this text with `emoji` (one, or a list: all of theirs)
+    // before the app started; in a private chat `from` is the other side unless said. No update is sent.
+    react: (chatId, text, emoji, { from = chatId } = {}) =>
+      void setReactions(chatId, withText(chatId, text), from, [emoji].flat()),
+
+    // The channel or group lets its members react with these emoji only; none, with an empty list.
+    allowReactions: (chatId, emojis) =>
+      void allowedReactions.set(
+        chatId,
+        emojis.length === 0
+          ? { _: 'chatReactionsNone' }
+          : { _: 'chatReactionsSome', reactions: emojis.map((emoticon) => ({ _: 'reactionEmoji', emoticon })) },
+      ),
+
+    // The same, now, and Telegram tells the app, as `reactionsUpdate` says.
+    reactRemotely: (chatId, text, emoji, { from = chatId } = {}) => {
+      const message = setReactions(chatId, withText(chatId, text), from, [emoji].flat());
+      const update = reactionsUpdate(chatId, message, { min: from !== SELF_ID });
+      client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [chatId, SELF_ID] }));
     },
 
     // The message with this text is edited to `newText` elsewhere: its sender changed it on their device.

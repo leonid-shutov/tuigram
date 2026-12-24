@@ -123,6 +123,13 @@ export type EntityKind =
  * set, whose counts are the same for everyone and so carry nobody's own choice. */
 export type Reaction = { key: string; emoji: string | null; count: number; mine: boolean | null };
 
+/** A reaction the account may give in a chat, as Telegram names it (`Thumbs Up`). A plain emoji,
+ * so it is its own `Reaction['key']`. */
+export type ReactionChoice = { emoji: string; title: string };
+
+/** What a chat lets the account react with, and how many of its own one message may carry. */
+export type ReactionRules = { choices: ReactionChoice[]; limit: number };
+
 export type PendingMessage = Omit<Message, 'chatId' | 'chatName'> & { chatId: undefined; chatName: undefined };
 
 export type Dialog = {

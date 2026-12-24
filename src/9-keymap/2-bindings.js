@@ -82,6 +82,7 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'message.view': 'v',
     'message.edit': 'e',
     'message.reply': 'r',
+    'message.react': 'a',
     'message.comments': 't',
   }),
 

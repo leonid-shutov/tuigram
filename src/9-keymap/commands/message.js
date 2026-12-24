@@ -61,6 +61,12 @@ const startsOpenThread = ({ id }) => {
     appliesTo: (message) => Message.isConfirmed(message) && isWrittenTo(message) && !startsOpenThread(message),
     run: () => actions.replySelected(),
   },
+  'message.react': {
+    title: 'React to message',
+    hint: 'React',
+    appliesTo: Message.isConfirmed,
+    run: () => actions.react(),
+  },
   'message.edit': {
     title: 'Edit message',
     hint: 'Edit',

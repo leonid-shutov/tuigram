@@ -60,6 +60,9 @@ declare global {
     replySelected(): void;
     /** Pick a chat and forward the selection there, each album whole; its marks go once it is done. */
     forwardSelected(): void;
+    /** Pick a reaction the chat allows and give it to the focused message, or take it back if it is
+     * already the account's. */
+    react(): Promise<void>;
     /** Pick how to delete the selection (for everyone or just for us, as all of it allows) and delete
      * it. */
     deleteSelected(): void;

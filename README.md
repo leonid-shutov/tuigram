@@ -110,6 +110,7 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `y` / `c`                         | copy the selected message's text                                                       |
 | `v`                               | read the selected message in `$VISUAL` / `$EDITOR`, read-only                          |
 | `r`                               | reply to the selected message                                                          |
+| `a`                               | react to the selected message from a searchable list; your own again takes it back     |
 | `f`                               | in the messages: forward the selected or marked messages to a chat you pick            |
 | `e`                               | edit the selected message, if it's yours                                               |
 | `d`                               | delete the selected or marked messages, for everyone or just for you                   |
@@ -148,7 +149,8 @@ Cyrillic layout without switching back — `о` moves down, `пп` is `gg`, and 
 - QR sign-in in the terminal, with phone + code and a 2FA password as fallbacks
 - Live incoming messages, edits and deletions, and read-state sync in both directions
 - Message formatting, with links that are clickable in terminals that support hyperlinks
-- Reactions, typing indicators, and the selected message's date and time
+- Reactions, your own included: give one, or take it back, with `a`
+- Typing indicators, and the selected message's date and time
 - Read receipts that only speak up when there's news: a ✓ bar beside your messages the other side
   hasn't seen yet, which shortens as they read and goes once they've read it all (or a 🙈, if you'd
   rather have the monkey)

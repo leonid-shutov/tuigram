@@ -24,6 +24,7 @@ import {
   PendingMessage,
   Presence,
   Reaction,
+  ReactionRules,
   TypingStatus,
   InboxUnread,
   Place as _Place,
@@ -202,6 +203,9 @@ declare global {
     /** `incoming`, with each reaction whose owner it doesn't know (`mine: null`) taking `cached`'s word
      * for it by key, or not ours when `cached` doesn't have it. */
     const mergeReactions: (cached: Reaction[], incoming: Reaction[]) => Reaction[];
+    /** The account's reactions to `message` once `key` is toggled: taken back if it is one of them,
+     * added if not, with no more than `limit` of them. Its paid reaction is never among them. */
+    const toggleReaction: (message: Message, key: string, limit: number) => string[];
     /** True when `message` answers a message in its chat that is not resolved yet: the reply still
      * lacks the original's sender and text. */
     /** What a reply quotes of `target`: its sender (`You` for ours) and a line of it; `deleted`
@@ -749,6 +753,11 @@ declare global {
     /** Forward `messages`, from one chat or several, to `toChatId`, every part of an album; resolves
      * to the copies, in order. */
     forwardMessages(messages: readonly Message[], toChatId: number): Promise<Message[]>;
+    /** Make `keys` the account's whole set of reactions to `message`; none takes them all back. The
+     * store learns of it from the update Telegram answers with, as of anyone's reaction. */
+    react(message: Message, keys: string[]): Promise<void>;
+    /** What the chat lets the account react with; asked once a session. */
+    getReactionRules(chatId: number): Promise<ReactionRules>;
     /** Delete `messages`, from one chat or several, every part of an album, for `scope`. */
     deleteMessages(messages: readonly Message[], scope: DeleteScope): Promise<void>;
     /** Whether a chat is a channel, whose message ids are its own rather than the account's. */
