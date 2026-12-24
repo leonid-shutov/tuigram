@@ -10,6 +10,8 @@ export type MediaImage = {
   /** Stable id of that same thumbnail: `thumbId` embeds a file reference Telegram rotates, so
    * the one picture arrives under many ids, while this stays put. Names its file in the cache. */
   thumbKey: string | null;
+  /** Bytes in that thumbnail, null when Telegram gave none. */
+  thumbSize: number | null;
   /** Path to the larger thumbnail on disk, once `actions.loadThumb` has downloaded it. */
   thumb: string | null;
   /** Dimensions of the full medium, used to size the bubble before any pixels arrive. */
@@ -27,6 +29,8 @@ export type MediaFile = {
   fileName: string | null;
   /** MIME type of the full medium. */
   mimeType: string;
+  /** Bytes in the full medium, null when Telegram gave none. */
+  fileSize: number | null;
 };
 
 /** The two variants that carry a drawable image, and so the only ones with `preview`/`thumbId`/`thumb`. */

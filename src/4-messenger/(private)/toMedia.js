@@ -15,6 +15,7 @@ const image = (media) => {
     preview: ArrayBuffer.isView(stripped) ? stripped : null,
     thumbId: box?.fileId ?? null,
     thumbKey: box?.uniqueFileId ?? null,
+    thumbSize: box?.fileSize ?? null,
     thumb: null,
     width: media.width,
     height: media.height,
@@ -29,6 +30,7 @@ const fileInfo = (media) => ({
   fileKey: media.uniqueFileId,
   fileName: media.fileName ?? null,
   mimeType: media.mimeType,
+  fileSize: media.fileSize ?? null,
 });
 
 // A photo is the one medium that names itself: never a file name, always a JPEG.
@@ -38,6 +40,7 @@ const photoInfo = (media) => ({
   fileKey: media.uniqueFileId,
   fileName: null,
   mimeType: 'image/jpeg',
+  fileSize: media.fileSize ?? null,
 });
 
 /** @type {MessengerSelf['toMedia']} */

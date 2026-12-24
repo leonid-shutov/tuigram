@@ -26,6 +26,8 @@
 
 - An album that arrived in two parts shows as two messages; forwarding or deleting one now takes only
   its own pictures, not the other part's too.
+- Files and thumbnails download with one request each: Telegram's file size now goes with the
+  download, so no extra requests ask for parts past the end.
 
 ## [1.11.0] - 2026-12-21
 

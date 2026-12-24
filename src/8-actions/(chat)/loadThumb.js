@@ -9,7 +9,7 @@
       continue;
     }
     void messenger
-      .downloadThumb(medium.thumbId, medium.thumbKey)
+      .downloadThumb(medium.thumbId, medium.thumbKey, medium.thumbSize)
       .then((path) => {
         // The message may have been dropped, or its chat evicted, while the download ran.
         const cached = store.chat.findConfirmed(chatId, id);

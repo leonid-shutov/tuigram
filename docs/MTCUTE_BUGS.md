@@ -1,8 +1,8 @@
 # mtcute bugs and sharp edges
 
 tuigram is on `@mtcute/core`, `@mtcute/node` and `@mtcute/test` 0.32.9. `@mtcute/test` wants a
-matching `@mtcute/core`, so they have to move together. The first section was found in the real
-app. The rest turned up while running the whole app headless on mtcute's `StubTelegramClient` (a
+matching `@mtcute/core`, so they have to move together. The first two sections are bugs in the
+real app (the second turned up as a flaky test). The rest turned up while running the whole app headless on mtcute's `StubTelegramClient` (a
 fake Telegram behind a real `TelegramClient`, for integration tests), against 0.32.7. Paths are
 relative to `node_modules/@mtcute/`; each one comes with the grep that finds it again.
 
@@ -58,6 +58,44 @@ keep the full access hash and store the merged `complete` with `isMin` off; key 
 pending writes and refs by the marked id (`dto.id`); record `isMin` on cache entries so `getById`
 never returns a min hash from the cache. It adds 7 tests that fail on mtcute `master` and pass
 with the fix.
+
+## Bug: a download without its size keeps asking for parts after it ended
+
+Found on 0.32.9. `downloadAsBuffer(fileId)`, and everything else built on `downloadAsIterable`
+(`core/highlevel/methods/files/download-iterable.js`), sends `upload.getFile` for parts past the
+end of the file, after the file has already arrived. A file id string carries no size, so
+`_normalizeFileDownloadLocation` leaves `fileSize` undefined, and then:
+
+1. **The file counts as big.** `isSmall` needs a known size of at most 128 KB
+   (`grep -n "const isSmall" download-iterable.js`), so a 20 KB thumbnail goes the big-file way:
+   the `download` connection pool, `numChunks = Infinity`, and
+   `poolSize * REQUESTS_PER_CONNECTION` workers started at once (`grep -n "void Promise.all" download-iterable.js`).
+2. **The workers are staggered.** Each waits on a `DownloadDelayGate` (`core/network/delay-gate.js`)
+   first: 50 ms, then each next one 0.8 times shorter.
+3. **A worker does not look at `ended` after its wait.** `downloadChunk` checks `ended` before the
+   throttle and before the gate, then calls `callPart` straight after
+   `await delayGate.wait(abortSignal)` (`grep -n "delayGate.wait" download-iterable.js`). The
+   reader sets `ended` in its `finally` once the short last part is in, but a worker already asleep
+   in the gate wakes up and sends its request anyway, for an offset past the end.
+
+So when the first part takes longer than the gate, which on a real network is nearly always, every
+small file and thumbnail costs several requests where one would do. With one stub `client.call`
+it shows as a varying count: tuigram's test "opens it with Enter, and then saves it without
+downloading it again" counted one `upload.getFile` on a fast machine and two on a loaded CI runner
+(7 failures in 16 parallel runs locally).
+
+### Workaround
+
+Pass the size: `downloadAsBuffer(fileId, { fileSize })`. A known size of at most 128 KB makes the
+file small, which means one worker and no gate; a known larger size makes `numChunks` finite, so
+only real parts are asked for. tuigram keeps `fileSize` on `MediaFile` and `thumbSize` on
+`MediaImage` (from mtcute's `FileLocation.fileSize`) and passes them in `messenger.downloadMedia`
+and `messenger.downloadThumb`.
+
+### Suggested upstream fix
+
+Check `ended` again after `await delayGate.wait(abortSignal)`, before `callPart`. That also covers
+a download that is aborted or stopped early while workers sleep in the gate.
 
 ## Bug: `@mtcute/test` cannot be imported outside vitest
 

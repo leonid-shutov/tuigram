@@ -290,7 +290,7 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         fileReference: new Uint8Array(0),
         date: client.getNextDate(),
         mimeType,
-        size: Long.fromNumber(bytes.length),
+        size: bytes.length,
         dcId: client.dcId ?? 2,
         attributes,
       },

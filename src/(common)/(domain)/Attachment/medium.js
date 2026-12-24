@@ -8,6 +8,7 @@
         preview: attachment.bytes,
         thumbId: null,
         thumbKey: null,
+        thumbSize: null,
         thumb: null,
         width: attachment.width,
         height: attachment.height,
@@ -15,6 +16,7 @@
         fileKey: '',
         fileName: null,
         mimeType: 'image/jpeg',
+        fileSize: attachment.bytes.length,
       }
     : {
         type: 'document',
@@ -22,4 +24,5 @@
         fileKey: '',
         fileName: node.path.basename(attachment.path),
         mimeType: 'application/octet-stream',
+        fileSize: null,
       };

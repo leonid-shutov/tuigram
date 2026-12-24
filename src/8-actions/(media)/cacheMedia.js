@@ -10,7 +10,7 @@ async (media) => {
   if (await Cache.touch(file)) return file;
   ui.chat.setStatus(Locale.t('downloading…'));
   try {
-    return await Cache.write(file, await messenger.downloadMedia(media.fileId));
+    return await Cache.write(file, await messenger.downloadMedia(media.fileId, media.fileSize));
   } finally {
     ui.chat.clearStatus();
   }

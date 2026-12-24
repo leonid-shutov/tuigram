@@ -704,9 +704,9 @@ declare global {
     /** Path to the larger thumbnail (800px box, falling back to 320px) behind a file id, on
      * disk, or null if it could not be fetched. Cached in memory and on disk under `key`, the
      * thumbnail's stable id. */
-    downloadThumb(fileId: string, key: string): Promise<string | null>;
+    downloadThumb(fileId: string, key: string, fileSize: number | null): Promise<string | null>;
     /** The bytes of the full medium behind a file id. Not cached — see the method's note. */
-    downloadMedia(fileId: string): Promise<Uint8Array>;
+    downloadMedia(fileId: string, fileSize: number | null): Promise<Uint8Array>;
     /** Edit a message's text. For an album the answer carries only the edited part's medium. */
     editMessage(chatId: number, messageId: number, text: string): Promise<Message>;
     /** The chat partner's current online/last-seen state, or `null` for a bot or a peer that's gone. */
