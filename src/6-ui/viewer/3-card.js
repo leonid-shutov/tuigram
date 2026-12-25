@@ -1,10 +1,8 @@
-// The photo's own shape, set by `show`, as large as fits in 85% of the app each way. Never so
-// narrow that the album place, "‹ 10/12 ›", is left out: a border title wider than its border is
-// not drawn at all. A picture narrower than that letterboxes.
+// The photo's own shape, set by `show`, as large as fits in 85% of the app each way, and never
+// narrower than its bottom title, set by `paintBottom`.
 Box({
   width: '85%',
   maxHeight: '85%',
-  minWidth: 16,
   flexDirection: 'column',
   backgroundColor: config.theme.bg,
   borderStyle: config.theme.borderStyle,

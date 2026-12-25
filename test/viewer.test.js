@@ -143,11 +143,12 @@ describe('videos in the viewer', () => {
     assert.deepStrictEqual(telegram.unanswered, []);
   });
 
-  const bootWith = async ({ mimeType, ...options } = {}) => {
+  // `shape` is the video's size as Telegram tells it, which shapes the viewer's card.
+  const bootWith = async ({ mimeType, shape = { width: 64, height: 64 }, ...options } = {}) => {
     telegram = await createTelegram();
     const ann = await telegram.user({ firstName: 'Ann' });
     telegram.message(ann, 'look at this');
-    telegram.video(ann, { bytes: await fsp.readFile(VIDEO), duration: 2, width: 64, height: 64, mimeType });
+    telegram.video(ann, { bytes: await fsp.readFile(VIDEO), duration: 2, ...shape, mimeType });
     telegram.read(ann);
     app = await boot({ telegram, width: 100, height: 40, ...options });
     await app.openFirstChat({ selected: '🎬 Video 0:02' });
@@ -168,6 +169,13 @@ describe('videos in the viewer', () => {
     assert.strictEqual(audio, true);
     assert.ok(video.playing);
     assert.deepStrictEqual(app.spawned, []);
+  });
+
+  // A border title wider than its border is not drawn at all.
+  it('widens the card of a tall video to its player', async () => {
+    await bootWith({ shape: { width: 64, height: 640 } });
+    app.press('RETURN');
+    await app.waitForFrame((frame) => /─ ▌▌ [━─]{12} 0:0\d \/ 0:02 ─/.test(frame));
   });
 
   it('pauses it with Enter or space, and goes on with either', async () => {
