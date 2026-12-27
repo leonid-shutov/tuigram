@@ -39,12 +39,6 @@ this removes it, keeping your sign-in and settings:
 brew install leonid-shutov/tap/tuigram
 ```
 
-**mise**, if you already use it, which installs Node.js 26 alongside it:
-
-```sh
-mise use -g node@26 npm:tuigram
-```
-
 <!-- AUR package pending: registration on aur.archlinux.org is temporarily closed.
 **Arch**, from the [AUR](https://aur.archlinux.org/packages/tuigram):
 
