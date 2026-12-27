@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-27
+
 ### Added
 
 - `m` marks messages to forward or delete several at once: a marked message has a heavier border, and
@@ -23,7 +25,6 @@
 
 - A file picked with `ctrl+o` no longer goes at once: it waits above the message box like a pasted
   picture, so it can have a caption, and `Esc` drops it.
-
 - An album that arrived in two parts shows as two messages; forwarding or deleting one now takes only
   its own pictures, not the other part's too.
 - Files and thumbnails download with one request each: Telegram's file size now goes with the
@@ -436,7 +437,8 @@ First public release.
 
 Supersedes the `1.0.0-alpha.*` series, which is not itemized here.
 
-[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.11.0...HEAD
+[unreleased]: https://github.com/leonid-shutov/tuigram/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/leonid-shutov/tuigram/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/leonid-shutov/tuigram/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/leonid-shutov/tuigram/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/leonid-shutov/tuigram/compare/v1.8.0...v1.9.0
