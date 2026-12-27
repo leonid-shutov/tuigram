@@ -114,6 +114,14 @@ if (major < requiredMajor || (major === requiredMajor && minor < requiredMinor))
   process.exit(1);
 }
 
+// opentui ships a library for musl too, but loads the glibc one unless told: Alpine's own `node` is
+// a musl build, and its report names no glibc.
+const muslEnv = () => {
+  if (process.platform !== 'linux' || process.env.OPENTUI_LIBC) return {};
+  process.report.excludeNetwork = true;
+  return process.report.getReport().header.glibcVersionRuntime ? {} : { OPENTUI_LIBC: 'musl' };
+};
+
 // opentui talks to its Zig backend through node:ffi, which Node only exposes behind
 // --experimental-ffi. An installed `tuigram` cannot ask the user to type that, so re-exec
 // ourselves with it; RELAUNCH guards against a loop if the flag is ignored. (opentui's own
@@ -131,7 +139,7 @@ if (process.env[RELAUNCH] !== '1') {
     rmSync(upgradeFile, { force: true });
     process.exit(code);
   };
-  let env = { ...process.env, [RELAUNCH]: '1', [UPGRADE_FILE]: upgradeFile };
+  let env = { ...process.env, ...muslEnv(), [RELAUNCH]: '1', [UPGRADE_FILE]: upgradeFile };
   for (;;) {
     const { status, error } = spawnSync(process.execPath, argv, { stdio: 'inherit', env });
     if (error) {

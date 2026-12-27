@@ -58,6 +58,11 @@ die() {
   exit 1
 }
 
+unsupported_musl() {
+  die "Node.js has no official build for $1, so this installer can't bring one.
+  Install with npm instead, with a Node.js 26.4 or newer of your own:  npm install -g tuigram"
+}
+
 unsupported() {
   die "this installer supports Linux (glibc) and macOS on x64 and arm64, not $1.
   Install with npm instead, which needs Node.js 26.4 or newer:  npm install -g tuigram
@@ -126,8 +131,8 @@ detect_platform() {
   if [ "$os" = linux ]; then
     local ldd_out=''
     if command -v ldd >/dev/null 2>&1; then ldd_out=$(ldd --version 2>&1 || true); fi
-    case "$ldd_out" in *musl*) unsupported 'musl Linux' ;; esac
-    [ ! -f /etc/alpine-release ] || unsupported 'Alpine Linux'
+    case "$ldd_out" in *musl*) unsupported_musl 'musl Linux' ;; esac
+    [ ! -f /etc/alpine-release ] || unsupported_musl 'Alpine Linux'
   fi
 }
 
