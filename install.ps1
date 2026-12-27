@@ -4,12 +4,11 @@
 #
 # `irm | iex` can't pass options; this form can (see -Help):
 #
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.ps1))) -Version 1.7.0
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.ps1))) -Version 1.12.0
 #
-# The Windows twin of install.sh, and the same recipe: tuigram needs Node >= 26.4 (node:ffi),
-# opentui's per-platform library and better-sqlite3's native addon, which is ABI-bound to the
-# Node that installed it, so this fetches the Node the release asks for (its `engines.node`) into
-# its own folder and installs tuigram with that Node's npm.
+# The Windows twin of install.sh, and the same recipe: tuigram needs Node >= 26.4 (node:ffi)
+# and opentui's per-platform library, so this fetches the Node the release asks for (its
+# `engines.node`) into its own folder and installs tuigram with that Node's npm.
 #
 # Layout (the folder can be changed with -InstallDir or TUIGRAM_INSTALL_DIR):
 #   %LOCALAPPDATA%\Programs\tuigram\bin\tuigram.cmd    launcher; only this folder goes on PATH
@@ -40,9 +39,9 @@ param(
 
   $InstallerUrl = 'https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.ps1'
   $Registry = 'https://registry.npmjs.org/tuigram'
-  # The first release whose bin/channel.js upgrades a Windows script install by running this file
-  # again. An older one would run install.sh's `bash -c curl ...` instead, which fails on Windows.
-  $MinVersion = '1.7.0'
+  # The first release that needs no install scripts (its session is on node:sqlite): an older one
+  # would install without better-sqlite3's addon and die at its first start.
+  $MinVersion = '1.12.0'
   # Marks a launcher as ours, so a re-run overwrites it but never someone else's tuigram.cmd.
   $LauncherMark = 'rem tuigram-installer launcher'
 
@@ -243,32 +242,17 @@ Environment:
     $version = $Release.Version
 
     Say "Installing tuigram $version"
-    # Node first on PATH: npm runs better-sqlite3's install script through `node`, and the addon
-    # it fetches must match this Node's ABI. --allow-scripts names it for npm's script
-    # allow-list, and --ignore-scripts=false overrides a user .npmrc that turns scripts off:
-    # either way there would be no better_sqlite3.node, and tuigram would die at its first login.
-    $savedPath = $env:Path
-    $env:Path = "$nodeDir;$env:Path"
-    try {
-      $code = Invoke-Native $nodeExe @(
-        $npmCli, 'install', '--global', '--prefix', $staging,
-        '--allow-scripts=better-sqlite3', '--ignore-scripts=false',
-        '--no-fund', '--no-audit', '--no-update-notifier', '--loglevel=error',
-        "tuigram@$version"
-      )
-    } finally {
-      $env:Path = $savedPath
-    }
+    # better-sqlite3, which mtcute depends on and tuigram doesn't use, would download or build an addon.
+    $code = Invoke-Native $nodeExe @(
+      $npmCli, 'install', '--global', '--prefix', $staging, '--ignore-scripts',
+      '--no-fund', '--no-audit', '--no-update-notifier', '--loglevel=error',
+      "tuigram@$version"
+    )
     if ($code -ne 0) { Fail "npm could not install tuigram $version" }
 
     $reported = Invoke-Captured $nodeExe @((Join-Path $staged 'bin\tuigram.js'), '--version')
     if ($reported.Code -ne 0) { Fail 'the installed tuigram does not start' }
     if ($reported.Output -ne $version) { Fail "installed tuigram reports $($reported.Output), expected $version" }
-    # better-sqlite3 loads its addon lazily, on the first Database: a bare require proves nothing.
-    # No double quotes in the script: 5.1 passes them to a native command unescaped.
-    $sqlite = Join-Path $staged 'node_modules\better-sqlite3'
-    $check = Invoke-Captured $nodeExe @('-e', "new (require(process.argv[1]))(':memory:').close()", $sqlite)
-    if ($check.Code -ne 0) { Fail "better-sqlite3's native addon does not load under Node.js in $nodeDir" }
 
     New-Item -ItemType Directory -Force -Path (Join-Path $Dir 'node_modules') | Out-Null
     $previous = Join-Path $Tmp 'old'

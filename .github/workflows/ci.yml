@@ -21,7 +21,7 @@ jobs:
       - run: npm test
 
   # Windows isn't supported yet: this is the first check that node:ffi, opentui's native library
-  # and better-sqlite3's prebuilt addon load there at all. Only the tests -- fmt, lint and types
+  # and node:sqlite load there at all. Only the tests -- fmt, lint and types
   # don't depend on the OS, and the job above already runs them.
   windows:
     strategy:
@@ -60,7 +60,7 @@ jobs:
         run: shellcheck install.sh
       - name: Install, then install again in place
         run: |
-          # The latest release can predate MIN_VERSION (the first that knows the `script` channel);
+          # The latest release can predate MIN_VERSION (the first that needs no install scripts);
           # this job is about the script's mechanics, not that floor.
           sed "s/^MIN_VERSION=.*/MIN_VERSION='0.0.0'/" install.sh > "$RUNNER_TEMP/install.sh"
           /bin/bash "$RUNNER_TEMP/install.sh" --no-modify-path
@@ -100,8 +100,8 @@ jobs:
       - name: Install with irm | iex, then again in place
         run: |
           $dir = Join-Path $env:RUNNER_TEMP ("tui gram's " + [char]0x0416)
-          # The latest release can predate MIN_VERSION (the first whose channel.js runs this file
-          # to upgrade); this job is about the script's mechanics, not that floor.
+          # The latest release can predate MIN_VERSION (the first that needs no install
+          # scripts); this job is about the script's mechanics, not that floor.
           $script = (Get-Content -Raw install.ps1) -replace '\$MinVersion = ''[^'']*''', '$$MinVersion = ''0.0.0'''
           if (-not $script.Contains("`$MinVersion = '0.0.0'")) { 'MinVersion not replaced'; exit 1 }
           [IO.File]::WriteAllText("$env:RUNNER_TEMP\install.ps1", $script)

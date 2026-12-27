@@ -3,10 +3,11 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.sh | bash
 #
-# tuigram needs Node >= 26.4 (node:ffi), opentui's per-platform library and better-sqlite3's
-# native addon, which is ABI-bound to the Node that installed it. So this fetches the Node the
-# release asks for (its `engines.node`) into its own directory and installs tuigram with that
-# Node's npm -- the same recipe as the Homebrew formula and the PKGBUILD, minus the system Node.
+# tuigram needs Node >= 26.4 (node:ffi) and opentui's per-platform library. So this fetches the
+# Node the release asks for (its `engines.node`) into its own directory and installs tuigram with
+# that Node's npm -- the same recipe as the Homebrew formula and the PKGBUILD, minus the system
+# Node. The one thing it can't bring is libatomic, which Node's Linux builds link against and
+# minimal systems lack: check_node names the package.
 #
 # Layout (both directories overridable, see --help):
 #   ~/.local/bin/tuigram                     launcher: execs the private Node on tuigram.js
@@ -22,9 +23,9 @@ set -euo pipefail
 
 INSTALLER_URL='https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.sh'
 REGISTRY='https://registry.npmjs.org/tuigram'
-# The first release whose bin/channel.js knows the `script` channel. An older one would see its
-# own install as a plain npm prefix and upgrade itself through whatever npm is first on PATH.
-MIN_VERSION='1.3.0'
+# The first release that needs no install scripts (its session is on node:sqlite): an older one would
+# install without better-sqlite3's addon and die at its first start.
+MIN_VERSION='1.12.0'
 # Marks a launcher as ours, so a re-run overwrites it but never someone else's `tuigram`.
 LAUNCHER_MARK='# tuigram-installer launcher'
 
@@ -47,7 +48,7 @@ Environment:
 
 Examples:
   curl -fsSL $INSTALLER_URL | bash
-  curl -fsSL $INSTALLER_URL | bash -s -- --version 1.3.0
+  curl -fsSL $INSTALLER_URL | bash -s -- --version 1.12.0
 EOF
 }
 
@@ -222,14 +223,9 @@ install_tuigram() {
   staged="$staging/lib/node_modules/tuigram"
   target="$install_dir/lib/node_modules/tuigram"
   say "Installing tuigram $tuigram_version"
-  # PATH first: npm runs better-sqlite3's install script (prebuild-install, or node-gyp as a
-  # fallback) through `node` on PATH, and the addon it fetches must match this Node's ABI.
-  # --allow-scripts names it for npm's script allow-list, and --ignore-scripts=false overrides a
-  # user .npmrc that turns scripts off -- either way there would be no better_sqlite3.node and
-  # the client would die on first login.
-  PATH="$node_dir/bin:$PATH" "$node_dir/bin/node" "$node_dir/lib/node_modules/npm/bin/npm-cli.js" \
-    install --global --prefix "$staging" \
-    --allow-scripts=better-sqlite3 --ignore-scripts=false \
+  # better-sqlite3, which mtcute depends on and tuigram doesn't use, would download or build an addon.
+  "$node_dir/bin/node" "$node_dir/lib/node_modules/npm/bin/npm-cli.js" \
+    install --global --prefix "$staging" --ignore-scripts \
     --no-fund --no-audit --no-update-notifier --loglevel=error \
     "tuigram@$tuigram_version" ||
     die "npm could not install tuigram $tuigram_version"
@@ -238,10 +234,6 @@ install_tuigram() {
   reported=$("$node_dir/bin/node" "$staged/bin/tuigram.js" --version) ||
     die "the installed tuigram does not start"
   [ "$reported" = "$tuigram_version" ] || die "installed tuigram reports $reported, expected $tuigram_version"
-  # better-sqlite3 loads its addon lazily, on the first Database -- a bare require proves nothing.
-  "$node_dir/bin/node" -e 'new (require(process.argv[1]))(":memory:").close()' \
-    "$staged/node_modules/better-sqlite3" ||
-    die "better-sqlite3's native addon does not load under Node.js in $node_dir"
 
   mkdir -p "$install_dir/lib/node_modules"
   if [ -e "$target" ]; then mv "$target" "$tmp/previous-tuigram"; fi
@@ -367,7 +359,7 @@ main() {
         exit 0
         ;;
       -v | --version)
-        [ -n "${2-}" ] || die '--version needs a version, e.g. --version 1.3.0'
+        [ -n "${2-}" ] || die '--version needs a version, e.g. --version 1.12.0'
         requested=${2#v}
         shift 2
         ;;
