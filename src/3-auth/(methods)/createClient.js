@@ -12,7 +12,7 @@ const { proxyTransportFromUrl } = npm['@mtcute/node'];
   const options = {
     apiId: Number(apiId),
     apiHash,
-    storage: config.paths.session,
+    storage: self.openStorage(),
     logLevel: 0,
     // An album arrives as one update per picture; mtcute gathers them into one message group, at
     // the cost of up to this many ms of delay on albums only. 250 is mtcute's recommended value.

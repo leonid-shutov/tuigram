@@ -667,6 +667,8 @@ declare global {
     signIn: { ready: Promise<void> };
     /** A client on `config.credentials` as they stand at call time. */
     createClient(): TelegramClient;
+    /** The session file, as mtcute's storage. */
+    openStorage(): import('@mtcute/node').BaseSqliteStorage;
     /** Writes credentials.json (0600) and makes it the active key. */
     saveCredentials(credentials: { apiId: string; apiHash: string }): void;
     /** Whether Telegram did not accept the app key itself. */
@@ -1070,5 +1072,6 @@ declare global {
     const url: typeof _url;
     const assert: typeof _assert;
     const buffer: typeof _buffer;
+    const sqlite: typeof import('node:sqlite');
   }
 }

@@ -28,6 +28,12 @@
   its own pictures, not the other part's too.
 - Files and thumbnails download with one request each: Telegram's file size now goes with the
   download, so no extra requests ask for parts past the end.
+- The session is kept with Node.js's own SQLite, so nothing has to be compiled or downloaded by an
+  install script. The session file stays as it is: no new sign-in.
+
+### Fixed
+
+- tuigram starts when installed with npm 12, or with mise's defaults, which don't run install scripts.
 
 ## [1.11.0] - 2026-12-21
 

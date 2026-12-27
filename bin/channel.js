@@ -50,7 +50,7 @@ const npmPrefix = (rootDir) => {
 // install.sh npm-installs into a prefix of its own (~/.local/lib/tuigram) with a private Node, so
 // by path alone it is indistinguishable from npm's global layout -- its receipt is what tells them
 // apart. It matters: an npm upgrade would run whichever npm is on PATH, against whichever Node,
-// and better_sqlite3.node is ABI-bound to the Node that fetched it.
+// which may be older than tuigram needs.
 const INSTALLER = 'https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.sh';
 // install.ps1, its Windows twin, lays the install out the same way (<dir>\node_modules\tuigram
 // beside the receipt), so detection is the same; only the upgrade command differs.
@@ -98,7 +98,7 @@ const brewBinary = (rootDir) => {
 // On Windows `npm` is npm.cmd, a batch file only cmd.exe can start, and Node hands a shell its
 // args unquoted (DEP0190), so a prefix with a space in it would break. npm.cmd only runs
 // npm-cli.js, which Node's Windows builds keep next to node.exe -- running that directly needs no
-// shell, and it is the npm of the Node that runs tuigram, whose ABI better-sqlite3's addon needs.
+// shell, and it is the npm of the Node that runs tuigram.
 const npmCommand = () => {
   if (process.platform !== 'win32') return { cmd: 'npm', args: [] };
   const npmCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
@@ -113,10 +113,7 @@ const npmPlan = (rootDir, version) => {
   const prefix = npmPrefix(rootDir);
   if (prefix === null) return null;
   const npm = npmCommand();
-  // npm 11 only warns about install scripts missing from its allow-list, but is moving to skipping
-  // them -- and without better-sqlite3's, there is no addon and tuigram dies at its first login.
-  // Same flag as install.sh; an npm that predates it warns about an unknown option and goes on.
-  const args = ['install', '--global', `--prefix=${prefix}`, '--allow-scripts=better-sqlite3', `tuigram@${version}`];
+  const args = ['install', '--global', `--prefix=${prefix}`, `tuigram@${version}`];
   return {
     prefix,
     manualCommand: `npm i -g tuigram@${version}`,

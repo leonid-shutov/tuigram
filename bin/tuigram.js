@@ -82,7 +82,7 @@ const readUpgrade = (file) => {
 // The app has exited, so nothing holds its files; run the upgrade it asked for. No starting it
 // again afterwards: brew and mise install each version in its own folder (brew deletes the old
 // one), and the installer may switch Node -- this process would start a path that is gone, or
-// the new code on the old Node, whose ABI better_sqlite3.node no longer matches.
+// the new code on a Node older than it needs.
 /** @param {string} file @returns {number} */
 const runUpgrade = (file) => {
   const requested = readUpgrade(file);
