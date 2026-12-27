@@ -36,6 +36,7 @@
 - tuigram starts when installed with npm 12, or with mise's defaults, which don't run install scripts.
 - tuigram starts on Alpine and other musl systems, installed with npm.
 - With a Node.js older than it needs, tuigram says so instead of `bad option: --experimental-ffi`.
+- The installer names the package to install when Node.js can't run for lack of `libatomic`.
 
 ## [1.11.0] - 2026-12-21
 

@@ -14,8 +14,9 @@ with Vim-flavored navigation.
 curl -fsSL https://raw.githubusercontent.com/leonid-shutov/tuigram/master/install.sh | bash
 ```
 
-It needs nothing preinstalled: it brings its own Node.js into `~/.local/lib/tuigram` and puts
-`tuigram` in `~/.local/bin`. Open a new terminal afterwards. `tuigram upgrade` updates it;
+It brings its own Node.js into `~/.local/lib/tuigram` and puts `tuigram` in `~/.local/bin`. On a
+minimal Linux system Node.js may lack the `libatomic` library; the installer then names the package
+to install. Open a new terminal afterwards. `tuigram upgrade` updates it;
 `rm -rf ~/.local/lib/tuigram ~/.local/bin/tuigram` removes it.
 
 **Windows**, in PowerShell:

@@ -190,6 +190,31 @@ ensure_node() {
   mv "$tmp/$node_name" "$install_dir/$node_name"
 }
 
+# Whether the private Node runs at all, with what to do about it when it doesn't.
+check_node() {
+  local output package_manager
+  output=$("$install_dir/$node_name/bin/node" --version 2>&1) && return
+  case "$output" in
+    *libatomic.so.1*)
+      if command -v apt-get >/dev/null 2>&1; then
+        package_manager='sudo apt-get install libatomic1'
+      elif command -v dnf >/dev/null 2>&1; then
+        package_manager='sudo dnf install libatomic'
+      elif command -v zypper >/dev/null 2>&1; then
+        package_manager='sudo zypper install libatomic1'
+      elif command -v pacman >/dev/null 2>&1; then
+        package_manager='sudo pacman -S libatomic'
+      else
+        package_manager='(your package manager; the package is libatomic or libatomic1)'
+      fi
+      die "Node.js needs the libatomic library, which this system doesn't have. Install it, then run this again:
+  $package_manager"
+      ;;
+  esac
+  die "Node.js does not run on this system:
+  $output"
+}
+
 # npm-installs tuigram into a staging prefix with the private Node, checks it boots, then swaps it
 # in -- a failed install leaves the working one untouched.
 install_tuigram() {
@@ -392,6 +417,7 @@ main() {
 
   resolve_tuigram "${requested:-latest}"
   ensure_node
+  check_node
   install_tuigram
   write_launcher
   write_receipt
