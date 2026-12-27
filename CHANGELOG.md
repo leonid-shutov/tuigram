@@ -34,6 +34,7 @@
 ### Fixed
 
 - tuigram starts when installed with npm 12, or with mise's defaults, which don't run install scripts.
+- With a Node.js older than it needs, tuigram says so instead of `bad option: --experimental-ffi`.
 
 ## [1.11.0] - 2026-12-21
 

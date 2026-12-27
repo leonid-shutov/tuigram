@@ -102,6 +102,18 @@ const runUpgrade = (file) => {
   return status;
 };
 
+// An older Node refuses NODE_FLAGS with `bad option: --experimental-ffi`, which says nothing of why;
+// npm only warned about it. After the subcommands above, which run on any Node.
+const required = pkg.engines.node.replace(/^\D+/u, '');
+const [major, minor] = process.versions.node.split('.').map(Number);
+const [requiredMajor, requiredMinor] = required.split('.').map(Number);
+if (major < requiredMajor || (major === requiredMajor && minor < requiredMinor)) {
+  process.stderr.write(
+    `tuigram needs Node.js ${required} or newer, and this is ${process.versions.node} (${process.execPath})\n`,
+  );
+  process.exit(1);
+}
+
 // opentui talks to its Zig backend through node:ffi, which Node only exposes behind
 // --experimental-ffi. An installed `tuigram` cannot ask the user to type that, so re-exec
 // ourselves with it; RELAUNCH guards against a loop if the flag is ignored. (opentui's own
