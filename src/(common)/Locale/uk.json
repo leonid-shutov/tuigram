@@ -149,6 +149,8 @@
   "Could not load the reactions.": "Не вдалося завантажити реакції.",
   "Could not react to the message.": "Не вдалося відреагувати на повідомлення.",
   "Could not load older messages.": "Не вдалося завантажити старіші повідомлення.",
+  "Could not load newer messages.": "Не вдалося завантажити новіші повідомлення.",
+  "Could not load the message.": "Не вдалося завантажити повідомлення.",
   "Could not load the chat.": "Не вдалося завантажити чат.",
   "Could not load the news.": "Не вдалося завантажити новини.",
   "Open comments": "Відкрити коментарі",

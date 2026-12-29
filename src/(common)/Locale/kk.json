@@ -149,6 +149,8 @@
   "Could not load the reactions.": "Реакцияларды жүктеу мүмкін болмады.",
   "Could not react to the message.": "Хабарламаға реакция қалдыру мүмкін болмады.",
   "Could not load older messages.": "Ескі хабарламаларды жүктеу мүмкін болмады.",
+  "Could not load newer messages.": "Жаңарақ хабарламаларды жүктеу мүмкін болмады.",
+  "Could not load the message.": "Хабарламаны жүктеу мүмкін болмады.",
   "Could not load the chat.": "Чатты жүктеу мүмкін болмады.",
   "Could not load the news.": "Жаңалықтарды жүктеу мүмкін болмады.",
   "Open comments": "Пікірлерді ашу",

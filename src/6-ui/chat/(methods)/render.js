@@ -7,13 +7,9 @@
 // resized there can't move a view scrolled up, and sticky scroll keeps a view at the bottom pinned.
 // The divider and the day separators move between slots, so they go where they belong before the
 // bubbles gone are destroyed: one of their slots may still hold them, and they would go with it.
-/**
- * @param {readonly ChatMessage[]} messages
- * @param {ChatRuns} runs
- * @param {ReadonlySet<string>} marked
- * @param {import('../../../../types/domain').Place | null} place
- */
-const reconcile = (messages, { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount }, marked, place) => {
+/** @param {ChatView} chat */
+const reconcile = ({ place, messages, runs, marked }) => {
+  const { outboxUnreadFrom, inboxUnreadFrom, inboxUnreadCount } = runs;
   const previous = self.views;
   /** @type {BubbleView[]} */
   const views = new Array(messages.length);
@@ -72,16 +68,21 @@ const anchorFor = (messages) => {
   return null;
 };
 
-// A view at the bottom holds nothing: sticky scroll holds the bottom itself there, and a message
-// arriving must push the rest up to come into view.
+// A view at the bottom of a window that reached the newest message holds nothing: sticky scroll
+// holds the bottom itself there, and a message arriving must push the rest up to come into view. A
+// window drawn short of it grows by pages under the view instead, which sticky scroll would follow
+// down past the cursor (opentui's `anchor` wins over it) — the page that reaches the newest too.
 /** @type {ChatSection['render']} */
-(messages, runs, marked, place) => {
+(chat) => {
+  const { messages, runs, marked } = chat;
   const { selectedIndex } = self;
   self.outboxUnreadFrom = runs.outboxUnreadFrom;
   self.inboxUnreadFrom = runs.inboxUnreadFrom;
-  const anchor = ScrollBox.isAtBottom(self.scroll) ? null : anchorFor(messages);
-  if (anchor === null) reconcile(messages, runs, marked, place);
-  else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(messages, runs, marked, place));
+  const isFollowing = ScrollBox.isAtBottom(self.scroll) && !self.hasNewer;
+  self.hasNewer = chat.hasNewer;
+  const anchor = isFollowing ? null : anchorFor(messages);
+  if (anchor === null) reconcile(chat);
+  else ScrollBox.preserveScroll(self.scroll, anchor.box, () => reconcile(chat));
 
   // The message under the cursor went away (a failed send dropped, or a pending one swapped for
   // the server's copy under a new key): the cursor stays at its place, on whatever now fills it.

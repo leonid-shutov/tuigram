@@ -34,6 +34,9 @@ declare global {
     /** Fill a cached place, open or not, with its first page: its newest messages, the ones it opens
      * with, reaching back past its `unread` ones when Telegram gives that many at once. */
     loadFirstPage(place: Place, unread: number): Promise<void>;
+    /** Make a place about to be shown ready: its first page, under a spinner, unless cached, and then
+     * the thumbnails it was cached without. Reports a failure; answers whether it is ready. */
+    fill(place: Place, unread: number): Promise<boolean>;
     /** Fetch a page of a place, under a spinner; null when it failed, which it has reported as
      * `failure`. */
     fetchPage(place: Place, request: Omit<PageRequest, 'limit'>, failure: Locale.TextLabel): Promise<Page | null>;
@@ -53,6 +56,14 @@ declare global {
     preloadChats(): Promise<void>;
     /** Fetch the open place's next page of older messages, under a spinner; reports a failure. */
     loadOlder(): Promise<void>;
+    /** `loadOlder` the other way, for a window that stops short of the place's newest message. */
+    loadNewer(): Promise<void>;
+    /** Put the cursor on the open place's newest message, putting its newest messages back on screen
+     * first in place of a window far back. */
+    selectNewest(): Promise<void>;
+    /** Put the cursor on a message of `place`, by id, in the middle of the section: at once when it
+     * is held, or once the page around it has landed. Only the open place can be shown so far. */
+    goToMessage(place: Place, messageId: number): Promise<void>;
     /** Fetch a message's 320px thumbnail, if it has one, and push it into its bubble. */
     loadThumb(message: Message): void;
     /** Resolve the sender and text of what each message replies to, and push them into its bubble.

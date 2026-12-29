@@ -149,6 +149,8 @@
   "Could not load the reactions.": "Reakce se nepodařilo načíst.",
   "Could not react to the message.": "Na zprávu se nepodařilo reagovat.",
   "Could not load older messages.": "Starší zprávy se nepodařilo načíst.",
+  "Could not load newer messages.": "Novější zprávy se nepodařilo načíst.",
+  "Could not load the message.": "Zprávu se nepodařilo načíst.",
   "Could not load the chat.": "Chat se nepodařilo načíst.",
   "Could not load the news.": "Novinky se nepodařilo načíst.",
   "Open comments": "Otevřít komentáře",

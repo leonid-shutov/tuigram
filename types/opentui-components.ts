@@ -173,6 +173,8 @@ declare global {
     scrollToBottom(component: _opentui.ScrollBoxRenderable): void;
     /** Scroll `child` fully into view, top-pinned when it is as tall as the viewport. */
     reveal(component: _opentui.ScrollBoxRenderable, child: _opentui.Renderable): void;
+    /** Scroll `child` to the middle of the viewport, top-pinned when it is as tall as the viewport. */
+    center(component: _opentui.ScrollBoxRenderable, child: _opentui.Renderable): void;
   };
   const QRCode: ComponentFactory<QRCodeOptions, QRCodeRenderable>;
   const SearchList: ComponentFactory<_SearchListOptions, _SearchListRenderable>;

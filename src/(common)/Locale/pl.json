@@ -149,6 +149,8 @@
   "Could not load the reactions.": "Nie udało się wczytać reakcji.",
   "Could not react to the message.": "Nie udało się zareagować na wiadomość.",
   "Could not load older messages.": "Nie udało się wczytać starszych wiadomości.",
+  "Could not load newer messages.": "Nie udało się wczytać nowszych wiadomości.",
+  "Could not load the message.": "Nie udało się wczytać wiadomości.",
   "Could not load the chat.": "Nie udało się wczytać czatu.",
   "Could not load the news.": "Nie udało się wczytać aktualności.",
   "Open comments": "Otwórz komentarze",

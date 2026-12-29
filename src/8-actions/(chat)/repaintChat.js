@@ -14,5 +14,6 @@
     runs.inboxUnreadFrom = Message.inboxUnreadFrom(messages, after);
     runs.inboxUnreadCount = Math.max(count, Message.inboxUnreadCount(messages, after));
   }
-  ui.chat.render(messages, runs, store.chat.marked, place);
+  const hasNewer = store.chat.opened?.window.hasNewer ?? false;
+  ui.chat.render({ place, messages, runs, marked: store.chat.marked, hasNewer });
 };

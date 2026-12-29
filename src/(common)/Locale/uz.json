@@ -149,6 +149,8 @@
   "Could not load the reactions.": "Reaksiyalarni yuklab bo‘lmadi.",
   "Could not react to the message.": "Xabarga reaksiya bildirib bo‘lmadi.",
   "Could not load older messages.": "Avvalgi xabarlarni yuklab bo‘lmadi.",
+  "Could not load newer messages.": "Yangiroq xabarlarni yuklab bo‘lmadi.",
+  "Could not load the message.": "Xabarni yuklab bo‘lmadi.",
   "Could not load the chat.": "Chatni yuklab bo‘lmadi.",
   "Could not load the news.": "Yangiliklarni yuklab bo‘lmadi.",
   "Open comments": "Izohlarni ochish",

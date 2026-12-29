@@ -10,8 +10,9 @@ async ({ text, replyTo, attachment }) => {
   const pending = Message.pending(text, attachment === null ? [] : [Attachment.medium(attachment)], quoted);
   // Writing to the chat answers what was new in it, as in Telegram's own clients.
   store.chat.dismissInboxUnread();
+  // It goes among the newest messages, so a window far back gives way to them.
   store.chat.append(place, pending);
-  ui.chat.selectLast();
+  void actions.selectNewest();
 
   const answering = replyTo ?? Place.threadIdOf(place);
   const sent = await Result.fromPromise(

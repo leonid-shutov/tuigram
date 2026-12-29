@@ -149,6 +149,8 @@
   "Could not load the reactions.": "Tepkiler yüklenemedi.",
   "Could not react to the message.": "Mesaja tepki verilemedi.",
   "Could not load older messages.": "Eski mesajlar yüklenemedi.",
+  "Could not load newer messages.": "Daha yeni mesajlar yüklenemedi.",
+  "Could not load the message.": "Mesaj yüklenemedi.",
   "Could not load the chat.": "Sohbet yüklenemedi.",
   "Could not load the news.": "Haberler yüklenemedi.",
   "Open comments": "Yorumları aç",

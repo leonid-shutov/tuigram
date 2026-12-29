@@ -229,6 +229,17 @@ declare global {
    * counts `inboxUnreadCount`. */
   type ChatRuns = { outboxUnreadFrom: number; inboxUnreadFrom: number; inboxUnreadCount: number };
 
+  /** What the chat pane draws: the open place's window of `messages`, null and empty while nothing is
+   * open, with its `runs`, the messages `marked` by `Message.key`, and whether the window stops short
+   * of the place's newest message. */
+  type ChatView = {
+    place: Place | null;
+    messages: readonly ChatMessage[];
+    runs: ChatRuns;
+    marked: ReadonlySet<string>;
+    hasNewer: boolean;
+  };
+
   type ChatSection = Section & {
     /** The bordered pane around the messages. Its top border carries the label and the open chat's
      * name on the left and the partner's presence on the right; its bottom border the status, the
@@ -241,7 +252,8 @@ declare global {
     /** What the message commands act on: the marked messages, in order, or failing any the one
      * under the cursor; none with nothing there. */
     readonly selection: ChatMessage[];
-    on(event: 'reachTop', handler: () => void): void;
+    /** The cursor came near the oldest message drawn, or the newest. */
+    on(event: 'reachTop' | 'reachBottom', handler: () => void): void;
     /** Move the cursor, in messages. */
     down(count?: number): void;
     up(count?: number): void;
@@ -256,11 +268,10 @@ declare global {
     /** Leave the pane empty, saying no chat is open: no name, no status, no spinner. The bubbles
      * go with the repaint of the closed store. */
     close(): void;
-    /** Make the bubbles match the open chat or stream, `place`: one per message, in order, reusing
-     * each bubble whose id is still held, with the 🙈 bar and the unread divider where `runs` put
-     * them, and a heavier border on each message `marked` names by `Message.key`. `place` is null, and
-     * `messages` empty, while nothing is open. */
-    render(messages: readonly ChatMessage[], runs: ChatRuns, marked: ReadonlySet<string>, place: Place | null): void;
+    /** Make the bubbles match `chat`: one per message, in order, reusing each bubble whose id is
+     * still held, with the 🙈 bar and the unread divider where its runs put them, and a heavier
+     * border on each marked message. */
+    render(chat: ChatView): void;
     /** Put the place's glyph and name on the top border: a chat's emoji, or a stream's own. */
     paintName(place: Place, name: string): void;
     /** Draw who is typing on the top border, or failing that the partner's online/last-seen state;
@@ -269,6 +280,8 @@ declare global {
     selectLast(): void;
     /** Put the cursor on the message with this `Message.key`, or on the newest when it isn't there. */
     selectMessage(key: string): void;
+    /** Put the cursor on the message with this `Message.key`, in the middle of the section. */
+    showMessage(key: string): void;
     /** Where a chat opens: the cursor on the first unread message with the divider at the top of
      * the section, or, with nothing unread, on the newest. */
     resume(): void;
@@ -315,6 +328,9 @@ declare global {
       /** Where the run of new messages `render` last placed the divider above starts in `views`;
        * `views.length` for none. */
       inboxUnreadFrom: number;
+      /** Whether the window drawn stops short of the place's newest message, as `render` was last
+       * told. */
+      hasNewer: boolean;
       /** The rule across the section above the first new bubble, counting the new ones; out of the
        * scroll while there are none. */
       divider: _opentui.BoxRenderable;
@@ -333,8 +349,11 @@ declare global {
       readonly selectedIndex: number;
       /** Give every day one separator, on top of its earliest bubble's slot, and drop the rest. */
       redate(): void;
-      /** Put the cursor on the bubble at `index`, clamped, and bring it into view. */
-      selectAt(index: number): void;
+      /** Put the cursor on the bubble at `index`, clamped, and bring it into view: as `bring` does,
+       * `ScrollBox.reveal` unless given. */
+      selectAt(index: number, bring?: (scroll: _opentui.ScrollBoxRenderable, child: _opentui.Renderable) => void): void;
+      /** Ask for the next page at either end of the window the cursor is near. */
+      prefetch(): void;
       /** Draw the selected message's day and time on the bottom border; blank with no selection. */
       paintDate(): void;
       /** Derived, recomputed on every read: the TextRenderable under the cursor — the bubble's

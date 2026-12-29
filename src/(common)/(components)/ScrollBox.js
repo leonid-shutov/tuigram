@@ -64,4 +64,17 @@ Object.assign(Component(tui.ScrollBoxRenderable), {
       if (height >= viewport || top < component.scrollTop) component.scrollTop = top;
       else if (top + height > component.scrollTop + viewport) component.scrollTop = top + height - viewport;
     }),
+
+  // Where a message jumped to goes: with what came before and after it on screen. A write anywhere
+  // but the end latches sticky scroll off, as `reveal` does.
+  /**
+   * @param {import('@opentui/core').ScrollBoxRenderable} component
+   * @param {import('@opentui/core').Renderable} child
+   */
+  center: (component, child) =>
+    component.afterLayout(() => {
+      if (child.isDestroyed) return;
+      const room = component.viewport.height - child.height;
+      component.scrollTop = topOf(component, child) - Math.max(0, Math.floor(room / 2));
+    }),
 });

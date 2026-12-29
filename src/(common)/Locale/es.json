@@ -149,6 +149,8 @@
   "Could not load the reactions.": "No se pudieron cargar las reacciones.",
   "Could not react to the message.": "No se pudo reaccionar al mensaje.",
   "Could not load older messages.": "No se pudieron cargar los mensajes anteriores.",
+  "Could not load newer messages.": "No se pudieron cargar los mensajes más recientes.",
+  "Could not load the message.": "No se pudo cargar el mensaje.",
   "Could not load the chat.": "No se pudo cargar el chat.",
   "Could not load the news.": "No se pudieron cargar las noticias.",
   "Open comments": "Abrir comentarios",

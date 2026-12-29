@@ -149,6 +149,8 @@
   "Could not load the reactions.": "Не удалось загрузить реакции.",
   "Could not react to the message.": "Не удалось отреагировать на сообщение.",
   "Could not load older messages.": "Не удалось загрузить более ранние сообщения.",
+  "Could not load newer messages.": "Не удалось загрузить более новые сообщения.",
+  "Could not load the message.": "Не удалось загрузить сообщение.",
   "Could not load the chat.": "Не удалось загрузить чат.",
   "Could not load the news.": "Не удалось загрузить новости.",
   "Open comments": "Открыть комментарии",

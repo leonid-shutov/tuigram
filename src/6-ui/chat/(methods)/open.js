@@ -3,7 +3,8 @@
 /** @type {ChatSection['open']} */
 () => {
   self.readUpTo = 0;
-  self.render([], { outboxUnreadFrom: 0, inboxUnreadFrom: 0, inboxUnreadCount: 0 }, new Set(), null);
+  const runs = { outboxUnreadFrom: 0, inboxUnreadFrom: 0, inboxUnreadCount: 0 };
+  self.render({ place: null, messages: [], runs, marked: new Set(), hasNewer: false });
   self.spinner.stop();
   self.component.clearTitlePart('status');
   self.empty.visible = false;

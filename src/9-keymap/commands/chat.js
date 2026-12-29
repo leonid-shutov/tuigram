@@ -16,7 +16,7 @@ const SEEK_SECONDS = 5;
     pair: { with: 'chat.last', hint: 'Ends' },
     run: () => ui.chat.first(),
   },
-  'chat.last': { title: 'Newest message', hint: 'Newest', run: () => ui.chat.selectLast() },
+  'chat.last': { title: 'Newest message', hint: 'Newest', run: () => actions.selectNewest() },
   'chat.seekForward': {
     title: 'Skip 5 s forward',
     hint: false,
