@@ -1,22 +1,18 @@
-// A query line over the items that match it, best first. Knows nothing of what the items are or
-// what picking one means: the host drives the cursor and reads `selected`.
+// A query line over a list of items. Knows nothing of what the items are, how a query finds them or
+// what picking one means: the host answers each query with `show`, drives the cursor and reads
+// `selected`.
 Component(
   class SearchListRenderable extends tui.BoxRenderable {
-    /** @type {SearchListItem[]} */
-    items = [];
-
-    /**
-     * The query `list` was last ranked for; `null` forces the next `filter` to rank.
-     * @type {string | null}
-     */
+    /** The query the host was last asked for; null before the first. @type {string | null} */
     query = null;
 
     /**
      * @param {import('@opentui/core').RenderContext} ctx
      * @param {SearchListOptions} options
      */
-    constructor(ctx, { theme, placeholder = '', ...options }) {
+    constructor(ctx, { theme, onQuery, placeholder = '', ...options }) {
       super(ctx, { flexDirection: 'column', ...options });
+      this.onQuery = onQuery;
 
       this.input = new tui.TextareaRenderable(ctx, {
         width: '100%',
@@ -31,17 +27,17 @@ Component(
         cursorColor: theme.accent,
         cursorStyle: { blinking: true },
         // Still needed for edits that arrive without a key, such as a paste.
-        onContentChange: () => this.filter(),
+        onContentChange: () => this.ask(),
       });
 
       // opentui reports a content change from its native buffer a microtask after the key is
       // handled, by which time the frame that key scheduled can already have been painted: the list
       // drawn lagged one key behind, and clearing the field kept showing the last query's results
-      // until the next key. Filtering in the key's own handler puts the new list into that frame.
+      // until the next key. Asking in the key's own handler puts the new list into that frame.
       const handleKeyPress = this.input.handleKeyPress.bind(this.input);
       this.input.handleKeyPress = (/** @type {import('@opentui/core').KeyEvent} */ key) => {
         const handled = handleKeyPress(key);
-        if (handled) this.filter();
+        if (handled) this.ask();
         return handled;
       };
 
@@ -72,29 +68,26 @@ Component(
       return this.list.getSelectedOption()?.value ?? null;
     }
 
-    /** @param {SearchListItem[]} items */
-    setItems(items) {
-      this.items = items;
-      this.query = null;
-      // A second line only when some item has one to show.
-      this.list.showDescription = items.some((item) => item.description !== '');
-      this.filter();
+    /** @param {SearchListItem[]} items @param {number} index */
+    show(items, index) {
+      this.list.options = items;
+      if (items.length > 0) this.list.setSelectedIndex(Math.min(index, items.length - 1));
     }
 
-    reset() {
-      this.input.replaceText('');
-      this.input.setCursor(0, 0);
-      this.filter();
+    reset(query = '') {
+      this.input.replaceText(query);
+      this.input.setCursor(0, query.length);
+      this.query = null;
+      this.ask();
     }
 
     // Every key runs this twice — from its handler, then from the late content change — and the
     // second run must not move a cursor the user has stepped since.
-    filter() {
+    ask() {
       const query = this.input.plainText;
       if (query === this.query) return;
       this.query = query;
-      this.list.options = Fuzzy.rank(query, this.items);
-      if (this.list.options.length > 0) this.list.setSelectedIndex(0);
+      this.onQuery(query);
     }
 
     moveUp() {

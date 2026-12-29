@@ -9,24 +9,27 @@ type _SearchListItem = { name: string; description: string; value: unknown };
 
 type _SearchListOptions = _opentui.BoxOptions & {
   theme: ResolvedTheme;
+  /** Handed each new query, to answer with `show`. */
+  onQuery: (query: string) => void;
   placeholder?: string;
 };
 
-/** A query line over the items that match it, ranked by `Fuzzy.rank`. */
+/** A query line over the items the host shows for it. */
 interface _SearchListRenderable extends _opentui.BoxRenderable {
   input: _opentui.TextareaRenderable;
   list: _opentui.SelectRenderable;
-  items: SearchListItem[];
-  /** The query the list was last ranked for; `null` until the next `filter`. */
+  onQuery: (query: string) => void;
+  /** The query the host was last asked for; `null` before the first. */
   query: string | null;
   placeholder: string;
   /** The highlighted item's value, `null` when nothing matches. */
   readonly selected: unknown;
-  /** Swap what is searched, re-filtering against the current query. */
-  setItems(items: SearchListItem[]): void;
-  /** Clear the query and show every item. */
-  reset(): void;
-  filter(): void;
+  /** Show `items` as they are, the cursor on the one at `index`. */
+  show(items: SearchListItem[], index: number): void;
+  /** Put `query` in the line, empty by default, and ask the host for it. */
+  reset(query?: string): void;
+  /** Ask the host for the query in the line, if it is a new one. */
+  ask(): void;
   moveUp(): void;
   moveDown(): void;
   /** How many items the list shows at once. */

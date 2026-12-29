@@ -438,17 +438,53 @@ declare global {
    * shown. */
   type PickerItem<T = unknown> = { name: string; description: string; value: T; aliases?: string[] };
 
-  /** One use of the picker. The items are a snapshot taken at open — never a source of truth. */
+  /** One use of the picker: its `items`, a snapshot taken at open and never a source of truth, or
+   * what to `find` them with. */
   type PickerRequest<T = unknown> = {
     title: string;
     placeholder: string;
-    items: PickerItem<T>[];
     /** What the hint bar calls a pick; 'Open' when omitted. */
     pickHint?: string;
     onPick(value: T): void;
+  } & ({ items: PickerItem<T>[] } | { find: PickerFinder<T> });
+
+  /** Items too many to hold, found for each query a page at a time. The picker keeps the last
+   * search's results: a request with its `key` opens on them, the cursor where it was left. */
+  type PickerFinder<T = unknown, N = any> = {
+    key: string;
+    /** The page after the one that gave `next`, or the first for null; null when it failed, which
+     * it has reported. */
+    fetch(query: string, next: N | null): Promise<PickerPage<T, N> | null>;
   };
 
-  type PickerSelf = PickerSection & Emitting & { request: PickerRequest<any> | null };
+  /** `count` is how many were found in all; `next` names the page after this one, null after the
+   * last. */
+  type PickerPage<T = unknown, N = any> = { items: PickerItem<T>[]; count: number; next: N | null };
+
+  /** A finder's results so far, as of its last answer. `selected` is where the cursor was left. */
+  type PickerFound = { key: string; query: string; selected: number } & PickerPage;
+
+  type PickerSelf = PickerSection &
+    Emitting & {
+      request: PickerRequest<any> | null;
+      /** The open request's finder; null for one with items. */
+      readonly finder: PickerFinder | null;
+      /** The finder's results, or the last finder's while a request with items is open. */
+      found: PickerFound | null;
+      /** The pause after a key, before the query typed goes to the finder; kept while the finder
+       * looks, to tell the last search by: only its answer is shown. */
+      pause: ReturnType<typeof setTimeout> | undefined;
+      /** Whether a page past the last result is being fetched. */
+      fetching: boolean;
+      /** Show the request's items that match `query`, or what its finder finds for it, as kept or once
+       * found. */
+      find(query: string): void;
+      /** Fetch the page after the last result once the cursor nears it. */
+      fetchMore(): Promise<void>;
+      showFound(found: PickerFound): void;
+      /** Write `text` on the bottom border, or clear it with ''. */
+      paintStatus(text: string): void;
+    };
 
   // ── ui.choice ─────────────────────────────────────────────────────────────────────────
   /** A few options to read and pick between, with no query: the picker without its search. */
