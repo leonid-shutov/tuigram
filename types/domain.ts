@@ -178,6 +178,18 @@ export type Discussion = { chatId: number; threadId: number; inboxReadUpTo: numb
  * name it in their own `threadId`. `post` is the post itself, in its channel. */
 export type Thread = { kind: 'thread'; chatId: number; threadId: number; post: { chatId: number; id: number } };
 
+/** A stretch of a place's messages with none missing between them, oldest first. `hasOlder` and
+ * `hasNewer` say whether the place goes on past either end. */
+export type Span<M = Message | PendingMessage> = { messages: M[]; hasOlder: boolean; hasNewer: boolean };
+
+/** A span as one request brings it. One asked for from a held message has that message at its end. */
+export type Page = Span<Message>;
+
+/** Which page of a place to fetch, `limit` messages at most: its newest, the ones older or newer than
+ * a message already held, or the ones around a message by id, half on either side. One at most of
+ * `before`, `after` and `around`; a stream takes only `before`. */
+export type PageRequest = { limit: number; before?: Message; after?: Message; around?: number };
+
 /** Where a chat's unread messages began when it came into view, and how many Telegram counted:
  * what the unread divider marks. Messages from others past `after` are the unread ones. */
 export type InboxUnread = { after: number; count: number };

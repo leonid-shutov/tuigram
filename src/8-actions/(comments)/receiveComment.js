@@ -4,7 +4,6 @@
 (message) => {
   if (store.chat.isHeld(message)) return;
   store.chat.land(message);
-  actions.loadThumb(message);
-  actions.loadReplies([message]);
+  actions.loadDetails([message]);
   actions.readOpenChat();
 };

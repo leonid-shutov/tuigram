@@ -2,6 +2,6 @@
 (message) => {
   const key = Message.key(message);
   return [...self.timelines.values()].some(
-    ({ place, messages }) => Place.takes(place, message) && messages.some((held) => Message.key(held) === key),
+    ({ place, newest }) => Place.takes(place, message) && newest.messages.some((held) => Message.key(held) === key),
   );
 };

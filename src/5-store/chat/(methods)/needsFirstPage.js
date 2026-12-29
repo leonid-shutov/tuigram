@@ -1,2 +1,2 @@
 /** @type {ChatStoreSelf['needsFirstPage']} */
-(place) => self.timelineOf(place) !== null && self.oldest(place) === null;
+(place) => self.timelineOf(place) !== null && self.newest(place) === null;

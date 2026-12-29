@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- An album at the very start of a chat or a thread shows at its top; it never came before.
+
 ## [1.12.0] - 2026-12-27
 
 ### Added

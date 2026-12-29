@@ -90,6 +90,9 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
   let callCount = 0;
   // While set, a sent message gets no answer until it settles: `holdSends` keeps it pending.
   let sendsHeld = null;
+  // Methods whose answers, made when asked, reach the app only once the promise settles:
+  // `holdAnswers` keeps them in flight.
+  const answersHeld = new Map();
   let nextUserId = 100;
   let nextChannelId = 1000;
 
@@ -108,6 +111,15 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
       ? { _: 'inputPeerChannel', channelId: channels.get(chatId).id, accessHash: channels.get(chatId).accessHash }
       : { _: 'inputPeerUser', userId: chatId, accessHash: Long.fromNumber(chatId) };
   const historyOf = (chatId) => chats.get(chatId) ?? [];
+  // A page as Telegram cuts it from `messages`, oldest first: newest first, from the first message
+  // older than `offsetId` (the newest when it is 0), moved `addOffset` places toward the newest.
+  // Moved past the newest, the page starts there and comes back that much shorter.
+  const fromOffset = (messages, offsetId, addOffset, limit) => {
+    const newestFirst = messages.toReversed();
+    const older = offsetId === 0 ? 0 : newestFirst.findIndex(({ id }) => id < offsetId);
+    const start = (older === -1 ? newestFirst.length : older) + addOffset;
+    return newestFirst.slice(Math.max(0, start), Math.max(0, start + limit));
+  };
   const lastOf = (chatId) => historyOf(chatId).at(-1);
   const unreadIn = (chatId) =>
     historyOf(chatId).filter((message) => !message.out && message.id > (readUpTo.get(chatId) ?? 0)).length;
@@ -411,13 +423,11 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         users: allUsers(),
       };
     },
-    // Newest first, below `offsetId` when there is one, `limit` at a time.
-    'messages.getHistory': ({ peer, offsetId, limit }) => {
+    'messages.getHistory': ({ peer, offsetId, addOffset, limit }) => {
       const history = historyOf(getMarkedPeerId(peer));
-      const below = offsetId === 0 ? history : history.filter((message) => message.id < offsetId);
       return {
         _: 'messages.messages',
-        messages: below.toReversed().slice(0, limit),
+        messages: fromOffset(history, offsetId, addOffset, limit),
         chats: allChannels(),
         users: allUsers(),
       };
@@ -589,14 +599,13 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
       };
     },
     // Newest first, without the root, as Telegram answers.
-    'messages.getReplies': ({ peer, msgId, offsetId, limit }) => {
+    'messages.getReplies': ({ peer, msgId, offsetId, addOffset, limit }) => {
       const replies = repliesIn(getMarkedPeerId(peer), msgId);
-      const below = offsetId === 0 ? replies : replies.filter(({ id }) => id < offsetId);
       return {
         _: 'messages.channelMessages',
         pts: 1,
         count: replies.length,
-        messages: below.toReversed().slice(0, limit),
+        messages: fromOffset(replies, offsetId, addOffset, limit),
         topics: [],
         chats: allChannels(),
         users: allUsers(),
@@ -634,17 +643,20 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
   // Replaces the stub's own `call`, under which a method with no answer hangs instead of failing.
   client.call = async (request) => {
     callCount += 1;
-    calls.push(request._);
     // Answer on a later turn, as a real server does, or a paging loop starves every timer
     // (docs/MTCUTE_BUGS.md, `iterDialogs`).
     await new Promise(setImmediate);
+    // In the turn it is answered in: once a test sees a call here, what comes later isn't in the answer.
+    calls.push(request._);
     if (request._ === 'messages.sendMessage' || request._ === 'messages.sendMedia') await sendsHeld;
     if (callCount > MAX_CALLS) throw new Error(`fake Telegram: over ${MAX_CALLS} calls, last ${request._}`);
     if (!Object.hasOwn(answers, request._)) {
       unanswered.push(request._);
       throw new Error(`fake Telegram has no answer for ${request._}`);
     }
-    return answers[request._](request);
+    const answer = answers[request._](request);
+    await answersHeld.get(request._);
+    return answer;
   };
 
   return {
@@ -885,6 +897,17 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         ptsCount: 1,
       };
       client.onServerUpdate.emit(client.createStubUpdates({ updates: [update], peers: [channelId] }));
+    },
+
+    // Calls to `method` are answered as they come, but the answers reach the app only once the
+    // returned function is called: whatever changes meanwhile isn't in them.
+    holdAnswers: (method) => {
+      const { promise, resolve } = Promise.withResolvers();
+      answersHeld.set(method, promise);
+      return () => {
+        answersHeld.delete(method);
+        resolve();
+      };
     },
 
     // Sent messages get no answer, and so stay pending in the app, until the returned function is called.

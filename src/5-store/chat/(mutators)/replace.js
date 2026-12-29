@@ -6,7 +6,7 @@ Mutation(
   (chatId, message, replacedId = message.id) => {
     const key = Message.key({ chatId, id: replacedId });
     let isHeld = false;
-    for (const { messages } of self.timelines.values()) {
+    for (const { messages } of self.spans) {
       const index = messages.findIndex((cached) => Message.key(cached) === key);
       if (index === -1) continue;
       messages[index] = message;

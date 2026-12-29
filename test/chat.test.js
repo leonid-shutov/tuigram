@@ -152,6 +152,64 @@ describe('chat', () => {
     );
   });
 
+  // More arrives than a chat out of view keeps, so its oldest are cut before the page is in: the page
+  // ends where they began, and what is held no longer does.
+  it('has every message when many arrive while the chat is preloaded', async () => {
+    telegram = await createTelegram();
+    ann = await telegram.user({ firstName: 'Ann' });
+    const sent = Array.from({ length: 80 }, (_, i) => `message ${i + 1}`);
+    for (const text of sent.slice(0, 40)) telegram.message(ann, text);
+    telegram.read(ann);
+    const release = telegram.holdAnswers('messages.getHistory');
+    app = await boot({ telegram });
+    await app.waitFor(() => telegram.calls.includes('messages.getHistory'));
+    for (const text of sent.slice(40)) telegram.receive(ann, text);
+    await app.waitFor(() => app.sandbox.store.dialogs.find(ann).lastMessage.text === 'message 80');
+    release();
+    await sleep(50);
+    app.press('RETURN');
+    await app.waitFor(() => app.sandbox.store.chat.openChatId === ann);
+
+    const messages = () => app.sandbox.store.chat.messagesOf({ kind: 'chat', chatId: ann });
+    // Copied: an array of the app's own realm never equals one of the test's.
+    const held = () => Array.from(messages(), ({ text }) => text);
+    await app.waitFor(() => {
+      app.press('g');
+      app.press('g');
+      // To the very start, so no page is left on its way when the test ends.
+      return !app.sandbox.store.chat.opened.window.hasOlder;
+    });
+
+    assert.deepStrictEqual(held(), sent);
+  });
+
+  // The page that reaches the chat's start ends on the album, with nothing older to complete it.
+  it('shows the album a chat starts with', async () => {
+    telegram = await createTelegram();
+    ann = await telegram.user({ firstName: 'Ann' });
+    const bytes = Buffer.from('not decoded: images are off');
+    for (const caption of ['', 'where it began']) {
+      telegram.photo(ann, { bytes, thumb: bytes, width: 160, height: 120, caption, groupedId: 1 });
+    }
+    for (let i = 1; i <= 40; i++) telegram.message(ann, `message ${i}`);
+    telegram.read(ann);
+    app = await boot({ telegram, config: { imageProtocol: 'off' } });
+    await app.openFirstChat({ selected: 'message 40' });
+
+    const isAtTheTop = async () => {
+      const focused = await app.focused();
+      return focused !== null && focused.includes('where it began');
+    };
+    for (let presses = 0; presses < 10; presses++) {
+      if (await isAtTheTop()) break;
+      app.press('g');
+      app.press('g');
+      await sleep(10);
+    }
+
+    assert.ok(await isAtTheTop());
+  });
+
   describe('with messages taller than the chat, longer than a page', () => {
     const tall = (i) => [`post ${i}`, ...Array.from({ length: 40 }, (_, line) => `line ${line}`)].join('\n');
 

@@ -7,5 +7,8 @@ const MAX_PAGE = 100;
 /** @type {Actions['loadFirstPage']} */
 async (place, unread) => {
   const limit = Math.min(MAX_PAGE, Math.max(config.history.firstPageSize, unread + 1));
-  actions.landPage(place, await messenger.getPage(place, { limit }));
+  const timeline = store.chat.timelineOf(place);
+  if (timeline === null) return;
+  const page = await messenger.getPage(place, { limit });
+  actions.loadDetails(store.chat.extend(timeline, page));
 };

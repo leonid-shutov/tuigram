@@ -1,2 +1,2 @@
 /** @type {ChatStoreSelf['newest']} */
-(place) => self.messagesOf(place).findLast(Message.isConfirmed) ?? null;
+(place) => self.timelineOf(place)?.newest.messages.findLast(Message.isConfirmed) ?? null;

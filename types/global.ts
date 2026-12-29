@@ -32,6 +32,9 @@ import {
   Thread,
   Discussion,
   ListedPlace as _ListedPlace,
+  Page,
+  Span as _Span,
+  PageRequest,
 } from './domain';
 import { KeyedList as _KeyedList, LinkedList as _LinkedList } from './collections';
 import {
@@ -293,6 +296,11 @@ declare global {
   }
 
   type Stream = _Stream;
+  namespace Span {
+    /** Take into `span` what `other` has past either end of it, when no message can be missing between
+     * the two. Answers what it took, or null when there may be a gap. */
+    function join<M extends ChatMessage>(span: _Span, other: _Span<M>): M[] | null;
+  }
   namespace Stream {
     /** What each stream is called, in English. */
     const TITLES: Record<_Stream, Locale.TextLabel>;
@@ -690,9 +698,8 @@ declare global {
   type MessengerModule = {
     tg: TelegramClient;
     dispatcher: Dispatcher;
-    /** A page of a place's messages, newest first: the newest ones, or those below `before` (an album
-     * from below its oldest part). Telegram gives at most 100. Empty once nothing older is left. */
-    getPage(place: _Place, options: { limit: number; before?: Message }): Promise<Message[]>;
+    /** A page of a place's messages, as `request` names it. Telegram gives at most 100. */
+    getPage(place: _Place, request: PageRequest): Promise<Page>;
     /** Whether an error is a flood wait mtcute did not sleep through: one that holds every call of
      * its method until it runs out. */
     isFloodWait(error: unknown): boolean;
@@ -768,6 +775,10 @@ declare global {
     getLastMessage(chatId: number): Promise<Message | null>;
   };
 
+  /** Where a page starts in Telegram's newest-first list of a place: at the first message older than
+   * `id`, or the newest for 0, moved `addOffset` places toward the newest. */
+  type PageOffset = { id: number; addOffset: number };
+
   /** The mtcute→domain conversions, private to this section — everywhere else only ever sees the
    * already-converted `Message`/`Dialog`/`Presence`/`Media` that `MessengerModule`'s methods return. */
   type MessengerSelf = MessengerModule & {
@@ -775,17 +786,17 @@ declare global {
     watched: number | null;
     /** Whether a message is in a chat the account is in: the chat list's, which `onNewMessage` has. */
     isInChats(message: MtCuteMessage): boolean;
-    /** A raw answer's messages, newest first; fewer than `limit` makes the page the last one. */
-    toPage(
-      answer: { messages: tl.TypeMessage[]; users: tl.TypeUser[]; chats: tl.TypeChat[] },
-      limit: number,
-    ): Message[];
-    /** `getPage` for a post's comments, the post itself under the oldest page. */
-    getThreadPage(thread: Thread, before: Message | null, limit: number): Promise<Message[]>;
-    /** `getPage` for a chat. */
-    getHistoryPage(chatId: number, before: Message | null, limit: number): Promise<Message[]>;
-    /** `getPage` for News: the posts of every channel the account follows or moved to News. */
-    getFeedPage(before: Message | null, limit: number): Promise<Message[]>;
+    /** A raw answer's messages, newest first, as mtcute's own methods build them. */
+    fromAnswer(answer: { messages: tl.TypeMessage[]; users: tl.TypeUser[]; chats: tl.TypeChat[] }): MtCuteMessage[];
+    /** Telegram's messages of a chat from `offset`, newest first (see `getPage`). */
+    fetchHistory(chatId: number, offset: PageOffset, limit: number): Promise<MtCuteMessage[]>;
+    /** Telegram's messages of a thread from `offset`, newest first, never its root (see `getPage`). */
+    fetchReplies(thread: Thread, offset: PageOffset, limit: number): Promise<MtCuteMessage[]>;
+    /** News, newest first: the posts of every channel the account follows or moved to News, or those
+     * below `before`. */
+    fetchFeed(before: Message | null, limit: number): Promise<MtCuteMessage[]>;
+    /** The group's copy of the post a thread starts from, or null when it is gone. */
+    fetchRoot(thread: Thread): Promise<Message | null>;
     toMessage(message: MtCuteMessage): Message;
     /** One message from every Telegram message of an album: the captioned part's id and text,
      * every part's medium. */
@@ -793,9 +804,9 @@ declare global {
     /** `messages` as Telegram takes them for a forward or a delete: a batch per run of one chat's
      * messages, in order, with every part of an album. */
     batches(messages: readonly Message[]): { chatId: number; ids: number[] }[];
-    /** A page of Telegram's messages, newest first, as tuigram's: each album folded into one, the
-     * one the page ends on held back unless `isLastPage`. */
-    foldAlbums(messages: Iterable<MtCuteMessage>, isLastPage: boolean): Message[];
+    /** Telegram's messages, newest first, as tuigram's: each album folded into one. An album at an end
+     * `cut` names is held back: the page ran out of room there, and the album may go on past it. */
+    foldAlbums(messages: Iterable<MtCuteMessage>, cut: { newest: boolean; oldest: boolean }): Message[];
     deleteScopesOf(message: MtCuteMessage): DeleteScope[];
     /** Empty for none; `mine` is null throughout for a `min` set. */
     toReactions(reactions: MessageReactions | null): Reaction[];

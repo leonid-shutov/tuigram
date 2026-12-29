@@ -1,5 +1,5 @@
 import * as _opentui from '@opentui/core';
-import { InboxUnread, ListedPlace, Message, Place, Presence, Stream } from './domain';
+import { InboxUnread, ListedPlace, Message, Page, PageRequest, Place, Presence, Stream } from './domain';
 
 declare global {
   type SectionName = 'dialogs' | 'chat' | 'messagePrompt' | 'picker' | 'choice' | 'filePicker' | 'viewer';
@@ -34,9 +34,11 @@ declare global {
     /** Fill a cached place, open or not, with its first page: its newest messages, the ones it opens
      * with, reaching back past its `unread` ones when Telegram gives that many at once. */
     loadFirstPage(place: Place, unread: number): Promise<void>;
-    /** Put a fetched page, newest first, on top of the place's timeline, and load what its messages
-     * show: thumbnails and the messages they answer. */
-    landPage(place: Place, page: Message[]): void;
+    /** Fetch a page of a place, under a spinner; null when it failed, which it has reported as
+     * `failure`. */
+    fetchPage(place: Place, request: Omit<PageRequest, 'limit'>, failure: Locale.TextLabel): Promise<Page | null>;
+    /** Load what messages just landed show: thumbnails and the messages they answer. */
+    loadDetails(messages: Message[]): void;
     /** Show the selected post's comments over the place it is in, once Telegram says where they are;
      * reports a failure. No-op on a message with no comments to open. */
     openComments(): Promise<void>;

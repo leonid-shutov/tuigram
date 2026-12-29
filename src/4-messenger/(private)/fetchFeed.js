@@ -1,10 +1,9 @@
 const { Long, parseMarkedPeerId } = npm['@mtcute/node'];
 
 // Telegram's feed: the posts of every channel the account follows or moved to News, in one list,
-// newest first. mtcute has no method for it yet, so this is the raw call, its messages built the
-// way mtcute's own methods build theirs. A page below `before` starts at the position of its
-// oldest part; the feed is ordered by when posts went out, so the position carries the date too.
-/** @type {MessengerSelf['getFeedPage']} */
+// newest first. mtcute has no method for it yet, so this is the raw call. The feed is ordered by
+// when posts went out, not by id, so a page starts at a post's position, which carries its date.
+/** @type {MessengerSelf['fetchFeed']} */
 async (before, limit) => {
   /** @type {import('@mtcute/node').tl.TypeFeedPosition | undefined} */
   const offsetPosition =
@@ -27,5 +26,5 @@ async (before, limit) => {
   });
   // Only an answer to a `hash` is "not modified", and none is sent.
   if (feed._ === 'feed.feedMessagesNotModified') return [];
-  return self.toPage(feed, limit);
+  return self.fromAnswer(feed);
 };

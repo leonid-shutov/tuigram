@@ -6,5 +6,5 @@ async (messages, toChatId) => {
     const copies = await messenger.tg.forwardMessagesById({ fromChatId: chatId, toChatId, messages: ids });
     sent.push(...copies);
   }
-  return self.foldAlbums(sent, true);
+  return self.foldAlbums(sent, { newest: false, oldest: false });
 };

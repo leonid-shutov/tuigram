@@ -8,8 +8,7 @@
   // The message is what they were typing, as Telegram's own clients take it.
   if (message.sender.id !== null) store.peers.setTyping(message.chatId, message.sender.id, null);
   store.chat.land(message);
-  actions.loadThumb(message);
-  actions.loadReplies([message]);
+  actions.loadDetails([message]);
 
   actions.readOpenChat();
   const isSeen = store.chat.isInOpened(message) && store.window.focused;

@@ -1,6 +1,6 @@
 /** @type {TimelineMutator<ChatStoreSelf['append']>} */
-const append = ({ messages }, message) => {
-  messages.push(message);
+const append = ({ newest }, message) => {
+  newest.messages.push(message);
 };
 
 TimelineMutation(append);

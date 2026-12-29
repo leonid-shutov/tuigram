@@ -4,7 +4,6 @@
 
   const previewGone = ids.some((id) => store.dialogs.previews(chatId, id));
   if (previewGone) {
-    // A cached chat is whole at its newest end, so its newest cached message is the chat's.
     const cached = store.chat.newest({ kind: 'chat', chatId });
     if (cached !== null) {
       store.dialogs.setLast(chatId, cached);

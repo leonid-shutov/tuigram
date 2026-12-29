@@ -10,6 +10,8 @@ import {
   Place,
   ListedPlace,
   Stream,
+  Page,
+  Span,
 } from './domain';
 
 declare global {
@@ -141,10 +143,15 @@ declare global {
     readonly list: readonly Folder[];
   };
 
-  /** A place as store.chat caches it: its messages, oldest first and whole at the newest end (see
-   * store.chat). A chat's outbox read mark is its dialog's; its partner's presence is
-   * store.peers'. */
-  type Timeline = { place: Place; messages: ChatMessage[] };
+  /** A place as store.chat caches it (see store.chat). `newest` is the span that reaches its newest
+   * message: what arrives lands there. `window` is the span on screen: `newest` itself, or, once a
+   * message far back is asked for, the one around it, until it grows to meet `newest`. A chat's
+   * outbox read mark is its dialog's; its partner's presence is store.peers'. */
+  type Timeline = { place: Place; newest: Span; window: Span };
+
+  type SpanView = Readonly<Omit<Span, 'messages'>> & { readonly messages: readonly Readonly<ChatMessage>[] };
+  /** A timeline as the rest of the app sees it: read-only, and handed back to land a page in it. */
+  type TimelineView = { readonly place: Place; readonly newest: SpanView; readonly window: SpanView };
 
   /** A place being shown. `inboxUnread` is its unread divider: where its unread messages began when it
    * came into view, held for the whole visit however they get read meanwhile; null for no divider.
@@ -171,6 +178,8 @@ declare global {
     isVisited(place: Place): boolean;
     /** The cached timelines by `Place.key`, in order of caching: the first is the next to evict. */
     timelines: Map<string, Timeline>;
+    /** Every span held, of every timeline. */
+    readonly spans: Span[];
     /** The open place; null when nothing is open. */
     readonly place: Place | null;
     /** The open place's unread divider; null for none. */
@@ -182,12 +191,16 @@ declare global {
     /** The open place's timeline; null when nothing is open. */
     readonly opened: Timeline | null;
     timelineOf(place: Place): Timeline | null;
-    /** Drop a timeline's oldest messages beyond `config.history.firstPageSize`. */
+    /** Make the window one with the newest messages once the two have met. */
+    meet(timeline: Timeline): void;
+    /** Drop a timeline's oldest messages beyond `config.history.firstPageSize`, in a new timeline. */
     trim(timeline: Timeline): void;
+    /** Drop the marks of messages no longer held, in every visit. */
+    forgetMarks(): void;
     /** Drop the timelines cached longest ago beyond `config.history.maxCachedChats`, never a visited one. */
     evict(): void;
-    /** End the visit on screen, uncovering the one under it: a chat left is trimmed, anything else
-     * dropped. No-op with nothing open. */
+    /** End the visit on screen, uncovering the one under it: a chat left keeps its newest
+     * messages, trimmed, anything else is dropped. No-op with nothing open. */
     leave(): void;
     isOpen(place: Place): boolean;
     /** Whether `message` is already where it belongs when it arrives (see `Place.takes`). A post a
@@ -203,10 +216,12 @@ declare global {
     findPart(chatId: number, partId: number): Message | null;
     /** The chats the server's copy of any of `messageIds` is held from. */
     holding(messageIds: number[]): number[];
-    /** The messages held of the place, oldest first; none when it isn't cached. */
+    /** The messages in the place's window, oldest first; none when it isn't cached. */
     messagesOf(place: Place): ChatMessage[];
-    /** The place's oldest confirmed message — what older pages land above — or null when it has none. */
-    oldest(place: Place): Message | null;
+    /** The message in the place's window that `id` is a part of, or failing one the nearest older,
+     * where a message deleted would have been, or else the oldest. Null for an empty window. Ids
+     * order only one chat's messages, so not a stream's. */
+    findNearest(place: Place, id: number): Message | null;
     /** The place's newest confirmed message, or null when it has none. */
     newest(place: Place): Message | null;
     /** Whether the place is cached and nothing from the server has landed in it, so it needs its first
@@ -230,15 +245,21 @@ declare global {
     unmark(messages: readonly Message[]): void;
     /** Put a message of ours, still pending, at the place's newest end. */
     append(place: Place, message: ChatMessage): void;
-    /** Put a message that arrived in every timeline it belongs to and that doesn't have it yet. */
+    /** Put a message that arrived in every timeline it belongs to and that doesn't have it yet, at
+     * the newest end. */
     land(message: Message): void;
     /** Swap a pending message for the server's copy, or drop it when that copy is already there. */
     confirm(place: Place, tempId: number, message: Message): void;
     /** Take a pending message back out — the store half of undoing a failed send. */
     drop(place: Place, tempId: number): void;
-    /** Lay a page, oldest first, on top of the place's timeline: what comes before the first message
-     * already there. Answers what landed, or null when the place isn't cached. */
-    prepend(place: Place, older: Message[]): Message[] | null;
+    /** Lay a page in the timeline it was asked for, at an end of whichever of its spans it joins.
+     * Answers what landed: nothing when it joins neither, as there may be a gap between them. */
+    extend(timeline: Timeline, page: Page): Message[];
+    /** Put a page on screen: what is there takes it in when they join, and gives way to it when not.
+     * Answers what landed. */
+    show(timeline: Timeline, page: Page): Message[];
+    /** Put the newest messages back on screen, in place of a window far back. */
+    showNewest(timeline: Timeline): void;
     /** Swap a held message for the server's copy, wherever it's held; throws when nothing has it. The
      * copy replaces the message held under `id`, which is its own unless an album's caption moved to
      * another part. */
@@ -260,15 +281,26 @@ declare global {
     | 'timelines'
     | 'place'
     | 'inboxUnread'
-    | 'opened'
     | 'emitter'
     | 'emit'
+    | 'spans'
+    | 'opened'
     | 'timelineOf'
+    | 'extend'
+    | 'show'
+    | 'showNewest'
+    | 'meet'
     | 'trim'
+    | 'forgetMarks'
     | 'evict'
     | 'leave'
     | 'messagesOf'
   > & {
+    readonly opened: TimelineView | null;
+    timelineOf(place: Place): TimelineView | null;
+    extend(timeline: TimelineView, page: Page): Message[];
+    show(timeline: TimelineView, page: Page): Message[];
+    showNewest(timeline: TimelineView): void;
     messagesOf(place: Place): readonly Readonly<ChatMessage>[];
     readonly place: Readonly<Place> | null;
     readonly inboxUnread: Readonly<InboxUnread> | null;

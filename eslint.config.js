@@ -39,6 +39,7 @@ module.exports = [
         Dialog: true,
         Folder: true,
         Place: true,
+        Span: true,
         Stream: true,
         Fuzzy: true,
         Layout: true,

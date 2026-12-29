@@ -5,7 +5,8 @@ Mutation(
   /** @type {ChatStoreSelf['cache']} */
   (place) => {
     const key = Place.key(place);
-    const timeline = self.timelines.get(key) ?? { place, messages: [] };
+    const empty = { messages: [], hasOlder: true, hasNewer: false };
+    const timeline = self.timelines.get(key) ?? { place, newest: empty, window: empty };
     self.timelines.delete(key);
     self.timelines.set(key, timeline);
     self.evict();
