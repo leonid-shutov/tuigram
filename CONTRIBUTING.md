@@ -45,7 +45,7 @@ CI runs all four on every pull request:
 ```sh
 npm run fmt:check   # Prettier; `npm run fmt` fixes it
 npm run lint        # ESLint
-npm run types       # tsc over src/, via JSDoc
+npm run types       # tsc over src/ and backend/src/, via JSDoc
 npm test            # the integration tests
 ```
 

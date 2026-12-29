@@ -1,2 +1,2 @@
 const { Dispatcher } = npm['@mtcute/dispatcher'];
-Dispatcher.for(messenger.tg);
+Dispatcher.for(self.client);

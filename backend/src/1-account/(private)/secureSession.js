@@ -3,7 +3,7 @@
 // second call after sign-in catches -wal/-shm, which only appear once the db is written to.
 const SESSION_SUFFIXES = ['', '-wal', '-shm'];
 
-/** @type {AuthSelf['secureSession']} */
+/** @type {AccountSelf['secureSession']} */
 () => {
   const opened = Result.from(() => node.fs.openSync(config.paths.session, 'a', 0o600));
   if (opened.ok) node.fs.closeSync(opened.unwrap());

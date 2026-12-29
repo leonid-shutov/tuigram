@@ -1,1 +1,1 @@
-if (config.cli.command === 'logout' && !node.fs.existsSync(config.paths.session)) Crash.exit('not signed in', 0);
+if (config.cli.command === 'logout' && !node.fs.existsSync(config.paths.session)) self.leave('not signed in', 0);

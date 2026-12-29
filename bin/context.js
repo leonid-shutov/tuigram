@@ -1,5 +1,6 @@
 'use strict';
 
+const { createBackend } = require('../backend');
 const channel = require('./channel');
 const pkg = require('../package.json');
 
@@ -31,6 +32,7 @@ const createContext = async ({ world, console, process, crashReport }) => {
     world,
     tui,
     Keymap,
+    createBackend,
     AbortController,
     Channel: channel,
     packageVersion: pkg.version,

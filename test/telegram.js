@@ -22,6 +22,7 @@ const REACTIONS = [
   ['👏', 'Clapping Hands'],
 ];
 const MAX_CALLS = 2000;
+const LOGIN_CODE = '12345';
 
 const peerUser = (userId) => ({ _: 'peerUser', userId });
 const tlUser = ({ id, firstName, lastName, self = false, status }) => ({
@@ -49,8 +50,9 @@ const tlChannel = ({ id, title, date, news }) => ({
 });
 
 /** A fake Telegram account, faked at the wire under the real client (docs/TESTING.md). `name` is
- * the account's own, which its Saved Messages chat shows. */
-const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
+ * the account's own, which its Saved Messages chat shows. `signedIn: false` leaves the app to sign
+ * in; `password` is the account's two-step verification, asked for then. */
+const createTelegram = async ({ premium = false, name = 'Me', signedIn = true, password = null } = {}) => {
   const { StubTelegramClient } = await import(STUB);
   const { imageInfo } = await import('@opentui/core');
   // Each option overrides a stub default that breaks on Node or drops updates (docs/MTCUTE_BUGS.md).
@@ -95,10 +97,20 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
   const answersHeld = new Map();
   let nextUserId = 100;
   let nextChannelId = 1000;
+  // Whether Telegram takes the app's session, and whether the QR code was scanned and approved.
+  let isSignedIn = signedIn;
+  let isScanned = false;
+  // The app keys Telegram does not accept, by api_id, and the one the app's last client came with.
+  const refusedKeys = new Set();
+  let keyInUse = null;
 
   // Signed in, or mtcute drops every update (docs/MTCUTE_BUGS.md).
   await client.prepare();
-  await client.storage.self.store({ userId: SELF_ID, isBot: false, isPremium: premium, usernames: [] });
+  if (signedIn) {
+    await client.storage.self.store({ userId: SELF_ID, isBot: false, isPremium: premium, usernames: [] });
+  }
+  // The proof of a password mtcute sends is a computation on it (SRP): here, the password itself.
+  client.computeSrpParams = async (_request, attempted) => ({ _: 'inputCheckPasswordSRP', attempted });
   // Known to the stub too, so an update about the account's own message can name its sender.
   await client.registerPeers(self);
 
@@ -363,9 +375,48 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     folderId: archived.has(chatId) ? 1 : 0,
   });
 
+  // A code or a QR code was right: with two-step verification on, the password is still to come.
+  const passFirstStep = () => {
+    if (password !== null) throw new tl.RpcError(401, 'SESSION_PASSWORD_NEEDED');
+    isSignedIn = true;
+    return { _: 'auth.authorization', user: self };
+  };
+
   const answers = {
     'users.getUsers': ({ id }) =>
-      id.map((input) => (input._ === 'inputUserSelf' ? self : users.get(input.userId))).filter(Boolean),
+      id
+        .map((input) => {
+          if (input._ !== 'inputUserSelf') return users.get(input.userId);
+          if (!isSignedIn) throw new tl.RpcError(401, 'AUTH_KEY_UNREGISTERED');
+          return self;
+        })
+        .filter(Boolean),
+    // The QR code to scan, or once `scanQr` has, the end of the sign-in.
+    'auth.exportLoginToken': () => {
+      if (isScanned) return { _: 'auth.loginTokenSuccess', authorization: passFirstStep() };
+      return { _: 'auth.loginToken', expires: Math.floor(Date.now() / 1000) + 30, token: new Uint8Array([1, 2, 3]) };
+    },
+    'auth.sendCode': () => ({
+      _: 'auth.sentCode',
+      type: { _: 'auth.sentCodeTypeApp', length: LOGIN_CODE.length },
+      phoneCodeHash: 'hash',
+    }),
+    'auth.signIn': ({ phoneCode }) => {
+      if (phoneCode !== LOGIN_CODE) throw new tl.RpcError(400, 'PHONE_CODE_INVALID');
+      return passFirstStep();
+    },
+    'account.getPassword': () => ({ _: 'account.password', hasPassword: true }),
+    'auth.checkPassword': ({ password: { attempted } }) => {
+      if (attempted !== password) throw new tl.RpcError(400, 'PASSWORD_HASH_INVALID');
+      isSignedIn = true;
+      return { _: 'auth.authorization', user: self };
+    },
+    'auth.logOut': async () => {
+      // As any call to the real Telegram does; mtcute's own part of signing out needs it.
+      await client.connect();
+      isSignedIn = false;
+      return { _: 'auth.loggedOut' };
+    },
     'updates.getState': () => ({
       _: 'updates.state',
       pts: 0,
@@ -665,6 +716,7 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     calls.push(request._);
     if (request._ === 'messages.sendMessage' || request._ === 'messages.sendMedia') await sendsHeld;
     if (callCount > MAX_CALLS) throw new Error(`fake Telegram: over ${MAX_CALLS} calls, last ${request._}`);
+    if (refusedKeys.has(keyInUse)) throw new tl.RpcError(400, 'API_ID_INVALID');
     if (!Object.hasOwn(answers, request._)) {
       unanswered.push(request._);
       throw new Error(`fake Telegram has no answer for ${request._}`);
@@ -678,14 +730,38 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
     /** The stub mtcute's `TelegramClient` runs on. */
     client,
     /** The world's `telegram.Client`: mtcute on this fake. src/ passes it the options for a real
-     * connection (key, session file, proxy), which it needs none of. */
+     * connection (key, session file, proxy); it looks only at whose key it is. */
     Client: class extends TelegramClient {
-      constructor() {
+      constructor({ apiId }) {
         super({ client });
+        keyInUse = apiId;
+      }
+
+      // The stub is every client's connection here, and the app makes a new client after a refused
+      // key: that one goes quiet, as if closed, and the stub stays up.
+      destroy() {
+        if (!refusedKeys.has(keyInUse)) return super.destroy();
+        this.onUpdate.clear();
+        this.onRawUpdate.clear();
+        return Promise.resolve();
       }
     },
     unanswered,
     calls,
+    /** The code Telegram sends to sign in with. */
+    loginCode: LOGIN_CODE,
+    /** Whether Telegram takes the app's session. */
+    isSignedIn: () => isSignedIn,
+    // Telegram does not accept the app key with this api_id.
+    refuseKey: (apiId) => void refusedKeys.add(apiId),
+    // The session is ended from another device: the app still has it, Telegram no longer takes it.
+    revoke: () => void (isSignedIn = false),
+    // The QR code the app shows is scanned and approved on another device.
+    scanQr: () => {
+      isScanned = true;
+      const update = { _: 'updateLoginToken' };
+      client.onServerUpdate.emit({ _: 'updateShort', update, date: client.getNextDate() });
+    },
     /** The account's own id: a message's `from` in a group, when the account sent it. */
     self: SELF_ID,
 

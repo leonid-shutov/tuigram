@@ -38,5 +38,5 @@ class Driver extends BaseSqliteStorageDriver {
 // mtcute's own storage is better-sqlite3, a native addon its install script downloads, and npm 12
 // and mise don't run install scripts unless told to: tuigram installed fine and died at its first
 // start. Node's built-in sqlite has nothing to install, and the file is the same either way.
-/** @type {AuthSelf['openStorage']} */
+/** @type {AccountSelf['openStorage']} */
 () => new BaseSqliteStorage(new Driver());

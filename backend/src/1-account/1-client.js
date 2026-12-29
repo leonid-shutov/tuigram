@@ -1,3 +1,3 @@
-auth.secureSession();
+self.secureSession();
 
 self.createClient();

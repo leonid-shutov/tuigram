@@ -2,18 +2,51 @@
 
 const init = require('eslint-config-metarhia');
 
+// For the files uncommonjs loads, each one an expression.
+const TREE_RULES = {
+  strict: 'off',
+  'max-len': ['error', { code: 120, ignoreUrls: true }],
+  'no-nested-ternary': 'off',
+  camelcase: 'off',
+  'new-cap': 'off',
+  curly: 'off',
+};
+
 module.exports = [
   ...init,
   {
-    files: ['src/**/*.js'],
-    rules: {
-      strict: 'off',
-      'max-len': ['error', { code: 120, ignoreUrls: true }],
-      'no-nested-ternary': 'off',
-      camelcase: 'off',
-      'new-cap': 'off',
-      curly: 'off',
+    // All the backend sees: a global of the frontend's is an error.
+    files: ['backend/src/**/*.js'],
+    rules: TREE_RULES,
+    languageOptions: {
+      sourceType: 'module',
+      globals: {
+        // uncommonjs
+        node: true,
+        npm: true,
+        self: true,
+
+        // common
+        Obj: true,
+        Result: true,
+        Cache: true,
+        Folder: true,
+        Link: true,
+
+        // what createBackend passes in
+        world: true,
+        config: true,
+        AbortController: true,
+
+        // the backend
+        account: true,
+        messenger: true,
+      },
     },
+  },
+  {
+    files: ['src/**/*.js'],
+    rules: TREE_RULES,
     languageOptions: {
       sourceType: 'module',
       globals: {
@@ -25,7 +58,6 @@ module.exports = [
 
         // common
         Arr: true,
-        Obj: true,
         Rate: true,
         Random: true,
         OS: true,
@@ -115,6 +147,7 @@ module.exports = [
         Binding: true,
 
         // application
+        createBackend: true,
         config: true,
         tui: true,
         Keymap: true,
@@ -140,7 +173,7 @@ module.exports = [
   },
   {
     // Plain CommonJS outside src/; prettier formats the repo at 120.
-    files: ['{bin,demo,scripts,test}/**/*.js'],
+    files: ['{bin,demo,scripts,test}/**/*.js', 'backend/*.js'],
     rules: {
       'max-len': ['error', { code: 120, ignoreUrls: true }],
     },

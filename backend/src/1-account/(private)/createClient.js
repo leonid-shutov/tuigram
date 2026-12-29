@@ -1,12 +1,8 @@
 const { proxyTransportFromUrl } = npm['@mtcute/node'];
 
-// Reads config.credentials at call time: the `signIn` step builds a second client from the key the
-// user enters when Telegram refuses the shipped one.
-/** @type {AuthSelf['createClient']} */
+/** @type {AccountSelf['createClient']} */
 () => {
-  // The `credentials` step blocks on the form until both are set, so they exist by the time this runs.
-  // eslint-disable-next-line no-extra-parens -- JSDoc type-assertion cast, not redundant
-  const { apiId, apiHash } = /** @type {{ apiId: string, apiHash: string }} */ (config.credentials);
+  const { apiId, apiHash } = config.credentials;
 
   /** @type {import('@mtcute/node').TelegramClientOptions} */
   const options = {

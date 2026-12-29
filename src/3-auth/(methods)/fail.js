@@ -18,4 +18,4 @@ Check them at https://my.telegram.org.`;
 };
 
 /** @type {AuthSelf['fail']} */
-(error) => Crash.exit(explain(error), 1);
+(error) => self.leave(explain(error), 1);

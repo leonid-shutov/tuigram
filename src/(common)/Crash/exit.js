@@ -23,10 +23,10 @@ let exiting = false;
     closing.push(Result.fromPromise(screen.renderer.closed));
   }
 
-  // auth.client only exists from auth's `client` step on — `logout` with no session file
+  // auth.backend only exists from auth's `backend` step on — `logout` with no session file
   // (the `notSignedIn` step) exits before that.
-  if (typeof auth !== 'undefined' && auth.client !== undefined) {
-    closing.push(Result.fromPromise(auth.client.destroy()));
+  if (typeof auth !== 'undefined' && auth.backend !== undefined) {
+    closing.push(Result.fromPromise(auth.backend.account.close()));
   }
   Promise.all(closing).then(done);
 };

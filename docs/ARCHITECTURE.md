@@ -14,7 +14,7 @@ of the tree is the wiring. This page is what you need to know before touching `s
 3. `bin/context.js` builds the sandbox from the world, plus opentui (`tui`), the keymap and a
    few constants.
 4. `uncommonjs.loadTree(context, { rootDir })` loads `src/` into that sandbox, and
-   `src/start.js` runs last.
+   `src/start.js` runs last. On the way, `3-auth` loads the [backend](#the-backend), a second tree.
 
 The tests build the same sandbox from a test world instead (`test/world.js`: a headless renderer
 and a fake Telegram), so the code under `src/` cannot tell the two apart. See
@@ -74,8 +74,8 @@ call any other at runtime; the order matters only for code that runs while the t
 | ------------------ | ------------------------------------------------------------------------------------------ |
 | `1-config`         | paths, credentials, `config.json` and its schema, themes                                   |
 | `2-screen`         | the renderer and the app's frame                                                           |
-| `3-auth`           | the Telegram client and signing in (QR, phone and code, 2FA)                               |
-| `4-messenger`      | everything that talks to Telegram, wrapped around mtcute                                   |
+| `3-auth`           | creates the backend; the screens signing in asks on (QR, phone and code, 2FA)              |
+| `4-messenger`      | the backend's `messenger`, under the name the layers above call it by                      |
 | `5-store`          | app state — dialogs, the open chat, folders, peers — each store emitting `change`          |
 | `6-ui`             | the panes and pickers, built on opentui; they draw what they're given and emit events      |
 | `7-navigation`     | which pane has focus                                                                       |
@@ -93,10 +93,28 @@ Actions are grouped by feature (`(chat)`, `(media)`, `(messages)`, …); the gro
 organize them, so a key stays `actions.openChat`. An action that calls actions from two or more
 other groups (`enter`, `closeChat`, `openSelected`, `receiveMessage`) stays at the top of `8-actions`.
 
+## The backend
+
+`backend/` is everything that talks to Telegram, wrapped around mtcute: it knows nothing of the
+terminal, so that another program could use it too. `backend/index.js` loads `backend/src/` with a
+`loadTree` of its own, into a sandbox that has only what `createBackend` was given. `ui`, `Crash`,
+`Locale` and the rest of tuigram's globals don't exist in there; the rules for files are the same.
+
+| Module        | Job                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `1-account`   | mtcute's client, the session file, signing in and out                               |
+| `2-messenger` | what is asked of Telegram and what it pushes, turned from mtcute's into the model's |
+
+What tuigram may use is typed in `backend/types/backend.ts`, and the model (`Message`, `Dialog`, …) in
+`backend/types/domain.ts`. So a new call to Telegram is a file in `backend/src/2-messenger/` and a
+signature in `Messenger`. Signing in calls back to `auth.prompts` for whatever it has to ask, and what
+a failure means for the app is decided in `3-auth`. Why it is split this way:
+[ADR 0003](decisions/0003-backend-as-a-tree-of-its-own.md).
+
 ## Types
 
 `tsc` type-checks every file under `src/` (`checkJs` in `tsconfig.json`, so no `// @ts-check`
-is needed). The globals are declared in `types/*.ts`; a file states its own type with a JSDoc tag
+is needed), and under `backend/src/` with globals of its own (`backend/tsconfig.json`). The globals are declared in `types/*.ts`; a file states its own type with a JSDoc tag
 on its export, as `openChat.js` does above. Adding an action, a store method or a ui method means
 adding its signature to `types/` too. `npm run types` checks it.
 

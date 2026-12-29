@@ -30,6 +30,7 @@
   },
   "files": [
     "app-key.json",
+    "backend",
     "bin",
     "src",
     "types",
@@ -46,7 +47,7 @@
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check .",
     "lint": "eslint .",
-    "types": "tsc -p tsconfig.json",
+    "types": "tsc -p tsconfig.json && tsc -p backend/tsconfig.json",
     "test": "node --experimental-ffi --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\"",
     "prepublishOnly": "npm run lint && npm run types && npm test"
   },

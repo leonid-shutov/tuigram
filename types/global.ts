@@ -1,19 +1,19 @@
 import * as _opentui from '@opentui/core';
-import {
-  TelegramClient,
-  Message as MtCuteMessage,
-  MessageEntity as MtCuteMessageEntity,
-  Dialog as MtCuteDialog,
-  User as MtCuteUser,
-  MessageReactions,
-  UserStatusUpdate,
-  tl,
-} from '@mtcute/node';
-import { Dispatcher } from '@mtcute/dispatcher';
+import type { TelegramClient } from '@mtcute/node';
+import type {
+  Backend,
+  CreateBackend,
+  Credentials,
+  Messenger,
+  SignInPrompts,
+  DeleteEvent as _DeleteEvent,
+  HistoryReadEvent as _HistoryReadEvent,
+  ReactionsEvent as _ReactionsEvent,
+  TypingEvent as _TypingEvent,
+} from '../backend/types/backend';
 import {
   Message,
   DeleteScope as _DeleteScope,
-  Entity,
   Dialog as _Dialog,
   Folder as _Folder,
   FileMedia as _FileMedia,
@@ -22,19 +22,12 @@ import {
   ImageMedia,
   Media,
   PendingMessage,
-  Presence,
   Reaction,
-  ReactionRules,
-  TypingStatus,
   InboxUnread,
   Place as _Place,
   Stream as _Stream,
-  Thread,
-  Discussion,
   ListedPlace as _ListedPlace,
-  Page,
   Span as _Span,
-  PageRequest,
 } from './domain';
 import { KeyedList as _KeyedList, LinkedList as _LinkedList } from './collections';
 import {
@@ -84,8 +77,6 @@ declare global {
   /** Every dependency in package.json, keyed by package name. Named ones are typed. */
   const npm: Record<string, any> & {
     '@opentui/qrcode': typeof import('@opentui/qrcode');
-    '@mtcute/node': typeof import('@mtcute/node');
-    '@mtcute/dispatcher': typeof import('@mtcute/dispatcher');
     '@opentui/keymap': typeof import('@opentui/keymap');
     metautil: typeof import('metautil');
     'string-width': typeof import('string-width').default;
@@ -402,10 +393,6 @@ declare global {
     function keyBy<T, K extends keyof T>(key: K, items: readonly T[]): Map<T[K], T>;
   }
 
-  namespace Obj {
-    function pick<T extends object, K extends keyof T>(obj: T, keys: K[]): Pick<T, K>;
-  }
-
   namespace OS {
     const notify: (title: string, body?: string) => void;
     /** Hand a file to the OS's default handler, in its own process. */
@@ -670,165 +657,30 @@ declare global {
   };
 
   type AuthModule = {
-    client: TelegramClient;
+    /** Telegram, on the stored session and the app key in `config.credentials`. */
+    backend: Backend;
     ui: AuthUiModule;
-    fail(error: unknown): void;
-    secureSession(): void;
+    fail(error: unknown): Promise<never>;
     /** Settles once Telegram has accepted the session; never, when it did not and the app restarts. */
     signIn: { ready: Promise<void> };
-    /** A client on `config.credentials` as they stand at call time. */
-    createClient(): TelegramClient;
-    /** The session file, as mtcute's storage. */
-    openStorage(): import('@mtcute/node').BaseSqliteStorage;
     /** Writes credentials.json (0600) and makes it the active key. */
-    saveCredentials(credentials: { apiId: string; apiHash: string }): void;
-    /** Whether Telegram did not accept the app key itself. */
-    keyRejected(error: unknown): boolean;
+    saveCredentials(credentials: Credentials): void;
   };
 
-  type AuthSelf = Omit<AuthModule, 'ui'> & { ui: AuthUiSelf };
+  type AuthSelf = Omit<AuthModule, 'ui'> & {
+    ui: AuthUiSelf;
+    /** What signing in asks, on the screens of `ui`. */
+    prompts: SignInPrompts;
+    /** `Crash.exit`, and a promise that never settles for a load step to end on: `Crash.exit`
+     * returns before the process goes down, and the tree would go on loading meanwhile. */
+    leave(message: string | null, code: number): Promise<never>;
+  };
 
   // ── messenger ─────────────────────────────────────────────────────────────────────────
-  type DeleteEvent = { channelId: number | null; messageIds: number[] };
-  type HistoryReadEvent = { chatId: number; isOutbox: boolean; maxReadId: number; unreadCount: number };
-  /** A message's whole current reaction set; `messageId` may be any part of an album. */
-  type ReactionsEvent = { chatId: number; messageId: number; reactions: Reaction[] };
-
-  /** A user started or stopped doing something toward a message in a chat; `status` null when they
-   * stopped. In a private chat `chatId` is the user's. */
-  type TypingEvent = { chatId: number; userId: number; status: TypingStatus | null };
-
-  type MessengerModule = {
-    tg: TelegramClient;
-    dispatcher: Dispatcher;
-    /** A page of a place's messages, as `request` names it. Telegram gives at most 100. */
-    getPage(place: _Place, request: PageRequest): Promise<Page>;
-    /** A chat's or a thread's messages that match `query`, newest first: `limit` of them, older than
-     * the message `below` (from the newest when null), and how many match in all. An album's
-     * match is its captioned part alone, unfolded. */
-    searchMessages(
-      place: Exclude<_Place, { kind: 'stream' }>,
-      query: string,
-      request: { limit: number; below: number | null },
-    ): Promise<{ messages: Message[]; count: number }>;
-    /** Whether an error is a flood wait mtcute did not sleep through: one that holds every call of
-     * its method until it runs out. */
-    isFloodWait(error: unknown): boolean;
-    /** Whether an error is Telegram refusing something only Premium accounts get, as News. */
-    isPremiumRequired(error: unknown): boolean;
-    /** Whether an error is Telegram refusing a message from a non-member, in a group that only takes
-     * its members' messages. */
-    isMembersOnly(error: unknown): boolean;
-    /** The messages behind `ids`, in their order; null for one that is gone. Albums stay unfolded. */
-    getMessages(chatId: number, ids: number[]): Promise<(Message | null)[]>;
-    /** Path to the larger thumbnail (800px box, falling back to 320px) behind a file id, on
-     * disk, or null if it could not be fetched. Cached in memory and on disk under `key`, the
-     * thumbnail's stable id. */
-    downloadThumb(fileId: string, key: string, fileSize: number | null): Promise<string | null>;
-    /** The bytes of the full medium behind a file id. Not cached — see the method's note. */
-    downloadMedia(fileId: string, fileSize: number | null): Promise<Uint8Array>;
-    /** Edit a message's text. For an album the answer carries only the edited part's medium. */
-    editMessage(chatId: number, messageId: number, text: string): Promise<Message>;
-    /** The chat partner's current online/last-seen state, or `null` for a bot or a peer that's gone. */
-    getPresence(chatId: number): Promise<Presence | null>;
-    /** The dialog list, main or archive, a page per request to Telegram: each chat once, newest first. */
-    iterDialogPages(options?: { archived?: boolean }): AsyncGenerator<Dialog[]>;
-    /** The account's folders in the user's order, "All chats" among them. */
-    getFolders(): Promise<Folder[]>;
-    /** Telegram changed a folder, added or removed one, or reordered them. */
-    onFoldersChange(handler: () => void): void;
-    onHistoryRead(handler: (event: HistoryReadEvent) => void): void;
-    /** A new message in a chat the account is in. */
-    onNewMessage(handler: (message: Message) => void): void;
-    /** A new message in a group the account isn't in, but watches: the comments of an open thread. */
-    onComment(handler: (message: Message) => void): void;
-    /** Have Telegram's changes in this channel, instead of the one watched before; a group the
-     * account isn't in sends nothing otherwise. */
-    watch(chatId: number): Promise<void>;
-    /** Stop having the changes `watch` brought in. */
-    unwatch(): Promise<void>;
-    /** How many comments the post has now; null when it takes none. */
-    countComments(chatId: number, postId: number): Promise<number | null>;
-    /** A message was edited elsewhere. `partIds` are the Telegram messages it is made of: the one id,
-     * or every part of an album, whose folded `id` may now be another part's after a caption edit. */
-    onEditMessage(handler: (message: Message, partIds: number[]) => void): void;
-    /** Messages were deleted; `channelId` is null outside channels, where ids are not tied to a chat. */
-    onDeleteMessage(handler: (event: DeleteEvent) => void): void;
-    onPresenceUpdate(handler: (userId: number, presence: Presence) => void): void;
-    /** Someone started or stopped typing, recording or sending something; in any chat, any topic. */
-    onUserTyping(handler: (event: TypingEvent) => void): void;
-    /** A message's reactions changed, outside a private chat (there they come as an edit). */
-    onReactions(handler: (event: ReactionsEvent) => void): void;
-    readHistory(chatId: number): Promise<unknown>;
-    /** Tell Telegram the thread from `threadId` in the chat is read up to the message `upTo`. */
-    readThread(chatId: number, threadId: number, upTo: number): Promise<void>;
-    /** Where a post's comments are, and how far they are read; null when the post has none to open. */
-    getDiscussion(post: Message): Promise<Discussion | null>;
-    /** Send a text, as a reply to `replyTo` when given; with an attachment, the text is its caption. */
-    sendMessage(
-      chatId: number,
-      text: string,
-      params?: { replyTo?: number; attachment?: Attachment | null },
-    ): Promise<Message>;
-    /** Forward `messages`, from one chat or several, to `toChatId`, every part of an album; resolves
-     * to the copies, in order. */
-    forwardMessages(messages: readonly Message[], toChatId: number): Promise<Message[]>;
-    /** Make `keys` the account's whole set of reactions to `message`; none takes them all back. The
-     * store learns of it from the update Telegram answers with, as of anyone's reaction. */
-    react(message: Message, keys: string[]): Promise<void>;
-    /** What the chat lets the account react with; asked once a session. */
-    getReactionRules(chatId: number): Promise<ReactionRules>;
-    /** Delete `messages`, from one chat or several, every part of an album, for `scope`. */
-    deleteMessages(messages: readonly Message[], scope: DeleteScope): Promise<void>;
-    /** Whether a chat is a channel, whose message ids are its own rather than the account's. */
-    isChannel(chatId: number): boolean;
-    /** The newest message of a chat, or null when it is empty. */
-    getLastMessage(chatId: number): Promise<Message | null>;
-  };
-
-  /** Where a page starts in Telegram's newest-first list of a place: at the first message older than
-   * `id`, or the newest for 0, moved `addOffset` places toward the newest. */
-  type PageOffset = { id: number; addOffset: number };
-
-  /** The mtcute→domain conversions, private to this section — everywhere else only ever sees the
-   * already-converted `Message`/`Dialog`/`Presence`/`Media` that `MessengerModule`'s methods return. */
-  type MessengerSelf = MessengerModule & {
-    /** The channel `watch` keeps open; null for none. */
-    watched: number | null;
-    /** Whether a message is in a chat the account is in: the chat list's, which `onNewMessage` has. */
-    isInChats(message: MtCuteMessage): boolean;
-    /** A raw answer's messages, newest first, as mtcute's own methods build them. */
-    fromAnswer(answer: { messages: tl.TypeMessage[]; users: tl.TypeUser[]; chats: tl.TypeChat[] }): MtCuteMessage[];
-    /** Telegram's messages of a chat from `offset`, newest first (see `getPage`). */
-    fetchHistory(chatId: number, offset: PageOffset, limit: number): Promise<MtCuteMessage[]>;
-    /** Telegram's messages of a thread from `offset`, newest first, never its root (see `getPage`). */
-    fetchReplies(thread: Thread, offset: PageOffset, limit: number): Promise<MtCuteMessage[]>;
-    /** News, newest first: the posts of every channel the account follows or moved to News, or those
-     * below `before`. */
-    fetchFeed(before: Message | null, limit: number): Promise<MtCuteMessage[]>;
-    /** The group's copy of the post a thread starts from, or null when it is gone. */
-    fetchRoot(thread: Thread): Promise<Message | null>;
-    toMessage(message: MtCuteMessage): Message;
-    /** One message from every Telegram message of an album: the captioned part's id and text,
-     * every part's medium. */
-    toAlbum(parts: MtCuteMessage[]): Message;
-    /** `messages` as Telegram takes them for a forward or a delete: a batch per run of one chat's
-     * messages, in order, with every part of an album. */
-    batches(messages: readonly Message[]): { chatId: number; ids: number[] }[];
-    /** Telegram's messages, newest first, as tuigram's: each album folded into one. An album at an end
-     * `cut` names is held back: the page ran out of room there, and the album may go on past it. */
-    foldAlbums(messages: Iterable<MtCuteMessage>, cut: { newest: boolean; oldest: boolean }): Message[];
-    deleteScopesOf(message: MtCuteMessage): DeleteScope[];
-    /** Empty for none; `mine` is null throughout for a `min` set. */
-    toReactions(reactions: MessageReactions | null): Reaction[];
-    /** Only the kinds the chat draws; a custom emoji's text already is its stand-in emoji. */
-    toEntities(entities: ReadonlyArray<MtCuteMessageEntity>): Entity[];
-    toMedia(message: MtCuteMessage): Media | null;
-    toDialog(dialog: MtCuteDialog): Dialog;
-    toFolder(filter: tl.TypeDialogFilter): Folder;
-    /** `null` for the `'bot'` status — nothing to show for a bot. */
-    toPresence(entity: MtCuteUser | UserStatusUpdate): Presence | null;
-  };
+  type DeleteEvent = _DeleteEvent;
+  type HistoryReadEvent = _HistoryReadEvent;
+  type ReactionsEvent = _ReactionsEvent;
+  type TypingEvent = _TypingEvent;
 
   // ── keymap ────────────────────────────────────────────────────────────────────────────
   type KeymapEngine = InstanceType<typeof import('@opentui/keymap').Keymap<_opentui.Renderable, _opentui.KeyEvent>>;
@@ -1027,7 +879,7 @@ declare global {
   const screen: ScreenModule;
   const keymap: KeymapModule;
   const auth: AuthModule;
-  const messenger: MessengerModule;
+  const messenger: Messenger;
 
   /**
    * Members whose type differs between modules, so the intersection below would be unusable
@@ -1056,7 +908,6 @@ declare global {
       ConfigSelf &
       AuthSelf &
       AuthUiSelf &
-      MessengerSelf &
       DialogsStoreSelf &
       FoldersStoreSelf &
       ChatStoreSelf &
@@ -1083,6 +934,9 @@ declare global {
    * '..')` from `bin/tuigram.js`. Used by Update to read package.json and detect
    * the install channel, since src/ otherwise has no `__dirname`. */
   const __rootDir: string;
+
+  /** `backend/index.js`, injected like `tui`: src/ has no `require`. */
+  const createBackend: CreateBackend;
 
   namespace node {
     const timers: typeof _timers;

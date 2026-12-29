@@ -1,8 +1,9 @@
 ---
 name: uncommonjs
 description: >-
-  Author and structure code in tuigram's src/ tree, which @leonid-shutov/uncommonjs loads.
-  Use when creating, moving or renaming files under src/, wiring modules, using the injected
+  Author and structure code in tuigram's src/ and backend/src/ trees, which
+  @leonid-shutov/uncommonjs loads. Use when creating, moving or renaming files under either, wiring
+  modules, using the injected
   node.*/npm.* globals, self or __rootDir, the (common)/(getters) directories, numbered
   prefixes, or .json data files. Covers the file-as-expression rule and the loading rules.
 ---
@@ -180,6 +181,9 @@ src/
 
 - A new global — a `(common)/` member or a top-level layer — goes into the `globals` of
   `eslint.config.js` and is declared in `types/global.ts`, like the existing ones.
+- `backend/src/` is a second tree with a sandbox of its own: none of `src/`'s globals exist there.
+  Its globals are the `backend/src/` block of `eslint.config.js` and `backend/types/global.ts`
+  (docs/ARCHITECTURE.md, "The backend").
 - Reach a layer by its unprefixed name: `messenger`, never `app['4-messenger']`.
 - Shared code goes in `(common)/`; a group folder like `(components)/` or `(utils)/` only
   organizes it.

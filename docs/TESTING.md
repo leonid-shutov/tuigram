@@ -78,8 +78,9 @@ opens follows from the order the messages were added in, so say so on the line t
 `createTelegram()` resolves to a fake account signed in as "Me" (user id 1, `telegram.self`);
 `createTelegram({ name })` names it otherwise;
 `createTelegram({ premium: true })` makes it a Premium account; any other is refused News, as Telegram
-refuses it, with `PREMIUM_ACCOUNT_REQUIRED`. Build what the app should find on
-startup before calling `boot`:
+refuses it, with `PREMIUM_ACCOUNT_REQUIRED`;
+`createTelegram({ signedIn: false })` leaves the app to sign in (see "Signing in" below). Build what the
+app should find on startup before calling `boot`:
 
 | Call                                              | Effect                                                                                                             |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -119,14 +120,29 @@ Chats are private chats and broadcast channels, for now: no groups or media. `ar
 `folder`, `read`, `history`, `unreadCount` and `receive` take a channel's id as well as a user's. A channel
 numbers its posts on its own, from 1, as on Telegram, so two channels' posts can share an id.
 
+### Signing in
+
+`createTelegram({ signedIn: false })` is an account the app has no session for; add `password` for one
+with two-step verification. Signing in holds up the app's load, so boot it with `untilLoaded: false`
+and drive its screens (`test/sign-in.test.js`).
+
+| Call                     | Effect                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `telegram.scanQr()`      | The QR code on screen is scanned and approved on another device.                        |
+| `telegram.loginCode`     | The code Telegram sends for a phone number; any other is refused.                       |
+| `telegram.refuseKey(id)` | Telegram does not accept the app key with this `api_id`.                                |
+| `telegram.revoke()`      | The session is ended from another device: the app still has it, Telegram won't take it. |
+| `telegram.isSignedIn()`  | Whether Telegram takes the app's session.                                               |
+
 ## Driving the app: `boot()`
 
-`boot({ telegram, width = 80, height = 24, env = {}, config = null })` starts the app and resolves once it has
+`boot({ telegram, width = 80, height = 24, env = {}, config = null, args = [], untilLoaded = true })` starts the app and resolves once it has
 loaded. It rejects, with everything the app logged, if the app exits or crashes while starting.
 `env` adds to, or overrides, the environment the app sees. That environment already has every
 `XDG_*` directory pointing into the test's own home, and an app key in `TUIGRAM_API_ID` and
 `TUIGRAM_API_HASH`, so the setup form is skipped. `config` is written to the test home's
-`config.json` before the app starts, as a user's settings would be.
+`config.json` before the app starts, as a user's settings would be. `args` are the command line's, as
+`['logout']`. With `untilLoaded: false` it resolves once the app has a screen, before it has loaded.
 
 The handle it resolves to:
 
@@ -139,6 +155,7 @@ The handle it resolves to:
 | `await app.waitForFocused(text)`         | Waits until the focused element shows `text`: in a chat, until that message is the selected one.                                                                                                                        |
 | `await app.openFirstChat({ selected })`  | Opens the first chat in the chat list with Enter and waits until `selected` is the selected message: the chat's first unread message, or else its newest. The first chat is the one with the newest message.            |
 | `await app.selectedChat()`               | The chat list's selected row, its first line as shown: unread count, emoji, name. Match the name with `/\bAnn\b/`.                                                                                                      |
+| `await app.exited`                       | The code the app exits with, once it has.                                                                                                                                                                               |
 | `await app.frame()`                      | The screen now, as text.                                                                                                                                                                                                |
 | `app.press(key, modifiers)`              | One key: a character (`'j'`), or a name from opentui's `KeyCodes` (`'RETURN'`, `'ESCAPE'`, `'TAB'`, `'ARROW_UP'`, …). `modifiers` is `{ ctrl, shift, meta }`.                                                           |
 | `await app.type(text)`                   | Types `text`, one key at a time.                                                                                                                                                                                        |

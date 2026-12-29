@@ -28,12 +28,33 @@ const picturesIn = (node, Image) => {
   return [...own, ...node.getChildren().flatMap((child) => picturesIn(child, Image))];
 };
 
+// Until the app has asked for its screen, or has failed to load.
+const hasScreen = async (terminal, loaded) => {
+  let failure = null;
+  loaded.catch((error) => (failure = error));
+  while (terminal.setup === null) {
+    if (failure !== null) throw failure;
+    await sleep(POLL_MS);
+  }
+  return null;
+};
+
 /** An object that inherits from `proto`, with `props` as its own read-only properties. */
 const inherit = (proto, props) =>
   Object.create(proto, Object.fromEntries(Object.entries(props).map(([key, value]) => [key, { value }])));
 
-/** The whole app in a test world (docs/TESTING.md). */
-const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null, soundDevice = true }) => {
+/** The whole app in a test world (docs/TESTING.md). It is loaded once it resolves, unless
+ * `untilLoaded` is false: signing in holds the load up, and a test of it has to press keys then. */
+const boot = async ({
+  telegram,
+  width = 80,
+  height = 24,
+  env = {},
+  config = null,
+  soundDevice = true,
+  args = [],
+  untilLoaded = true,
+}) => {
   const home = await fsp.mkdtemp(path.join(os.tmpdir(), 'tuigram-test-'));
   const removeHome = () => fsp.rm(home, { recursive: true, force: true, maxRetries: 5 });
   if (config !== null) {
@@ -69,7 +90,7 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
       TUIGRAM_API_HASH: 'test',
       ...env,
     },
-    argv: [process.execPath, path.join(ROOT, 'bin', 'tuigram.js')],
+    argv: [process.execPath, path.join(ROOT, 'bin', 'tuigram.js'), ...args],
     exit: (code = 0) => {
       for (const listener of exitListeners.splice(0)) listener(code);
       exit(code);
@@ -85,9 +106,9 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
   const crashReport = (label, detail) => log(`crash: ${label}\n${detail}`);
 
   const context = await createContext({ world, console, process: testProcess, crashReport });
+  const loaded = loadTree(context, { rootDir: ROOT }).then(() => null);
   try {
-    const started = loadTree(context, { rootDir: ROOT }).then(() => null);
-    const code = await Promise.race([started, exited]);
+    const code = await Promise.race([untilLoaded ? loaded : hasScreen(terminal, loaded), exited]);
     if (code !== null) throw new Error(`tuigram exited with ${code} while starting:\n${logs.join('\n')}`);
   } catch (error) {
     await removeHome();
@@ -146,6 +167,8 @@ const boot = async ({ telegram, width = 80, height = 24, env = {}, config = null
     sound,
     videos,
     logs,
+    // The code the app exits with, once it has.
+    exited,
     // Puts `bytes` of type `mimeType` in the machine's clipboard, as another app copying them would.
     copy: (mimeType, bytes) => void (clipboard.held = { mimeType, bytes }),
     sandbox: context,

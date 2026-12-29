@@ -1,7 +1,4 @@
-messenger.dispatcher.onError((error) => {
-  ui.errors.report(Locale.t('Something went wrong.'), error);
-  return true;
-});
+messenger.onError((error) => ui.errors.report(Locale.t('Something went wrong.'), error));
 
 void messenger.onNewMessage(actions.receiveMessage);
 void messenger.onComment(actions.receiveComment);
