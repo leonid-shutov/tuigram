@@ -432,6 +432,21 @@ const createTelegram = async ({ premium = false, name = 'Me' } = {}) => {
         users: allUsers(),
       };
     },
+    // Telegram matches whole words, whatever their case; a piece of a word is close enough here. In a
+    // thread (`topMsgId`) it searches only the replies under the root.
+    'messages.search': ({ peer, q, offsetId, limit, topMsgId }) => {
+      const chatId = getMarkedPeerId(peer);
+      const pool = topMsgId === undefined ? historyOf(chatId) : repliesIn(chatId, topMsgId);
+      const matching = pool.filter(({ message }) => message.toLowerCase().includes(q.toLowerCase()));
+      return {
+        _: 'messages.messagesSlice',
+        count: matching.length,
+        messages: fromOffset(matching, offsetId, 0, limit),
+        topics: [],
+        chats: allChannels(),
+        users: allUsers(),
+      };
+    },
     // Telegram's News feed: every channel's posts, newest first, below `offsetPosition` when there
     // is one (the position of the oldest post the app has), `limit` at a time.
     // News is Premium's: Telegram refuses the feed to everyone else, with this very error.

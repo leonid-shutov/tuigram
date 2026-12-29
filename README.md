@@ -85,7 +85,8 @@ export TUIGRAM_API_HASH=0123456789abcdef0123456789abcdef
 | `1` `2` `3`                       | jump straight to a pane (not while typing)                                             |
 | `alt+1` `alt+2` `alt+3`           | the same, and works while typing                                                       |
 | `ctrl+p`                          | fuzzy chat search — from anywhere, including mid-message                               |
-| `/`                               | fuzzy chat search — from the chat list or the messages                                 |
+| `/`                               | in the chat list: fuzzy chat search                                                    |
+| `/`                               | in the messages: search the chat or the comments; `Enter` shows the match in the chat  |
 | `n`                               | read the News feed: every channel's posts in one stream (Telegram Premium)             |
 | `alt+n`                           | the same, and works while typing                                                       |
 | `?`                               | list the focused pane's keys, searchable; picking one runs it                          |

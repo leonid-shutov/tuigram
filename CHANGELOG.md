@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- `/` in the messages searches the chat, or the comments open: the matches are listed newest
+  first as you type, with who sent each and when, and `Enter` shows the one picked in the chat,
+  with what was said around it, however far back it is. `/` again opens on the same matches.
+  Scrolling down from there loads the newer messages until the chat is back at its newest; `G` or
+  sending a message goes straight there.
+
+### Changed
+
+- `/` in the messages searches them now; `ctrl+p`, or `/` in the chat list, still finds a chat.
+
 ### Fixed
 
 - An album at the very start of a chat or a thread shows at its top; it never came before.

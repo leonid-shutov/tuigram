@@ -72,6 +72,8 @@ const group = (config) => Keymap.extras.createBindingLookup(config).bindings;
     'chat.albumPrevious': ['h', 'left'],
     'chat.actions': ['space', '<rightclick>'],
     'chat.mark': 'm',
+    // Over the pane jump's `/`, which finds a chat: here it finds a message.
+    'chat.search': '/',
   }),
 
   message: group({

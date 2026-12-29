@@ -58,6 +58,21 @@ describe('comments on a post', () => {
     assert.deepStrictEqual(telegram.threadReads, [{ rootId: root, upTo: lastComment }]);
   });
 
+  it('searches the comments, and shows the one picked among them', async () => {
+    await openComments();
+
+    app.press('/');
+    await app.waitForText('Search messages…');
+    await app.type('too');
+    await app.waitForText('Found: 1');
+    app.press('RETURN');
+    // The answer's bubble quotes the comment it answers, above its own text.
+    await app.waitForFocused('▎Ann\n▎finally!\nme too');
+    app.press('ESCAPE');
+
+    await app.waitForFocused('new release out');
+  });
+
   it('opens nothing on a post without comments', async () => {
     app.press('t');
     app.press('k');

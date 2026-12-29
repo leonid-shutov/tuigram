@@ -41,6 +41,12 @@ const SEEK_SECONDS = 5;
     run: () => ui.chat.flipSelectedAlbum(-1),
   },
   'chat.mark': { title: 'Mark message', hint: 'Mark', run: () => actions.toggleMark() },
+  // News has no search of its own: there `/` goes on to the chat search, as everywhere else.
+  'chat.search': {
+    title: 'Search messages',
+    hint: 'Search',
+    run: () => actions.searchMessages(),
+  },
   'chat.actions': {
     title: 'Message actions',
     hint: 'Actions',

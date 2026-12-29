@@ -64,6 +64,8 @@ declare global {
     /** Put the cursor on a message of `place`, by id, in the middle of the section: at once when it
      * is held, or once the page around it has landed. Only the open place can be shown so far. */
     goToMessage(place: Place, messageId: number): Promise<void>;
+    /** Search the open chat or comments from the picker; false, refusing the key, anywhere else. */
+    searchMessages(): boolean;
     /** Fetch a message's 320px thumbnail, if it has one, and push it into its bubble. */
     loadThumb(message: Message): void;
     /** Resolve the sender and text of what each message replies to, and push them into its bubble.

@@ -197,6 +197,9 @@ declare global {
     const isConfirmed: (message: Message | PendingMessage | null) => message is Message;
     /** One-line summary of a message: its text, else a label for its media; null for none. */
     const preview: (message: Message | PendingMessage | null | undefined) => string | null;
+    /** A message found for `query`, as the picker lists it: who sent it and when, over its text from
+     * a little before the match. */
+    const toPickerItem: (message: Message, query: string) => PickerItem<number>;
     /** True when `message` reads as part of `previous`'s burst: same sender, same day, minutes apart. */
     const continues: (previous: Message | PendingMessage | undefined, message: Message | PendingMessage) => boolean;
     /** True when both carry the same text, formatted the same way. */
@@ -700,6 +703,14 @@ declare global {
     dispatcher: Dispatcher;
     /** A page of a place's messages, as `request` names it. Telegram gives at most 100. */
     getPage(place: _Place, request: PageRequest): Promise<Page>;
+    /** A chat's or a thread's messages that match `query`, newest first: `limit` of them, older than
+     * the message `below` (from the newest when null), and how many match in all. An album's
+     * match is its captioned part alone, unfolded. */
+    searchMessages(
+      place: Exclude<_Place, { kind: 'stream' }>,
+      query: string,
+      request: { limit: number; below: number | null },
+    ): Promise<{ messages: Message[]; count: number }>;
     /** Whether an error is a flood wait mtcute did not sleep through: one that holds every call of
      * its method until it runs out. */
     isFloodWait(error: unknown): boolean;
